@@ -24,6 +24,7 @@
   --etch:#9aa5a1;        /* laser marking on chips */
   --tin:#c7cdcb;         /* tinned pins */
   --led:#62ee8f;
+  --pass:#5fcf8a; --fail:#e0795c;
   --paper:#f3efe3; --paper-ink:#1d2320; --stamp:#1f7a4a;
   --display:"Big Shoulders Display","Arial Narrow","Roboto Condensed",Impact,sans-serif;
   --mono:"Martian Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
@@ -127,15 +128,92 @@ section.zone{padding-block:clamp(3rem,7vw,5rem)}
 .zones{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2rem}
 @media (max-width:760px){.zones{grid-template-columns:minmax(0,1fr)}}
 
+/* research */
+.paper{border-left:3px solid var(--gold); padding:.2rem 0 .2rem 1.1rem; margin-bottom:2.5rem; max-width:52rem}
+.paper h3{margin-top:.5rem; font-family:var(--display); font-weight:800; text-transform:uppercase; font-size:clamp(1.5rem,3.2vw,2.3rem); line-height:1}
+.rs-grid{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:2.5rem; align-items:start}
+@media (max-width:900px){.rs-grid{grid-template-columns:minmax(0,1fr)}}
+.flow{display:flex; flex-direction:column; align-items:center; border:1.5px solid var(--silk); border-radius:3px; padding:2rem 1.2rem 1.5rem; background:rgba(10,44,33,.75); position:relative; min-width:0}
+.flow-title{position:absolute; top:-.62rem; left:.9rem; background:var(--mask); padding:0 .4rem}
+.node{font-family:var(--mono); font-stretch:87.5%; font-size:.76rem; letter-spacing:.03em; padding:.55rem .9rem; border:1.5px solid var(--silk-dim); border-radius:2px; background:var(--mask-deep); text-align:center; max-width:100%}
+.wire{width:2px; height:1.4rem; background:var(--copper); position:relative}
+.wire::after{content:""; position:absolute; bottom:-3px; left:-3px; width:8px; height:8px; border-right:2px solid var(--copper); border-bottom:2px solid var(--copper); transform:rotate(45deg)}
+.gates{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; width:100%}
+@media (max-width:480px){.gates{grid-template-columns:minmax(0,1fr)}}
+.gate{border:1.5px solid var(--gold); border-radius:3px; padding:.8rem .9rem; background:rgba(221,182,94,.06); min-width:0}
+.gate .silk{color:var(--gold)}
+.gate ol{margin:.5rem 0 0; padding-left:1.1rem; font-size:.88rem; color:var(--silk)}
+.gate li{margin-top:.25rem}
+.gate li::marker{font-family:var(--mono); font-size:.7rem; color:var(--gold)}
+.outs{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; width:100%}
+.out{font-family:var(--mono); font-stretch:87.5%; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; text-align:center; padding:.6rem .5rem; border-radius:2px; font-weight:500}
+.out.ok{background:var(--pass); color:#06261a}
+.out.no{background:var(--fail); color:#2a0d06}
+.readouts{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.25rem}
+@media (max-width:420px){.readouts{grid-template-columns:minmax(0,1fr)}}
+.tp{position:relative; padding:1.1rem 1rem 1rem 1rem; border-top:2px solid var(--silk); min-width:0}
+.tp::before{content:""; position:absolute; top:-8px; left:0; width:14px; height:14px; border-radius:50%; background:radial-gradient(circle,var(--mask) 0 3px,var(--gold) 3.5px 7px)}
+.tp .silk{display:block; padding-left:1.2rem; margin-top:-.15rem; color:var(--silk-dim)}
+.tp strong{display:block; margin-top:.6rem; font-family:var(--display); font-weight:900; font-size:clamp(2.4rem,5vw,3.2rem); line-height:.9; color:var(--gold); font-variant-numeric:tabular-nums}
+.tp p{margin-top:.45rem; font-size:.92rem; color:var(--silk-dim)}
+
+.gatechart{margin:3rem 0 0; border:1.5px solid var(--silk); border-radius:3px; background:rgba(10,44,33,.75)}
+.gatechart figcaption{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; padding:.8rem 1.1rem; border-bottom:1.5px solid var(--silk)}
+.gc-body{padding:1.1rem 1.1rem .6rem}
+.gc-row,.gc-axis{display:grid; grid-template-columns:minmax(0,14rem) minmax(0,1fr) 3.6rem 5rem; gap:1rem; align-items:center}
+.gc-row{padding-block:.45rem}
+.gc-l{font-size:.92rem; min-width:0}
+.gc-track{position:relative; height:16px; background:rgba(239,237,228,.07); border-radius:1px}
+.gc-row .gc-track::after{content:""; position:absolute; top:-6px; bottom:-6px; left:80%; border-left:2px dashed var(--gold)}
+.gc-bar{position:absolute; inset:0 auto 0 0; border-radius:1px}
+.gc-bar.ok{background:var(--pass)}
+.gc-bar.no{background:var(--fail)}
+.gc-bar.base{background:var(--silk-dim)}
+.gc-v{font-family:var(--mono); font-stretch:87.5%; font-size:.8rem; text-align:right; font-variant-numeric:tabular-nums}
+.gc-s{font-family:var(--mono); font-stretch:80%; font-size:.66rem; letter-spacing:.08em; text-transform:uppercase; color:var(--silk-dim)}
+.gc-s.ok{color:var(--pass)}
+.gc-s.no{color:var(--fail)}
+.gc-axis{padding-top:.3rem}
+.gc-axis .gc-track{background:none; height:1.2rem; border-top:1px solid rgba(239,237,228,.35)}
+.gc-axis i{position:absolute; top:.25rem; transform:translateX(-50%); font-style:normal; font-family:var(--mono); font-stretch:80%; font-size:.62rem; color:var(--silk-dim)}
+.gc-axis i.th{color:var(--gold); font-weight:600}
+@media (max-width:680px){.gc-row,.gc-axis{grid-template-columns:minmax(0,1fr) 3.4rem 4.4rem}.gc-row .gc-l{grid-column:1/-1}.gc-axis .gc-l{display:none}.gc-row{padding-block:.55rem}}
+
+.rs-lower{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:2rem; margin-top:2.5rem; align-items:start}
+@media (max-width:900px){.rs-lower{grid-template-columns:minmax(0,1fr)}}
+.map{list-style:none; margin:1rem 0 0; padding:0}
+.map li{display:flex; justify-content:space-between; align-items:baseline; gap:1rem; padding-block:.5rem; border-bottom:1px dashed rgba(239,237,228,.25); font-size:.93rem; color:var(--silk-dim)}
+.map li:last-child{border-bottom:0}
+.map b{font-family:var(--mono); font-stretch:87.5%; font-size:.78rem; color:var(--gold); white-space:nowrap}
+.evidence{display:grid; gap:1.25rem; min-width:0}
+.evidence .shot{margin:0}
+.rs-tools{margin-top:2rem; line-height:1.9}
+
 /* projects */
 .chips{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2.25rem 2.75rem}
 @media (max-width:820px){.chips{grid-template-columns:minmax(0,1fr)}}
 .chips .chip{display:flex; flex-direction:column; gap:.7rem}
+.chips .feature{grid-column:1/-1; border-top:3px solid var(--gold)}
+.chips .feature h3{font-size:clamp(2rem,4vw,2.6rem)}
+.chips .feature p:not(.stack){max-width:62rem}
 .chips .top{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; padding-left:1rem}
 .chips h3{font-size:1.75rem}
 .chips p{font-size:.97rem}
 .chips .stack{margin-top:auto; padding-top:.8rem; border-top:1px solid #2b3333; font-family:var(--mono); font-stretch:80%; font-size:.68rem; letter-spacing:.04em; color:var(--etch); line-height:1.8}
 .chips .links{display:flex; gap:1.1rem; flex-wrap:wrap; font-family:var(--mono); font-stretch:87.5%; font-size:.74rem}
+
+.more{margin-top:3rem; border:1.5px solid var(--silk); border-radius:3px; background:rgba(10,44,33,.75)}
+.more-head{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; padding:.8rem 1.1rem; border-bottom:1.5px solid var(--silk)}
+.more ul{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:820px){.more ul{grid-template-columns:minmax(0,1fr)}}
+.more li{display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; padding:1.1rem; border-bottom:1px solid rgba(239,237,228,.16); min-width:0}
+.more li:nth-child(odd){border-right:1px solid rgba(239,237,228,.16)}
+@media (max-width:820px){.more li:nth-child(odd){border-right:0}}
+.more li > div{min-width:0}
+.more h4{margin:0; font-family:var(--display); font-weight:800; text-transform:uppercase; font-size:1.3rem; line-height:1; letter-spacing:.02em}
+.more p{margin-top:.45rem; font-size:.92rem; color:var(--silk-dim)}
+.more .stk{display:block; margin-top:.55rem; font-family:var(--mono); font-stretch:80%; font-size:.66rem; letter-spacing:.04em; color:var(--etch)}
+.more li > a{flex-shrink:0; font-family:var(--mono); font-stretch:87.5%; font-size:.72rem; padding-top:.15rem}
 
 /* credentials: degrees + BOM */
 .degrees{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1.5rem}
@@ -225,6 +303,7 @@ footer .wrap{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wr
     <a class="brand" href="#top"><span class="refdes">SV1</span><b>VIRKAR</b></a>
     <ul class="fingers">
       <li><a href="#about">About</a></li>
+      <li><a href="#research">Research</a></li>
       <li><a href="#projects">Projects</a></li>
       <li><a href="#credentials">Creds</a></li>
       <li><a href="#toolkit">Toolkit</a></li>
@@ -283,16 +362,92 @@ footer .wrap{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wr
     </div>
   </section>
 
+  <section class="zone" id="research">
+    <div class="wrap">
+      <div class="sh"><span class="refdes">U5</span><h2>Research</h2><span class="trace" aria-hidden="true"></span></div>
+      <p class="intro">My MSc dissertation asked one question: <b>does putting compliance checks inside the DevSecOps pipeline beat a manual audit at enforcing compliance and responding to threats?</b> I built the pipeline, broke things on purpose, and measured both approaches. The answer was yes.</p>
+
+      <div class="paper">
+        <span class="silk dim">MSc Cybersecurity · National College of Ireland · August 2026</span>
+        <h3>Compliance as Code in DevSecOps for Enhanced Cybersecurity Compliance and Threat Response</h3>
+      </div>
+
+      <div class="rs-grid">
+        <div class="flow" aria-label="Pipeline architecture">
+          <span class="silk dim flow-title">Signal path</span>
+          <div class="node">Developer pushes a commit</div>
+          <div class="wire" aria-hidden="true"></div>
+          <div class="node">Gitea, a self-hosted Git server</div>
+          <div class="wire" aria-hidden="true"></div>
+          <div class="node">Woodpecker CI runs on every commit</div>
+          <div class="wire" aria-hidden="true"></div>
+          <div class="gates">
+            <div class="gate"><span class="silk">Host gate</span><ol><li>OpenSCAP scans a Fedora 39 target</li><li>Trestle converts results to NIST OSCAL</li><li>Pass rate of 80% or more?</li></ol></div>
+            <div class="gate"><span class="silk">IaC gate</span><ol><li>Terraform templates for AWS</li><li>Checkov runs CIS AWS policies</li><li>Pass rate of 80% or more?</li></ol></div>
+          </div>
+          <div class="wire" aria-hidden="true"></div>
+          <div class="outs"><div class="out ok">Both pass: deploy</div><div class="out no">Either fails: build blocked</div></div>
+        </div>
+
+        <div class="readouts">
+          <div class="tp"><span class="silk">TP1 · Response time</span><strong>448×</strong><p>faster. Mean time to respond fell from a daily manual audit cycle (1,440 min, modelled) to 3.22 min.</p></div>
+          <div class="tp"><span class="silk">TP2 · Human error</span><strong>1 → 0</strong><p>The manual baseline made one mistake. The automated pipeline made none.</p></div>
+          <div class="tp"><span class="silk">TP3 · Detection</span><strong>0 misses</strong><p>Every injected fault was caught, and clean systems passed with no false alarms.</p></div>
+          <div class="tp"><span class="silk">TP4 · Scan time</span><strong>~5 s</strong><p>Per scan, over 10 runs each. One-way ANOVA F(2,27) = 2.27, p = 0.123.</p></div>
+        </div>
+      </div>
+
+      <figure class="gatechart">
+        <figcaption><span class="silk">Gate results</span><span class="silk dim">Pass rate · threshold 80%</span></figcaption>
+        <div class="gc-body">
+          <div class="gc-row"><span class="gc-l">Host, clean: manual baseline</span><span class="gc-track"><span class="gc-bar base" style="width:83.3%"></span></span><span class="gc-v">83.3%</span><span class="gc-s">Manual</span></div>
+          <div class="gc-row"><span class="gc-l">Host, clean: pipeline</span><span class="gc-track"><span class="gc-bar ok" style="width:83.3%"></span></span><span class="gc-v">83.3%</span><span class="gc-s ok">Passed</span></div>
+          <div class="gc-row"><span class="gc-l">Host, misconfigured</span><span class="gc-track"><span class="gc-bar no" style="width:75%"></span></span><span class="gc-v">75.0%</span><span class="gc-s no">Blocked</span></div>
+          <div class="gc-row"><span class="gc-l">Terraform, vulnerable</span><span class="gc-track"><span class="gc-bar no" style="width:34.1%"></span></span><span class="gc-v">34.1%</span><span class="gc-s no">Blocked</span></div>
+          <div class="gc-row"><span class="gc-l">Terraform, hardened</span><span class="gc-track"><span class="gc-bar ok" style="width:86.3%"></span></span><span class="gc-v">86.3%</span><span class="gc-s ok">Passed</span></div>
+          <div class="gc-axis" aria-hidden="true"><span class="gc-l"></span><span class="gc-track"><i style="left:0">0</i><i style="left:20%">20</i><i style="left:40%">40</i><i style="left:60%">60</i><i class="th" style="left:80%">80</i><i style="left:100%">100</i></span><span class="gc-v"></span><span class="gc-s"></span></div>
+        </div>
+      </figure>
+
+      <div class="rs-lower">
+        <div class="court">
+          <span class="silk">Fault → control</span>
+          <h3>Every finding traces to NIST SP 800-53</h3>
+          <ul class="map">
+            <li><span>Public storage bucket, permissive instance metadata</span><b>AC-6</b></li>
+            <li><span>Internet-facing security group, public database</span><b>SC-7</b></li>
+            <li><span>Unencrypted volume and database</span><b>SC-28</b></li>
+            <li><span>Hard-coded credential</span><b>IA-5</b></li>
+            <li><span>Host faults: file integrity, privilege</span><b>SI-7 · AC-6</b></li>
+          </ul>
+        </div>
+        <div class="evidence">
+          <figure class="shot"><button type="button"><img src="img/research-checkov.jpg" width="1151" height="459" loading="lazy" alt="Terminal output of the Checkov IaC gate: non-compliant stack 34.1% blocked, compliant stack 86.3% passed."></button><figcaption><span class="silk">Fig</span><span>The Checkov gate blocking the vulnerable Terraform stack and passing the hardened one.</span></figcaption></figure>
+          <figure class="shot"><button type="button"><img src="img/research-oscal.jpg" width="1074" height="695" loading="lazy" alt="OSCAL 1.2.1 assessment results JSON generated from an OpenSCAP scan."></button><figcaption><span class="silk">Fig</span><span>Schema-valid OSCAL 1.2.1 assessment results generated from a real scan, ready for any OSCAL-aware GRC tool.</span></figcaption></figure>
+        </div>
+      </div>
+      <p class="rs-tools silk dim">OpenSCAP 1.4.0 · SCAP Security Guide 0.1.74 · Gitea 1.26.2 · Woodpecker CI 3.15.0 · compliance-trestle 4.1.0 · Terraform AWS ~5.0 · Checkov 3.3.6 · Docker on an 8 GB M1 MacBook Air</p>
+    </div>
+  </section>
+
   <section class="zone" id="projects">
     <div class="wrap">
-      <div class="sh"><span class="refdes">U5</span><h2>Projects</h2><span class="trace" aria-hidden="true"></span></div>
+      <div class="sh"><span class="refdes">U6</span><h2>Projects</h2><span class="trace" aria-hidden="true"></span></div>
       <p class="intro">Hands-on builds from my MSc, my DITISS diploma and my own time.</p>
       <div class="chips">
+        <article class="chip feature">
+          <div class="top"><span class="mark">Featured · AI + GRC</span><span class="mark">Python · Claude API</span></div>
+          <h3>AI-assisted GRC audit tool</h3>
+          <p>Upload a security policy or ISMS document and the tool audits it against ISO 27001, NIST CSF, SOC 2 or PCI DSS. It shows which controls the document covers, which are missing, a risk rating for every gap and a recommended fix, plus an overall compliance score.</p>
+          <p>Claude reads the whole document in chunks, so long policies are judged on every page, not just the first few. Without an API key it falls back to keyword-based control mapping and marks those results as lower confidence. It runs locally, and uploads and results are stored in SQLite on my own machine.</p>
+          <p class="stack">Python · FastAPI · Anthropic Claude API · SQLite · ISO 27001 · NIST CSF · SOC 2 · PCI DSS</p>
+        </article>
         <article class="chip">
           <div class="top"><span class="mark">MSc dissertation</span><span class="mark">NCI · 2026</span></div>
           <h3>Compliance as Code in DevSecOps</h3>
-          <p>A self-hosted CI pipeline that checks infrastructure and systems against security baselines on every commit and outputs machine-readable compliance evidence in NIST OSCAL, so audit evidence comes from the pipeline instead of screenshots.</p>
+          <p>A gated CI pipeline that checks a Linux host and Terraform code against security baselines on every commit and blocks the build below 80%. It responded 448× faster than a manual audit with no human error.</p>
           <p class="stack">Gitea · Woodpecker CI · OpenSCAP · compliance-trestle · NIST OSCAL · Terraform · Checkov · CIS AWS</p>
+          <div class="links"><a href="#research">See the results ↑</a></div>
         </article>
         <article class="chip">
           <div class="top"><span class="mark">DITISS project</span><span class="mark">C-DAC</span></div>
@@ -327,12 +482,22 @@ footer .wrap{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wr
           <p class="stack">pfSense · VirtualBox · Ubuntu · Snort · Security Onion · Wireshark</p>
         </article>
       </div>
+
+      <div class="more">
+        <div class="more-head"><span class="silk">More builds</span><span class="silk dim">Smaller projects · all on GitHub</span></div>
+        <ul>
+          <li><div><h4>Rent-a-car</h4><p>A car rental web app with separate customer and agency accounts, bookings and fleet management, built with security first: prepared statements against SQL injection, bcrypt password hashing, CSRF tokens, XSS sanitising and role-based access.</p><span class="stk">PHP · MySQL · Bootstrap · OWASP</span></div><a href="https://github.com/shubhamvir/Rent-a-car" target="_blank" rel="noopener">Repo ↗</a></li>
+          <li><div><h4>Face analysis web app</h4><p>Upload a photo and it finds every face, reads the expression and estimates age and gender, all in the browser with face-api.js models.</p><span class="stk">Node.js · Express · face-api.js · Docker</span></div><a href="https://github.com/shubhamvir/face-detect" target="_blank" rel="noopener">Repo ↗</a></li>
+          <li><div><h4>Raspberry Pi voice assistant</h4><p>A talking assistant on a Raspberry Pi with a ReSpeaker mic array and LED ring. It answers weather, time, Wikipedia and web questions, and runs from a RAM disk to save the SD card. Built on an open-source voice assistant base.</p><span class="stk">Python · Raspberry Pi · SpeechRecognition · PyAudio</span></div><a href="https://github.com/shubhamvir/ai-voice-using-rasp" target="_blank" rel="noopener">Repo ↗</a></li>
+          <li><div><h4>COVID Care</h4><p>A community help site from the pandemic, with services, COVID news, a fundraiser form and a feedback page.</p><span class="stk">HTML · CSS · GitHub Pages</span></div><a href="https://github.com/shubhamvir/covid19.github.io" target="_blank" rel="noopener">Repo ↗</a></li>
+        </ul>
+      </div>
     </div>
   </section>
 
   <section class="zone" id="credentials">
     <div class="wrap">
-      <div class="sh"><span class="refdes">U6</span><h2>Credentials</h2><span class="trace" aria-hidden="true"></span></div>
+      <div class="sh"><span class="refdes">U7</span><h2>Credentials</h2><span class="trace" aria-hidden="true"></span></div>
       <p class="intro">Degrees and my main certification first, then the full bill of materials, newest first.</p>
       <div class="degrees">
         <div class="court"><span class="silk">D1 · Jul 2026</span><h3>ISO/IEC 27001:2022 Lead Auditor</h3><p>TÜV NORD CERT, CQI/IRCA certified course PR373. Audit planning, clause mapping and nonconformity grading under ISO 19011.</p></div>
@@ -369,7 +534,7 @@ footer .wrap{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wr
 
   <section class="zone" id="toolkit">
     <div class="wrap">
-      <div class="sh"><span class="refdes">U7</span><h2>Toolkit</h2><span class="trace" aria-hidden="true"></span></div>
+      <div class="sh"><span class="refdes">U8</span><h2>Toolkit</h2><span class="trace" aria-hidden="true"></span></div>
       <p class="intro">Four headers, six pins each. Pin 1 is where I start.</p>
       <div class="headers">
         <div class="hdr"><h3><span class="refdes">J1</span>Governance</h3><ol><li>ISO 27001:2022 / ISMS</li><li>Internal &amp; external audit</li><li>Risk assessment &amp; treatment</li><li>SOC 2, NIST CSF, OSCAL</li><li>Third-party risk</li><li>Policy &amp; control design</li></ol></div>
@@ -382,7 +547,7 @@ footer .wrap{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wr
 
   <section class="zone" id="lab">
     <div class="wrap">
-      <div class="sh"><span class="refdes">U8</span><h2>The bench</h2><span class="trace" aria-hidden="true"></span></div>
+      <div class="sh"><span class="refdes">U9</span><h2>The bench</h2><span class="trace" aria-hidden="true"></span></div>
       <p class="intro">I've been a computer nerd since long before security was my job. <b>If it has a circuit board, I want to open it, fix it, root it or make it do something it wasn't built for.</b></p>
       <div class="bench">
         <div class="court"><span class="silk">B1 · Repair</span><h3>Phones, laptops and PCs</h3><p>I repair electronics myself: screens, connectors, batteries, RAM and storage upgrades. Friends bring me dead devices; most of them leave working.</p></div>
