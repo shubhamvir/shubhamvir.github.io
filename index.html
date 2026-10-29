@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shubham Virkar</title>
+<meta name="description" content="Shubham Virkar, cybersecurity professional and hardware geek in Dublin. GRC, ISO 27001 Lead Auditor, DevSecOps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Martian+Mono:wdth,wght@75..112.5,300..600&family=Red+Hat+Text:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<style>
+/* Layout: the page is a populated circuit board. Solder-mask ground, copper traces drawn behind,
+   white silkscreen for structure, epoxy chips for projects, a BOM for credentials, pin headers for skills. */
+:root{
+  color-scheme:dark;
+  --mask:#0e3a2b;        /* solder mask */
+  --mask-deep:#0a2c21;   /* mask over ground pour */
+  --copper:#c98a4b;
+  --gold:#ddb65e;        /* ENIG gold */
+  --gold-deep:#a8822f;
+  --silk:#efede4;        /* silkscreen white */
+  --silk-dim:#a8c4b5;
+  --epoxy:#161b1b;       /* chip package */
+  --etch:#9aa5a1;        /* laser marking on chips */
+  --tin:#c7cdcb;         /* tinned pins */
+  --led:#62ee8f;
+  --paper:#f3efe3; --paper-ink:#1d2320; --stamp:#1f7a4a;
+  --display:"Big Shoulders Display","Arial Narrow","Roboto Condensed",Impact,sans-serif;
+  --mono:"Martian Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --body:"Red Hat Text","Segoe UI",system-ui,sans-serif;
+  --wrap:74rem;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:4.5rem}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{background:var(--mask); color:var(--silk); font-family:var(--body); font-size:1.0625rem; line-height:1.6; -webkit-font-smoothing:antialiased; position:relative}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:30; background:var(--mask-deep)}
+#traces{position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none}
+.page{position:relative; z-index:1}
+a{color:var(--gold); text-underline-offset:3px}
+a:hover{color:var(--silk)}
+:focus-visible{outline:2px dashed var(--gold); outline-offset:3px}
+img{display:block; max-width:100%; height:auto}
+p{margin:0}
+h1,h2,h3{margin:0; text-wrap:balance}
+.wrap{max-width:var(--wrap); margin-inline:auto; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px))}
+.silk{font-family:var(--mono); font-stretch:87.5%; font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--silk)}
+.silk.dim{color:var(--silk-dim)}
+
+/* ---------- edge connector nav ---------- */
+.edge{position:sticky; top:env(safe-area-inset-top,0px); z-index:20; background:var(--mask-deep); border-bottom:2px solid #082419}
+.edge .wrap{display:flex; align-items:flex-start; justify-content:space-between; gap:1.25rem}
+.brand{display:flex; align-items:center; gap:.6rem; padding-block:.75rem; color:var(--silk); text-decoration:none; flex-shrink:0}
+.brand b{font-family:var(--display); font-weight:900; font-size:1.35rem; letter-spacing:.04em; line-height:1}
+.fingers{display:flex; gap:6px; list-style:none; margin:0; padding:0; overflow-x:auto; scrollbar-width:none; min-width:0}
+.fingers::-webkit-scrollbar{display:none}
+.fingers a{display:block; padding:.95rem .8rem .55rem; min-width:4.5rem; text-align:center; font-family:var(--mono); font-stretch:80%; font-size:.66rem; font-weight:500; letter-spacing:.1em; text-transform:uppercase; color:#2b230d; text-decoration:none;
+  background:linear-gradient(180deg,var(--gold-deep) 0 3px,#e9cd7b 3px,var(--gold) 60%,#c49a45); border-radius:0 0 3px 3px; box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.fingers a:hover{background:linear-gradient(180deg,var(--gold-deep) 0 3px,#f5df9c 3px,#e8c672); color:#2b230d}
+@media (max-width:640px){.brand b{font-size:1.1rem}.fingers a{min-width:auto; padding-inline:.6rem}}
+
+/* ---------- hero: board title block ---------- */
+.hero{padding-block:clamp(2.5rem,7vw,5.5rem) clamp(2rem,5vw,4rem)}
+.board-line{display:flex; flex-wrap:wrap; gap:.4rem 1.5rem; padding-bottom:1rem; margin-bottom:clamp(1.5rem,4vw,2.5rem); border-bottom:1px solid rgba(239,237,228,.55)}
+.hero-grid{display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:clamp(2rem,5vw,4.5rem); align-items:center}
+@media (max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr)}}
+.led-row{display:flex; align-items:center; gap:.7rem; margin-bottom:1.25rem}
+.led{width:12px; height:7px; border-radius:2px; background:var(--led); box-shadow:0 0 6px 2px rgba(98,238,143,.65),0 0 18px 4px rgba(98,238,143,.25); animation:pulse 3.2s ease-in-out infinite; flex-shrink:0}
+@keyframes pulse{50%{opacity:.55; box-shadow:0 0 3px 1px rgba(98,238,143,.4)}}
+.refdes{font-family:var(--mono); font-stretch:87.5%; font-size:.8rem; font-weight:500; letter-spacing:.12em; color:var(--silk); border:1px solid var(--silk); padding:.1rem .4rem; border-radius:2px; white-space:nowrap}
+.hero h1{font-family:var(--display); font-weight:900; text-transform:uppercase; font-size:clamp(3.6rem,13vw,9.5rem); line-height:.82; letter-spacing:.005em}
+.hero h1 span{display:block; color:transparent; -webkit-text-stroke:2px var(--silk)}
+@supports not (-webkit-text-stroke:2px #fff){.hero h1 span{color:var(--silk-dim)}}
+.tagline{margin-top:1.5rem; font-family:var(--mono); font-stretch:87.5%; font-size:clamp(.78rem,1.6vw,.95rem); letter-spacing:.06em; text-transform:uppercase; color:var(--gold)}
+.lede{margin-top:1.1rem; max-width:36rem; font-size:1.15rem; color:var(--silk); line-height:1.55}
+.lede em{font-style:normal; color:var(--gold)}
+.pads{display:flex; flex-wrap:wrap; gap:.85rem 1.1rem; margin-top:2rem; padding-inline:5px}
+.pad{position:relative; display:inline-flex; align-items:center; padding:.75rem 1.4rem; font-family:var(--mono); font-stretch:87.5%; font-size:.75rem; font-weight:500; letter-spacing:.1em; text-transform:uppercase; text-decoration:none; color:var(--silk); border:1.5px solid var(--silk); border-radius:2px; background:transparent; cursor:pointer}
+.pad::before,.pad::after{content:""; position:absolute; top:50%; width:8px; height:14px; margin-top:-7px; background:var(--gold); border-radius:1px}
+.pad::before{left:-5px}.pad::after{right:-5px}
+.pad.solid{background:var(--silk); color:var(--mask-deep)}
+.pad:hover{background:var(--gold); border-color:var(--gold); color:#2b230d}
+
+/* QC sticker */
+.qc{position:relative; background:var(--paper); color:var(--paper-ink); padding:1.1rem 1.1rem 1.25rem; transform:rotate(-1.6deg); box-shadow:0 1px 0 rgba(0,0,0,.2),0 14px 30px rgba(0,0,0,.35); min-width:0; max-width:36rem}
+.qc::before{content:""; position:absolute; top:-9px; left:50%; width:90px; height:18px; margin-left:-45px; background:rgba(243,239,227,.55); transform:rotate(2deg)}
+.qc-head{display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:.8rem; font-family:var(--mono); font-stretch:87.5%; font-size:.66rem; letter-spacing:.12em; text-transform:uppercase}
+.stamp{display:inline-grid; place-items:center; width:4.6rem; height:4.6rem; border:2.5px solid var(--stamp); border-radius:50%; color:var(--stamp); font-family:var(--display); font-weight:900; font-size:1.05rem; line-height:.9; text-align:center; transform:rotate(-14deg); flex-shrink:0; box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4.5px var(--stamp)}
+.qc img{border:1px solid #d6d0c0; background:#fff}
+.qc p{margin-top:.8rem; font-size:.92rem; line-height:1.45}
+.qc q{font-style:italic; font-weight:700}
+
+/* ---------- chips (facts & projects) ---------- */
+.chip{position:relative; border-radius:5px; padding:1.4rem 1.5rem 1.4rem 1.6rem; margin-inline:11px; min-width:0;
+  box-shadow:0 2px 0 #050707,0 12px 26px rgba(0,0,0,.4); background-color:var(--epoxy); background-image:radial-gradient(circle at 16px 16px,#2c3333 0 4px,transparent 4.5px),linear-gradient(160deg,#1e2424,var(--epoxy) 45%,#101414)}
+.chip::before,.chip::after{content:""; position:absolute; top:18px; bottom:18px; width:11px; background:repeating-linear-gradient(180deg,var(--tin) 0 7px,transparent 7px 17px); opacity:.85}
+.chip::before{left:-11px}
+.chip::after{right:-11px}
+.chip .mark{font-family:var(--mono); font-stretch:87.5%; font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; color:var(--etch)}
+.chip h3{font-family:var(--display); font-weight:800; text-transform:uppercase; letter-spacing:.02em; color:var(--silk); line-height:1}
+.chip p{color:#c4ccc9}
+.chip:hover::before,.chip:hover::after{background:repeating-linear-gradient(180deg,var(--gold) 0 7px,transparent 7px 17px); opacity:1}
+
+.facts{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.5rem 2.25rem; padding-block:1rem clamp(3rem,6vw,4.5rem)}
+@media (max-width:760px){.facts{grid-template-columns:minmax(0,1fr)}}
+.facts .chip{padding-block:1.2rem; padding-left:2.2rem}
+.facts h3{font-size:clamp(1.9rem,3.6vw,2.6rem); margin-top:.35rem}
+.facts p{margin-top:.3rem; font-size:.9rem}
+
+/* ---------- sections ---------- */
+section.zone{padding-block:clamp(3rem,7vw,5rem)}
+.sh{display:flex; align-items:center; gap:1rem; margin-bottom:.9rem}
+.sh h2{min-width:0; overflow-wrap:anywhere; font-family:var(--display); font-weight:900; text-transform:uppercase; font-size:clamp(2.1rem,6vw,4rem); line-height:.9; letter-spacing:.01em}
+.sh .trace{flex:1 1 0; height:2px; background:var(--copper); position:relative; opacity:.8; min-width:1rem; margin-right:8px}
+.sh .trace::after{content:""; position:absolute; right:-6px; top:-5px; width:12px; height:12px; border-radius:50%; border:3px solid var(--copper); background:var(--mask)}
+.intro{max-width:44rem; color:var(--silk-dim); font-size:1.08rem; margin-bottom:2.5rem}
+.intro b{color:var(--silk); font-weight:700}
+
+/* courtyard boxes (dashed silkscreen outlines) */
+.court{position:relative; border:1.5px dashed rgba(239,237,228,.55); border-radius:3px; padding:1.6rem 1.4rem 1.4rem; min-width:0; background:rgba(10,44,33,.6)}
+.court > .silk:first-child{position:absolute; top:-.62rem; left:.9rem; background:var(--mask); padding:0 .4rem}
+.court h3{font-family:var(--display); font-weight:800; text-transform:uppercase; font-size:1.6rem; line-height:1; letter-spacing:.02em}
+.court p{margin-top:.6rem; color:var(--silk-dim); font-size:.98rem}
+.tags{display:flex; flex-wrap:wrap; gap:.4rem; margin-top:1rem}
+.tags span{font-family:var(--mono); font-stretch:80%; font-size:.66rem; letter-spacing:.06em; text-transform:uppercase; padding:.22rem .5rem; color:var(--mask-deep); background:var(--silk-dim); border-radius:2px}
+
+.zones{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2rem}
+@media (max-width:760px){.zones{grid-template-columns:minmax(0,1fr)}}
+
+/* projects */
+.chips{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2.25rem 2.75rem}
+@media (max-width:820px){.chips{grid-template-columns:minmax(0,1fr)}}
+.chips .chip{display:flex; flex-direction:column; gap:.7rem}
+.chips .top{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; padding-left:1rem}
+.chips h3{font-size:1.75rem}
+.chips p{font-size:.97rem}
+.chips .stack{margin-top:auto; padding-top:.8rem; border-top:1px solid #2b3333; font-family:var(--mono); font-stretch:80%; font-size:.68rem; letter-spacing:.04em; color:var(--etch); line-height:1.8}
+.chips .links{display:flex; gap:1.1rem; flex-wrap:wrap; font-family:var(--mono); font-stretch:87.5%; font-size:.74rem}
+
+/* credentials: degrees + BOM */
+.degrees{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1.5rem}
+@media (max-width:980px){.degrees{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.degrees{grid-template-columns:minmax(0,1fr)}}
+.degrees .court h3{font-size:1.45rem}
+.bom{margin-top:3rem; border:1.5px solid var(--silk); border-radius:3px; background:rgba(10,44,33,.75); overflow:hidden}
+.bom-title{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; padding:.8rem 1.1rem; border-bottom:1.5px solid var(--silk); background:rgba(239,237,228,.06)}
+.bom ol{list-style:none; margin:0; padding:0}
+.bom li{display:grid; grid-template-columns:3.2rem 5.8rem minmax(0,1fr) minmax(0,13rem); gap:1rem; padding:.62rem 1.1rem; border-bottom:1px solid rgba(239,237,228,.16); align-items:baseline}
+.bom li:last-child{border-bottom:0}
+.bom li.hd{padding-block:.5rem; background:rgba(0,0,0,.18)}
+.bom li.hd span:last-child{text-align:right}
+.bom .r{font-family:var(--mono); font-stretch:87.5%; font-size:.72rem; color:var(--gold); font-weight:500}
+.bom .d{font-family:var(--mono); font-stretch:87.5%; font-size:.72rem; color:var(--silk-dim); font-variant-numeric:tabular-nums}
+.bom .n{font-size:.97rem; min-width:0}
+.bom .m{font-family:var(--mono); font-stretch:80%; font-size:.7rem; color:var(--silk-dim); text-align:right; text-transform:uppercase; letter-spacing:.04em}
+.bom li:nth-child(2) .n{font-weight:700}
+@media (max-width:680px){.bom li{grid-template-columns:2.6rem minmax(0,1fr); gap:.15rem .8rem}.bom .d{grid-column:2; grid-row:1}.bom .n{grid-column:2}.bom .m{grid-column:2; text-align:left}.bom li.hd{display:none}}
+.next{margin-top:1.2rem; color:var(--silk-dim)}
+.next .silk{color:var(--gold); margin-right:.6rem}
+
+/* toolkit: pin headers */
+.headers{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2rem}
+@media (max-width:980px){.headers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.headers{grid-template-columns:minmax(0,1fr)}}
+.hdr h3{display:flex; align-items:baseline; gap:.6rem; font-family:var(--display); font-weight:800; text-transform:uppercase; font-size:1.4rem; margin-bottom:.9rem}
+.hdr ol{list-style:none; margin:0; padding:0; border-left:2px solid var(--silk)}
+.hdr li{display:grid; grid-template-columns:2.4rem minmax(0,1fr); align-items:center; gap:.7rem; padding-block:.32rem; font-size:.95rem}
+.hdr li::before{content:""; justify-self:center; width:16px; height:16px; border-radius:50%; background:radial-gradient(circle,var(--mask-deep) 0 3.5px,var(--gold) 4px 7px,transparent 7.5px)}
+.hdr li:first-child::before{border-radius:2px; width:14px; height:14px; background:radial-gradient(circle,var(--mask-deep) 0 3.5px,var(--gold) 4px)}
+
+/* lab */
+.bench{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1.5rem; margin-bottom:3rem}
+@media (max-width:980px){.bench{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.bench{grid-template-columns:minmax(0,1fr)}}
+.bench .court h3{font-size:1.45rem}
+.gallery{columns:3 15rem; column-gap:1.5rem}
+.shot{break-inside:avoid; margin:0 0 1.75rem}
+.shot button{display:block; width:100%; padding:6px; border:1.5px solid rgba(239,237,228,.6); border-radius:3px; background:rgba(10,44,33,.8); cursor:zoom-in}
+.shot button:hover{border-color:var(--gold)}
+.shot img{width:100%}
+.shot figcaption{display:grid; grid-template-columns:auto minmax(0,1fr); gap:.7rem; margin-top:.6rem; font-size:.9rem; color:var(--silk-dim); line-height:1.45}
+.shot figcaption .silk{color:var(--gold); padding-top:.2rem}
+.clip .vbox{position:relative; padding:6px; border:1.5px solid rgba(239,237,228,.6); border-radius:3px; background:rgba(10,44,33,.8); cursor:pointer}
+.clip .vbox:hover{border-color:var(--gold)}
+.clip video{display:block; width:100%; height:auto; aspect-ratio:9/16; background:#000; object-fit:cover}
+.vtag{position:absolute; top:14px; left:14px; font-family:var(--mono); font-stretch:80%; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:#2b230d; background:var(--gold); padding:.15rem .45rem; border-radius:2px; pointer-events:none}
+.clip.paused .vtag::after{content:" · paused"}
+.offclock{margin-top:1rem; padding-top:2rem; border-top:1.5px dashed rgba(239,237,228,.35); max-width:24rem}
+
+dialog{border:0; padding:0; background:transparent; max-width:min(92vw,70rem); max-height:92vh; color:var(--silk)}
+dialog::backdrop{background:rgba(4,18,13,.9)}
+dialog img{max-height:80vh; width:auto; margin-inline:auto; border:6px solid var(--mask-deep); outline:1.5px solid var(--silk)}
+dialog p{text-align:center; margin-top:.9rem}
+dialog form{text-align:center; margin-top:.9rem}
+
+/* contact: connector */
+.contact .wrap > *{min-width:0}
+.sh{min-width:0}
+.contact .wrap{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:2.5rem; align-items:start}
+@media (max-width:820px){.contact .wrap{grid-template-columns:minmax(0,1fr)}}
+.contact h2{font-family:var(--display); font-weight:900; text-transform:uppercase; font-size:clamp(2.6rem,7vw,5rem); line-height:.88}
+.contact .lede{color:var(--silk-dim)}
+.conn{border:1.5px solid var(--silk); border-radius:3px; background:rgba(10,44,33,.8)}
+.conn > div{display:grid; grid-template-columns:2.4rem 5.5rem minmax(0,1fr); gap:.8rem; align-items:center; padding:1rem 1.1rem; border-bottom:1px solid rgba(239,237,228,.2)}
+.conn > div:last-child{border-bottom:0}
+.conn > div::before{content:""; justify-self:center; width:18px; height:18px; border-radius:2px; background:var(--gold); box-shadow:inset 0 0 0 5px var(--gold),inset 0 0 0 9px var(--mask-deep)}
+.conn > div:first-child::before{border-radius:2px}
+.conn > div:not(:first-child)::before{border-radius:50%}
+.conn .v{font-family:var(--mono); font-stretch:87.5%; font-size:.85rem; overflow-wrap:anywhere; min-width:0}
+.copy{margin-left:.6rem; font-family:var(--mono); font-size:.62rem; letter-spacing:.08em; text-transform:uppercase; padding:.2rem .5rem; border:1px solid var(--silk-dim); background:transparent; color:var(--silk-dim); border-radius:2px; cursor:pointer}
+.copy:hover{color:var(--gold); border-color:var(--gold)}
+@media (max-width:460px){.conn > div{grid-template-columns:2rem minmax(0,1fr)}.conn > div .silk{grid-column:2}.conn .v{grid-column:2}}
+
+footer{padding-block:2rem 2.5rem; border-top:1px solid rgba(239,237,228,.3); margin-top:clamp(3rem,6vw,4rem)}
+footer .wrap{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap}
+</style>
+
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<canvas id="traces" aria-hidden="true"></canvas>
+<div class="page">
+<nav class="edge" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="refdes">SV1</span><b>VIRKAR</b></a>
+    <ul class="fingers">
+      <li><a href="#about">About</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#credentials">Creds</a></li>
+      <li><a href="#toolkit">Toolkit</a></li>
+      <li><a href="#lab">Bench</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="top">
+  <header class="hero">
+    <div class="wrap">
+      <div class="board-line">
+        <span class="silk">SV-PORTFOLIO</span><span class="silk dim">Rev 2026.10</span><span class="silk dim">Dublin, IE</span><span class="silk dim">Hand-assembled</span>
+      </div>
+      <div class="hero-grid">
+        <div>
+          <div class="led-row"><span class="led" aria-hidden="true"></span><span class="silk">PWR · Open to GRC, SOC &amp; security automation roles</span></div>
+          <h1>Shubham<span>Virkar</span></h1>
+          <p class="tagline">Cybersecurity · GRC · DevSecOps · Hardware geek</p>
+          <p class="lede">I work where governance meets engineering. I can audit an information security management system against ISO 27001, and I can build the pipeline that checks the controls on every commit. Off the clock I'm a lifelong tech geek: <em>I repair phones and PCs, root Android devices and give old hardware a second life.</em></p>
+          <div class="pads">
+            <a class="pad solid" href="#contact">Get in touch</a>
+            <a class="pad" href="https://www.linkedin.com/in/shubhamvirkar" target="_blank" rel="noopener">LinkedIn ↗</a>
+            <a class="pad" href="https://github.com/shubhamvir" target="_blank" rel="noopener">GitHub ↗</a>
+            <a class="pad" href="#projects">See my work</a>
+          </div>
+        </div>
+        <aside class="qc" aria-label="Interview assessment">
+          <div class="qc-head"><span>QC record · Unit 48</span><span class="stamp" aria-hidden="true">QC<br>PASS</span></div>
+          <img src="img/scorecard.jpg" width="1400" height="308" alt="Interview assessment card for candidate 48, Shubham Virkar: green on all six criteria, marked at the top of both the Geek and Influencer scales, with the note 'good leadership skills'.">
+          <p>An interview panel's scorecard: green across technical knowledge and behavioural skills, top of both the Geek and Influencer scales, and a handwritten note: <q>good leadership skills</q>.</p>
+        </aside>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="facts">
+      <div class="chip"><span class="mark">U1 · ISO27001-LA · TÜV NORD</span><h3>Lead Auditor</h3><p>ISO/IEC 27001:2022, CQI/IRCA certified</p></div>
+      <div class="chip"><span class="mark">U2 · MSC-CYB · NCI DUBLIN</span><h3>MSc Cybersecurity</h3><p>National College of Ireland</p></div>
+      <div class="chip"><span class="mark">U3 · CERT-ARRAY</span><h3>20+ Certs</h3><p>Certifications and security courses</p></div>
+    </div>
+  </div>
+
+  <section class="zone" id="about">
+    <div class="wrap">
+      <div class="sh"><span class="refdes">U4</span><h2>About me</h2><span class="trace" aria-hidden="true"></span></div>
+      <p class="intro">I'm <b>Shubham</b>, a cybersecurity professional based in Dublin. I'm as comfortable reading ISO 27001 clauses as I am wiring security checks into a CI pipeline. Security made sense to me because I've always wanted to know how things work underneath, and what happens when they break.</p>
+      <div class="zones">
+        <div class="court"><span class="silk">Z1 · GRC</span><h3>Governance, risk and compliance</h3><p>I design and audit information security management systems against ISO 27001:2022: scoping, risk assessment and treatment, the Statement of Applicability, and policies people can actually follow.</p><div class="tags"><span>ISO/IEC 27001:2022</span><span>ISO 19011</span><span>Risk treatment</span><span>SOC 2</span><span>Third-party risk</span></div></div>
+        <div class="court"><span class="silk">Z2 · DevSecOps</span><h3>Compliance as code</h3><p>I turn controls into automated checks that run in CI/CD and produce machine-readable evidence, so an audit pulls from the pipeline instead of from screenshots.</p><div class="tags"><span>CI/CD security</span><span>NIST OSCAL</span><span>CIS benchmarks</span><span>Infrastructure as code</span></div></div>
+        <div class="court"><span class="silk">Z3 · Assessment</span><h3>Vulnerability assessment</h3><p>I find weaknesses in web applications and networks, then write findings that engineers can fix and management can prioritise.</p><div class="tags"><span>VAPT</span><span>OWASP</span><span>Vulnerability management</span><span>Reporting</span></div></div>
+        <div class="court"><span class="silk">Z4 · Operations</span><h3>Security operations</h3><p>Monitoring and detection, firewall rules and network segmentation, and incident response run to a plan.</p><div class="tags"><span>SOC monitoring</span><span>Detection rules</span><span>Network security</span><span>NIST SP 800-61</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="zone" id="projects">
+    <div class="wrap">
+      <div class="sh"><span class="refdes">U5</span><h2>Projects</h2><span class="trace" aria-hidden="true"></span></div>
+      <p class="intro">Hands-on builds from my MSc, my DITISS diploma and my own time.</p>
+      <div class="chips">
+        <article class="chip">
+          <div class="top"><span class="mark">MSc dissertation</span><span class="mark">NCI · 2026</span></div>
+          <h3>Compliance as Code in DevSecOps</h3>
+          <p>A self-hosted CI pipeline that checks infrastructure and systems against security baselines on every commit and outputs machine-readable compliance evidence in NIST OSCAL, so audit evidence comes from the pipeline instead of screenshots.</p>
+          <p class="stack">Gitea · Woodpecker CI · OpenSCAP · compliance-trestle · NIST OSCAL · Terraform · Checkov · CIS AWS</p>
+        </article>
+        <article class="chip">
+          <div class="top"><span class="mark">DITISS project</span><span class="mark">C-DAC</span></div>
+          <h3>End-to-end DevSecOps pipeline</h3>
+          <p>Set up and ran a full pipeline: code quality and security scanning, container image scanning, secrets kept in a vault, then deployment to Kubernetes.</p>
+          <p class="stack">Jenkins · SonarQube · Trivy · HashiCorp Vault · Docker · Kubernetes</p>
+          <div class="links"><a href="https://github.com/shubhamvir/devsec-ditiss" target="_blank" rel="noopener">Repository ↗</a></div>
+        </article>
+        <article class="chip">
+          <div class="top"><span class="mark">Side project</span><span class="mark">v2.0</span></div>
+          <h3>CyberQuest</h3>
+          <p>A cybersecurity multiple-choice game I built for my own revision, pitched at junior analyst level. Version 2 added logins so each friend who plays keeps their own progress.</p>
+          <p class="stack">HTML · JavaScript · Netlify</p>
+          <div class="links"><a href="https://shubham-cyberquest.netlify.app" target="_blank" rel="noopener">Play it ↗</a><a href="https://github.com/shubhamvir/cyberquest" target="_blank" rel="noopener">Repository ↗</a></div>
+        </article>
+        <article class="chip">
+          <div class="top"><span class="mark">In progress</span><span class="mark">GRC tooling</span></div>
+          <h3>Vendor risk workbench</h3>
+          <p>An offline, single-file tool for third-party risk work: a vendor register, a SOC 2 report reader, a questionnaire answer library (SIG/CAIQ) and a control-evidence gap tracker. No network calls, so vendor documents never leave the machine.</p>
+          <p class="stack">TPRM · SOC 2 · SIG · CAIQ · JavaScript</p>
+        </article>
+        <article class="chip">
+          <div class="top"><span class="mark">Incident analysis</span><span class="mark">MSc module</span></div>
+          <h3>Change Healthcare ransomware, 2024</h3>
+          <p>A case study of the 2024 Change Healthcare attack: the timeline mapped to MITRE ATT&amp;CK, the response measured against NIST SP 800-61, and HIPAA/HITECH notification duties.</p>
+          <p class="stack">NIST SP 800-61 · MITRE ATT&amp;CK · HIPAA/HITECH · Incident response</p>
+        </article>
+        <article class="chip">
+          <div class="top"><span class="mark">Home lab</span><span class="mark">Ongoing</span></div>
+          <h3>Network defence lab</h3>
+          <p>A virtual network for practising firewall rules, segmentation and monitoring: a pfSense firewall in front of Linux VMs, Snort rules for detection and Security Onion for analysis.</p>
+          <p class="stack">pfSense · VirtualBox · Ubuntu · Snort · Security Onion · Wireshark</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="zone" id="credentials">
+    <div class="wrap">
+      <div class="sh"><span class="refdes">U6</span><h2>Credentials</h2><span class="trace" aria-hidden="true"></span></div>
+      <p class="intro">Degrees and my main certification first, then the full bill of materials, newest first.</p>
+      <div class="degrees">
+        <div class="court"><span class="silk">D1 · Jul 2026</span><h3>ISO/IEC 27001:2022 Lead Auditor</h3><p>TÜV NORD CERT, CQI/IRCA certified course PR373. Audit planning, clause mapping and nonconformity grading under ISO 19011.</p></div>
+        <div class="court"><span class="silk">D2 · 2026</span><h3>MSc Cybersecurity</h3><p>National College of Ireland, Dublin. Dissertation on Compliance as Code in DevSecOps.</p></div>
+        <div class="court"><span class="silk">D3 · PG diploma</span><h3>PG-DITISS</h3><p>C-DAC diploma in IT Infrastructure, Systems and Security.</p></div>
+        <div class="court"><span class="silk">D4 · Bachelor's</span><h3>B.E. Information Technology</h3><p>Savitribai Phule Pune University, P.E.S. Modern College of Engineering, Pune.</p></div>
+      </div>
+
+      <div class="bom">
+        <div class="bom-title"><span class="silk">Bill of materials · training &amp; certification</span><span class="silk dim">16 lines</span></div>
+        <ol>
+          <li class="hd"><span class="silk dim">Ref</span><span class="silk dim">Date</span><span class="silk dim">Part</span><span class="silk dim">Manufacturer</span></li>
+          <li><span class="r">C1</span><span class="d">Jul 2026</span><span class="n">ISO/IEC 27001:2022 Lead Auditor (PR373)</span><span class="m">TÜV NORD · CQI/IRCA</span></li>
+          <li><span class="r">C2</span><span class="d">Jan 2025</span><span class="n">English: Duolingo English Test 140/160, CEFR C1 (Advanced)</span><span class="m">Duolingo</span></li>
+          <li><span class="r">C3</span><span class="d">Jul 2024</span><span class="n">ISO/IEC 27001:2022 Information Security Associate</span><span class="m">SkillFront</span></li>
+          <li><span class="r">C4</span><span class="d">Jan 2024</span><span class="n">Official ISC2 Certified in Cybersecurity (CC) training</span><span class="m">ISC2</span></li>
+          <li><span class="r">C5</span><span class="d">Jan 2024</span><span class="n">Ethical Hacking Essentials (EHE)</span><span class="m">EC-Council</span></li>
+          <li><span class="r">C6</span><span class="d">Jan 2024</span><span class="n">Network Defense Essentials (NDE)</span><span class="m">EC-Council</span></li>
+          <li><span class="r">C7</span><span class="d">Jan 2024</span><span class="n">Digital Forensics Essentials (DFE)</span><span class="m">EC-Council</span></li>
+          <li><span class="r">C8</span><span class="d">Nov 2023</span><span class="n">Industrial control systems security, 6 courses: ICS practices, threats, consequences, attack methodologies, and mapping IT defence-in-depth to ICS (parts I and II)</span><span class="m">CISA · U.S. DHS</span></li>
+          <li><span class="r">C9</span><span class="d">Nov 2023</span><span class="n">Incident management and response: securing internet-accessible systems, cloud security for leaders, Cyber Essentials</span><span class="m">CISA FedVTE</span></li>
+          <li><span class="r">C10</span><span class="d">Sep 2023</span><span class="n">Stay Safe Online campaign, mobile and app security (G20 India)</span><span class="m">MeitY · C-DAC ISEA</span></li>
+          <li><span class="r">C11</span><span class="d">Feb 2023</span><span class="n">Introduction to Cybersecurity</span><span class="m">Cisco Networking Academy</span></li>
+          <li><span class="r">C12</span><span class="d">Feb 2023</span><span class="n">The Complete SQL Bootcamp</span><span class="m">Udemy</span></li>
+          <li><span class="r">C13</span><span class="d">Dec 2022</span><span class="n">Machine Learning and Data Science with Python</span><span class="m">Udemy</span></li>
+          <li><span class="r">C14</span><span class="d">Nov 2022</span><span class="n">Learn Ethical Hacking From Scratch</span><span class="m">Udemy</span></li>
+          <li><span class="r">C15</span><span class="d">Oct 2021</span><span class="n">Learning Java</span><span class="m">LinkedIn Learning</span></li>
+          <li><span class="r">C16</span><span class="d">Earlier</span><span class="n">Core Java</span><span class="m">FuelForNation</span></li>
+        </ol>
+      </div>
+      <p class="next"><span class="silk">DNP · Next up</span>ISC2 CC exam and CompTIA Security+, then CRISC.</p>
+    </div>
+  </section>
+
+  <section class="zone" id="toolkit">
+    <div class="wrap">
+      <div class="sh"><span class="refdes">U7</span><h2>Toolkit</h2><span class="trace" aria-hidden="true"></span></div>
+      <p class="intro">Four headers, six pins each. Pin 1 is where I start.</p>
+      <div class="headers">
+        <div class="hdr"><h3><span class="refdes">J1</span>Governance</h3><ol><li>ISO 27001:2022 / ISMS</li><li>Internal &amp; external audit</li><li>Risk assessment &amp; treatment</li><li>SOC 2, NIST CSF, OSCAL</li><li>Third-party risk</li><li>Policy &amp; control design</li></ol></div>
+        <div class="hdr"><h3><span class="refdes">J2</span>Assessment</h3><ol><li>VAPT &amp; reporting</li><li>Nessus</li><li>Burp Suite</li><li>OWASP ZAP</li><li>Nmap</li><li>Wireshark</li></ol></div>
+        <div class="hdr"><h3><span class="refdes">J3</span>DevSecOps</h3><ol><li>Jenkins, Woodpecker CI</li><li>SonarQube, Trivy, Checkov</li><li>OpenSCAP</li><li>Docker &amp; Kubernetes</li><li>Terraform</li><li>HashiCorp Vault</li></ol></div>
+        <div class="hdr"><h3><span class="refdes">J4</span>Operations</h3><ol><li>SOC monitoring</li><li>Security Onion, Snort</li><li>Firewalls, VPNs, segmentation</li><li>pfSense, Packet Tracer</li><li>Python scripting</li><li>Incident response</li></ol></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="zone" id="lab">
+    <div class="wrap">
+      <div class="sh"><span class="refdes">U8</span><h2>The bench</h2><span class="trace" aria-hidden="true"></span></div>
+      <p class="intro">I've been a computer nerd since long before security was my job. <b>If it has a circuit board, I want to open it, fix it, root it or make it do something it wasn't built for.</b></p>
+      <div class="bench">
+        <div class="court"><span class="silk">B1 · Repair</span><h3>Phones, laptops and PCs</h3><p>I repair electronics myself: screens, connectors, batteries, RAM and storage upgrades. Friends bring me dead devices; most of them leave working.</p></div>
+        <div class="court"><span class="silk">B2 · Android</span><h3>Rooting and modding</h3><p>Unlocking and rooting Android phones to get full control of the device and see how the OS really behaves underneath.</p></div>
+        <div class="court"><span class="silk">B3 · Retrofit</span><h3>New jobs for old hardware</h3><p>Retrofitting and repurposing kit instead of binning it, like the Raspberry Pi touchscreen build below, held together with a rubber band.</p></div>
+        <div class="court"><span class="silk">B4 · Hack</span><h3>Break it to understand it</h3><p>Pulling apart software, firmware and hardware on my own gear and in my home lab. It's the same curiosity I bring to security work.</p></div>
+      </div>
+      <div class="gallery" id="gallery">
+        <figure class="shot"><button type="button"><img src="img/teardown.jpg" width="1400" height="753" loading="lazy" alt="An opened laptop showing the motherboard, battery, RAM and hard drive."></button><figcaption><span class="silk">2021</span><span>Where it started: opening up laptops to see how they actually work.</span></figcaption></figure>
+        <figure class="shot"><button type="button"><img src="img/field.jpg" width="1400" height="1083" loading="lazy" alt="A MacBook and phone set up on the bonnet of a white car at night."></button><figcaption><span class="silk">2021</span><span>Any flat surface is a workstation. Late night, working off the bonnet of the car.</span></figcaption></figure>
+        <figure class="shot"><button type="button"><img src="img/board.jpg" width="1400" height="788" loading="lazy" alt="Close-up of a circuit board and a ribbon display connector."></button><figcaption><span class="silk">2021</span><span>Close-up on a display connector during a repair.</span></figcaption></figure>
+        <figure class="shot clip"><div class="vbox"><video src="vid/piboot.mp4" poster="vid/piboot.jpg" width="540" height="960" muted loop playsinline preload="none" aria-label="A Raspberry Pi touchscreen showing Linux boot messages."></video><span class="vtag">Clip · 0:05</span></div><figcaption><span class="silk">2022</span><span>First boot of the Raspberry Pi touchscreen build. Watching the boot log scroll is half the fun.</span></figcaption></figure>
+        <figure class="shot"><button type="button"><img src="img/macbook.jpg" width="1250" height="1400" loading="lazy" alt="A MacBook and a BlackBerry Passport with matching wallpapers."></button><figcaption><span class="silk">2022</span><span>MacBook and BlackBerry Passport, matching wallpapers.</span></figcaption></figure>
+        <figure class="shot"><button type="button"><img src="img/pi.jpg" width="1050" height="1400" loading="lazy" alt="A Raspberry Pi with a touchscreen held together with a rubber band."></button><figcaption><span class="silk">2022</span><span>A Raspberry Pi with a touchscreen, held together with a rubber band. It ran.</span></figcaption></figure>
+        <figure class="shot clip"><div class="vbox"><video src="vid/pilinux.mp4" poster="vid/pilinux.jpg" width="540" height="960" muted loop playsinline preload="none" aria-label="The Raspberry Pi touchscreen running a Linux desktop with a mini wireless keyboard."></video><span class="vtag">Clip · 0:08</span></div><figcaption><span class="silk">2022</span><span>Same Pi, now running a full Linux desktop off a mini wireless keyboard.</span></figcaption></figure>
+        <figure class="shot"><button type="button"><img src="img/desk.jpg" width="1050" height="1400" loading="lazy" alt="A desk with a large monitor, a tablet and a laptop."></button><figcaption><span class="silk">2022</span><span>Desk setup back home in Pune.</span></figcaption></figure>
+        <figure class="shot"><button type="button"><img src="img/faceapi.jpg" width="728" height="787" loading="lazy" alt="Code on a laptop screen loading face detection and expression models in JavaScript."></button><figcaption><span class="silk">2023</span><span>Building a facial-expression analysis demo in JavaScript with face-api.js.</span></figcaption></figure>
+        <figure class="shot clip"><div class="vbox"><video src="vid/benchsession.mp4" poster="vid/benchsession.jpg" width="540" height="960" muted loop playsinline preload="none" aria-label="A laptop installing an operating system, then a phone and cables on the bed."></video><span class="vtag">Clip · 0:10</span></div><figcaption><span class="silk">2023</span><span>A typical bench night: an OS install running on one laptop while I sort out a phone and a pile of cables.</span></figcaption></figure>
+        <figure class="shot"><button type="button"><img src="img/stickers.jpg" width="750" height="1174" loading="lazy" alt="A dark laptop lid covered in stickers such as 'Bug! Bug! Bug!' and '#hacker'."></button><figcaption><span class="silk">2024</span><span>Laptop lid, 2024 edition.</span></figcaption></figure>
+        <figure class="shot"><button type="button"><img src="img/pfsense.jpg" width="1050" height="1400" loading="lazy" alt="A monitor showing a pfSense console and an Ubuntu virtual machine terminal."></button><figcaption><span class="silk">2024</span><span>Home lab: a pfSense firewall and an Ubuntu VM in VirtualBox, watching the logs.</span></figcaption></figure>
+        <figure class="shot clip"><div class="vbox"><video src="vid/dublinlab.mp4" poster="vid/dublinlab.jpg" width="540" height="960" muted loop playsinline preload="none" aria-label="Two laptops on a desk, one running a process monitor and one covered in security stickers."></video><span class="vtag">Clip · 0:07</span></div><figcaption><span class="silk">2025</span><span>Dublin lab corner: htop on one machine and a second laptop covered in security stickers.</span></figcaption></figure>
+        <figure class="shot"><button type="button"><img src="img/dublin.jpg" width="1050" height="1400" loading="lazy" alt="A laptop on a lap in a bright living room with a fireplace."></button><figcaption><span class="silk">2025</span><span>Working from the sofa in my Dublin flat.</span></figcaption></figure>
+        <figure class="shot"><button type="button"><img src="img/ram.jpg" width="787" height="1400" loading="lazy" alt="A hand holding a laptop RAM module above an open laptop."></button><figcaption><span class="silk">2026</span><span>Memory upgrade. Still doing my own repairs.</span></figcaption></figure>
+      </div>
+      <div class="offclock">
+        <figure class="shot"><button type="button"><img src="img/watches.jpg" width="1265" height="1400" loading="lazy" alt="A drawer with a collection of watches."></button><figcaption><span class="silk">Off</span><span>Off the clock, literally: the watch drawer.</span></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="zone contact" id="contact">
+    <div class="wrap">
+      <div>
+        <div class="sh"><span class="refdes">J9</span><span class="trace" aria-hidden="true"></span></div>
+        <h2>Let's connect.</h2>
+        <p class="lede">I'm open to GRC, SOC and security automation roles in Dublin. Email or LinkedIn is the fastest way to reach me.</p>
+      </div>
+      <div class="conn" role="list">
+        <div role="listitem"><span class="silk dim">Email</span><span class="v"><span id="email">shubhamvirkar503@gmail.com</span><button class="copy" type="button" id="copy-email">Copy</button></span></div>
+        <div role="listitem"><span class="silk dim">LinkedIn</span><span class="v"><a href="https://www.linkedin.com/in/shubhamvirkar" target="_blank" rel="noopener">linkedin.com/in/shubhamvirkar</a></span></div>
+        <div role="listitem"><span class="silk dim">GitHub</span><span class="v"><a href="https://github.com/shubhamvir" target="_blank" rel="noopener">github.com/shubhamvir</a></span></div>
+        <div role="listitem"><span class="silk dim">Based</span><span class="v">Dublin, Ireland</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><span class="silk dim">© <span id="yr">2026</span> Shubham Virkar</span><span class="silk dim">Static site · no trackers · no cookies</span></div>
+</footer>
+</div>
+
+<dialog id="lightbox" aria-label="Photo viewer">
+  <img id="lb-img" src="" alt="">
+  <p id="lb-cap"></p>
+  <form method="dialog"><button class="pad" type="submit">Close</button></form>
+</dialog>
+
+<script>
+(function(){
+  /* copper traces behind the page, seeded so the board looks the same on every visit */
+  var cv=document.getElementById('traces'), ctx=cv.getContext&&cv.getContext('2d');
+  function rng(seed){return function(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}}
+  function draw(){
+    if(!ctx) return;
+    var dpr=Math.min(window.devicePixelRatio||1,2), w=innerWidth, h=innerHeight;
+    cv.width=w*dpr; cv.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+    var r=rng(48), g=22, dirs=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+    var n=Math.round(w*h/7000);
+    ctx.lineCap='round'; ctx.lineJoin='round';
+    for(var i=0;i<n;i++){
+      var x=Math.round(r()*w/g)*g, y=Math.round(r()*h/g)*g, d=Math.floor(r()*4)*2, segs=2+Math.floor(r()*3);
+      var bus=r()<.18?3:1, lw=r()<.25?3:1.6, alpha=0.13+r()*0.08;
+      for(var b=0;b<bus;b++){
+        var px=x+dirs[(d+2)%8][0]*b*7, py=y+dirs[(d+2)%8][1]*b*7, dd=d, rr=rng(i*97+3);
+        ctx.beginPath(); ctx.moveTo(px,py);
+        ctx.strokeStyle='rgba(201,138,75,'+alpha+')'; ctx.lineWidth=lw;
+        for(var s=0;s<segs;s++){
+          var len=(2+Math.floor(rr()*9))*g, k=dd%2?0.7071:1;
+          px+=dirs[dd][0]*len*k; py+=dirs[dd][1]*len*k; ctx.lineTo(px,py);
+          dd=(dd+(rr()<.5?1:7))%8;
+        }
+        ctx.stroke();
+        ctx.beginPath(); ctx.arc(px,py,lw>2?4.5:3.5,0,Math.PI*2); ctx.fillStyle='rgba(201,138,75,.3)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(px,py,1.5,0,Math.PI*2); ctx.fillStyle='#0a2c21'; ctx.fill();
+      }
+    }
+  }
+  draw(); var t; addEventListener('resize',function(){clearTimeout(t);t=setTimeout(draw,150);});
+
+  /* clips play only while on screen; tap to pause. Reduced motion: no autoplay, controls instead. */
+  var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var vids=[].slice.call(document.querySelectorAll('.clip video'));
+  vids.forEach(function(v){
+    var fig=v.closest('.clip'); v.muted=true;
+    if(still){ v.controls=true; v.preload='metadata'; return; }
+    v.parentNode.addEventListener('click',function(){
+      if(v.paused){ fig.classList.remove('paused'); fig.dataset.user=''; v.play().catch(function(){}); }
+      else { v.pause(); fig.classList.add('paused'); fig.dataset.user='1'; }
+    });
+  });
+  if(!still && 'IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      var v=e.target, fig=v.closest('.clip');
+      if(e.isIntersecting){ if(!fig.dataset.user){ v.preload='auto'; v.play().catch(function(){}); } }
+      else v.pause();
+    });},{threshold:.35});
+    vids.forEach(function(v){io.observe(v);});
+  } else if(!still){ vids.forEach(function(v){v.controls=true;}); }
+
+  var y=document.getElementById('yr'); if(y) y.textContent=new Date().getFullYear();
+  var dlg=document.getElementById('lightbox'), li=document.getElementById('lb-img'), lc=document.getElementById('lb-cap');
+  document.querySelectorAll('.shot button').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var img=btn.querySelector('img'), cap=btn.parentNode.querySelector('figcaption span:last-child');
+      li.src=img.src; li.alt=img.alt; lc.textContent=cap?cap.textContent:'';
+      if(dlg.showModal) dlg.showModal();
+    });
+  });
+  dlg.addEventListener('click',function(e){ if(e.target===dlg) dlg.close(); });
+  var cb=document.getElementById('copy-email');
+  cb.addEventListener('click',function(){
+    var el=document.getElementById('email'), txt=el.textContent;
+    var done=function(){cb.textContent='Copied';setTimeout(function(){cb.textContent='Copy'},1600)};
+    var fallback=function(){var rg=document.createRange();rg.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(rg);cb.textContent='Selected';};
+    try{ navigator.clipboard.writeText(txt).then(done,fallback); }catch(e){ fallback(); }
+  });
+})();
+</script>
+
+</body>
+</html>
