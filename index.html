@@ -436,7 +436,16 @@ footer .wrap{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wr
       <p class="intro">Hands-on builds from my MSc, my DITISS diploma and my own time.</p>
       <div class="chips">
         <article class="chip feature">
-          <div class="top"><span class="mark">Featured · AI + GRC</span><span class="mark">Python · Claude API</span></div>
+          <div class="top"><span class="mark">Featured · ISO 27001 case study</span><span class="mark">Architecture · Audit · 2026</span></div>
+          <h3>Afraid AI: an ISMS built, then audited</h3>
+          <p>A full security architecture for a fictional 200-person AI service provider in Dublin, implemented across all 93 ISO 27001:2022 Annex A controls, then audited against them. Six internal audit engagements raised nine findings, two of them major, each written up as a working paper with its population, sample, evidence, root cause and verification method.</p>
+          <p>The design turns on one tension. Researchers need broad access to large amounts of data, and client contracts forbid exactly that. It is resolved with separation rather than policy: three isolated planes that share no credentials, no network path and no data, with three explicit gates between them. Each gate is a control, an approval, a log source and a detection use case at the same time.</p>
+          <p>Built to show both sides of the same job, the engineer who implements the controls and the auditor who tests what was implemented. The Statement of Applicability deliberately does not read 93 of 93 implemented, and one major is still open at Stage 2, because a clean first certification attempt is less credible than a messy one.</p>
+          <p class="stack">ISO/IEC 27001:2022 · 93 Annex A controls · Statement of Applicability · Internal audit programme · Clause 10.2 · Zero trust · Tenant isolation · LLM gateway · OWASP LLM Top 10 · MITRE ATLAS · EU AI Act</p>
+          <div class="links"><a href="/afraid-ai/">Open the interactive case study ↗</a></div>
+        </article>
+        <article class="chip">
+          <div class="top"><span class="mark">AI + GRC</span><span class="mark">Python · Claude API</span></div>
           <h3>AI-assisted GRC audit tool</h3>
           <p>Upload a security policy or ISMS document and the tool audits it against ISO 27001, NIST CSF, SOC 2 or PCI DSS. It shows which controls the document covers, which are missing, a risk rating for every gap and a recommended fix, plus an overall compliance score.</p>
           <p>Claude reads the whole document in chunks, so long policies are judged on every page, not just the first few. Without an API key it falls back to keyword-based control mapping and marks those results as lower confidence. It runs locally, and uploads and results are stored in SQLite on my own machine.</p>
