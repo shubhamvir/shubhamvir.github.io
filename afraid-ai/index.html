@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Afraid AI: security architecture, controls and audit</title>
+<meta name="claude:search" content="An interactive ISO 27001 case study for Afraid AI, a fictional 200-person AI service provider, drawn as a printed circuit board. Four sections: an architecture of three isolated planes with three control gates, a risk register of 24 risks with a residual heat map and treatment follow-up by department, a Statement of Applicability covering all 93 Annex A controls, and an internal audit file of nine graded findings as working papers. Clicking anything opens a detail panel.">
 <meta name="description" content="Afraid AI, a fictional 200-person AI service provider: a three-plane security architecture, all 93 ISO 27001:2022 Annex A controls, and an internal audit file of nine findings. A case study by Shubham Virkar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -111,8 +112,9 @@ nav.tabs .n{margin-right:.4rem; opacity:.7}
     <a class="back" href="/" aria-label="Back to Shubham Virkar's portfolio"><span class="refdes">SV1</span><b><span aria-hidden="true">&larr;</span> <span class="lbl">Portfolio</span></b></a>
     <nav class="tabs" role="tablist" aria-label="Case study sections">
       <button role="tab" id="tab-architecture" aria-controls="v-architecture" aria-selected="true"><span class="n">1</span>Architecture</button>
-      <button role="tab" id="tab-controls" aria-controls="v-controls" aria-selected="false"><span class="n">2</span>Controls</button>
-      <button role="tab" id="tab-audit" aria-controls="v-audit" aria-selected="false"><span class="n">3</span><span class="long">Internal </span>audit</button>
+      <button role="tab" id="tab-risk" aria-controls="v-risk" aria-selected="false"><span class="n">2</span>Risk<span class="long"> register</span></button>
+      <button role="tab" id="tab-controls" aria-controls="v-controls" aria-selected="false"><span class="n">3</span>Controls</button>
+      <button role="tab" id="tab-audit" aria-controls="v-audit" aria-selected="false"><span class="n">4</span><span class="long">Internal </span>audit</button>
     </nav>
   </div>
 </header>
@@ -239,7 +241,78 @@ nav.tabs .n{margin-right:.4rem; opacity:.7}
 </div>
 
 <style>
-/* ---------- view 2: controls ---------- */
+/* ---------- view 2: risk register ---------- */
+.method{border-left:3px solid var(--gold); padding:.15rem 0 .15rem 1rem; margin:0 0 1.8rem; max-width:80ch}
+.method p{margin:0 0 .5rem; color:var(--silk-dim); font-size:16px}
+.method b{font-family:var(--mono); font-stretch:87.5%; font-size:.74rem; letter-spacing:.06em; text-transform:uppercase; color:var(--gold)}
+.vax{font-family:var(--mono); font-stretch:87.5%; font-size:.74rem; color:var(--silk-dim); margin:0 0 .5rem}
+.mx{display:grid; grid-template-columns:2rem repeat(5,minmax(0,1fr)); gap:3px; max-width:34rem; margin:0 0 .4rem}
+.mx .ax{display:grid; place-items:center; font-family:var(--mono); font-stretch:87.5%; font-size:.72rem; color:var(--silk-dim)}
+.mx button{cursor:pointer; min-height:3rem; border-radius:3px; font-family:var(--mono); font-weight:600; font-size:1rem; display:grid; place-items:center; color:var(--silk); box-shadow:inset 0 0 0 1px rgba(239,237,228,.18)}
+.mx button[data-n="0"]{color:rgba(239,237,228,.3); font-weight:400}
+.mx .b-low{background:rgba(239,237,228,.07)}
+.mx .b-med{background:rgba(201,138,75,.3)}
+.mx .b-high{background:rgba(224,121,92,.45)}
+.mx .b-crit{background:var(--fail); color:#2a0d06}
+.mx button[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--gold)}
+.mxlabs{display:flex; justify-content:space-between; max-width:34rem; padding-left:2rem; font-family:var(--mono); font-stretch:87.5%; font-size:.7rem; letter-spacing:.05em; text-transform:uppercase; color:var(--silk-dim); margin:0 0 1.8rem}
+.rlist{border:1.5px solid var(--silk); border-radius:3px; background:rgba(10,44,33,.75); display:flex; flex-direction:column; margin:0 0 2.2rem; overflow:hidden}
+.ritem{cursor:pointer; text-align:left; display:grid; grid-template-columns:4.2rem minmax(0,1fr) 9.5rem 6rem; gap:1rem; align-items:baseline; padding:.85rem 1rem; border-bottom:1px solid rgba(239,237,228,.16); border-left:5px solid transparent; transition:background .12s}
+.ritem:last-child{border-bottom:0}
+.ritem:hover{background:rgba(239,237,228,.05)}
+.ritem .rid{font-family:var(--mono); font-stretch:87.5%; font-weight:500; font-size:.8rem; color:var(--gold)}
+.ritem .rti{font-size:16px; line-height:1.35}
+.ritem .rdept{display:block; font-size:14px; color:var(--silk-dim); margin-top:.15rem}
+.ritem .rsc{font-family:var(--mono); font-stretch:87.5%; font-size:.72rem; color:var(--silk-dim); white-space:nowrap}
+.ritem .rsc b{font-size:.95rem; color:var(--silk)}
+.ritem .rst{font-family:var(--mono); font-stretch:80%; font-size:.68rem; letter-spacing:.06em; text-transform:uppercase; color:var(--silk-dim)}
+.ritem .rst.overdue{color:var(--fail)}
+.ritem.b-crit{border-left-color:var(--fail)}
+.ritem.b-high{border-left-color:var(--copper)}
+.ritem.b-med{border-left-color:var(--silk-dim)}
+.ritem.b-low{border-left-color:#3a4545}
+.ritem[aria-pressed="true"]{background:rgba(221,182,94,.14); box-shadow:inset 0 0 0 1.5px var(--gold)}
+.deptgrid{border:1.5px solid var(--silk); border-radius:3px; background:rgba(10,44,33,.75); margin:0 0 1rem; overflow:hidden}
+.deptgrid > div{display:grid; grid-template-columns:15rem minmax(0,1fr); gap:1rem; padding:.85rem 1rem; border-bottom:1px solid rgba(239,237,228,.16)}
+.deptgrid > div:last-child{border-bottom:0}
+.deptgrid .dn{display:block; font-family:var(--display); font-weight:800; text-transform:uppercase; font-size:1.15rem; line-height:1}
+.deptgrid .dh{display:block; font-family:var(--mono); font-stretch:87.5%; font-size:.72rem; color:var(--silk-dim); margin-top:.25rem}
+.deptgrid .da{font-size:15px; line-height:1.5}
+.deptgrid .da span{display:block; color:var(--silk-dim)}
+.deptgrid .da b{color:var(--silk)}
+.deptgrid .da .od{color:var(--fail)}
+.deptgrid .none{color:rgba(239,237,228,.35)}
+@media (max-width:700px){.ritem{grid-template-columns:minmax(0,1fr) auto}.ritem .rid{grid-column:1/-1}.deptgrid > div{grid-template-columns:minmax(0,1fr); gap:.3rem}}
+</style>
+
+<div class="gutter">
+<div class="frame" id="v-risk" role="tabpanel" aria-labelledby="tab-risk" hidden>
+<main class="col">
+  <div class="secthead">
+    <h2>Risk register</h2>
+    <p>Twenty-four risks assessed under clause 6.1.2 and treated under 6.1.3. This is what justifies every decision in the Statement of Applicability, which is why it comes before the controls rather than after them.</p>
+  </div>
+  <div class="method">
+    <p><b>Method.</b> <span id="rmethod"></span></p>
+    <p><b>Risk appetite.</b> <span id="rappetite"></span></p>
+  </div>
+  <p class="vax">Residual position. Impact rises up the vertical axis, likelihood runs across. Select a pad to filter.</p>
+  <div class="mx" id="mx"></div>
+  <div class="mxlabs"><span>Rare</span><span>Likelihood</span><span>Almost certain</span></div>
+  <div class="filters" id="f-dept" role="group" aria-label="Filter by department"></div>
+  <p class="fcount" id="rcount"></p>
+  <div class="rlist" id="rlist"></div>
+
+  <h3 class="sub">Treatment follow-up by department</h3>
+  <p class="subd">Every risk has one accountable owner in one department. These are the treatment actions still open, which is the list that goes to the quarterly management review.</p>
+  <div class="deptgrid" id="deptgrid"></div>
+</main>
+<aside class="panel" id="p-risk" aria-live="polite" aria-label="Risk detail"></aside>
+</div>
+</div>
+
+<style>
+/* ---------- view 3: controls ---------- */
 .bar{display:flex; height:22px; border:1.5px solid var(--silk); border-radius:2px; margin:0 0 .7rem; overflow:hidden; background:var(--mask-deep)}
 .bar i{display:block}
 .b-impl{background:var(--pass)}
@@ -294,7 +367,7 @@ nav.tabs .n{margin-right:.4rem; opacity:.7}
 </div>
 
 <style>
-/* ---------- view 3: audit ---------- */
+/* ---------- view 4: audit ---------- */
 .stats{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:1rem; margin:0 0 2rem}
 @media (max-width:760px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .stats div{position:relative; padding:1rem 0 0; border-top:2px solid var(--silk); min-width:0}
@@ -371,6 +444,7 @@ footer p{margin:0 0 .4rem; max-width:80ch; font-size:15px; color:var(--silk-dim)
 </div>
 
 <script src="architecture-data.js"></script>
+<script src="risk-data.js"></script>
 <script src="controls-data.js"></script>
 <script src="audit-data.js"></script>
 <script>
@@ -382,7 +456,7 @@ var STATUS={impl:"Implemented",partial:"Partial",planned:"Planned",inherited:"In
 var SEV={major:"Major",minor:"Minor",ofi:"Opportunity"};
 
 /* ---------- view routing ---------- */
-var VIEWS=["architecture","controls","audit"],view="architecture";
+var VIEWS=["architecture","risk","controls","audit"],view="architecture";
 function showView(v,push){
   if(VIEWS.indexOf(v)<0)v="architecture";
   view=v;
@@ -442,7 +516,104 @@ function selArch(k,back){
   b.addEventListener("click",function(){var k=b.getAttribute("data-a");selArch(k===curA?null:k)});
 });
 
-/* ---------- 2. controls ---------- */
+/* ---------- 2. risk register ---------- */
+var R=window.RISKS,pRisk=$("p-risk"),curR=null,fDept="all",fCell=null;
+function band(s){var bs=window.RISKMETA.bands;for(var i=0;i<bs.length;i++)if(s>=bs[i].min)return bs[i];return bs[bs.length-1]}
+var RISK_INTRO='<div class="intro"><h2>Why the register comes first</h2>'+
+'<p class="kicker">Select a risk, or a cell in the matrix, to see the assessment, the treatment and who owns it.</p>'+
+'<p>An auditor reads the Statement of Applicability and asks one question of every control: why did you decide that? The register is the answer. Without it, 93 control decisions are assertions.</p>'+
+'<p>Inherent scores assume no controls at all. Residual scores reflect only controls that internal audit assessed as effective, which is why R-04 still sits at 12: the control exists on paper and NC-01 says it did not work.</p>'+
+'<p>Two risks remain above appetite after treatment. Neither is hidden, both carry a named owner and a date, and both go to the management review until they close.</p></div>';
+
+(function initRisk(){
+  $("rmethod").textContent=window.RISKMETA.method;
+  $("rappetite").textContent=window.RISKMETA.appetite;
+  var g="",L,I;
+  for(I=5;I>=1;I--){
+    g+='<div class="ax">'+I+'</div>';
+    for(L=1;L<=5;L++){
+      var n=R.filter(function(x){return x.rL===L&&x.rI===I}).length;
+      g+='<button type="button" class="'+band(L*I).k+'" data-l="'+L+'" data-i="'+I+'" data-n="'+n+'" aria-pressed="false" aria-label="Likelihood '+L+', impact '+I+', '+n+' risks">'+(n||"\u00b7")+'</button>';
+    }
+  }
+  g+='<div class="ax"></div>';
+  for(L=1;L<=5;L++)g+='<div class="ax">'+L+'</div>';
+  $("mx").innerHTML=g;
+  $("mx").addEventListener("click",function(e){
+    var b=e.target.closest("[data-l]");if(!b)return;
+    var k=b.getAttribute("data-l")+":"+b.getAttribute("data-i");
+    fCell=(fCell===k)?null:k;
+    [].forEach.call($("mx").querySelectorAll("[data-l]"),function(x){
+      x.setAttribute("aria-pressed",(x.getAttribute("data-l")+":"+x.getAttribute("data-i"))===fCell);
+    });
+    drawRisks();
+  });
+  var ds=[{k:"all",n:"All departments"}].concat(window.DEPTS.map(function(d){return {k:d.n,n:d.n}}));
+  $("f-dept").innerHTML=ds.map(function(d){
+    return '<button type="button" data-d="'+esc(d.k)+'" aria-pressed="'+(d.k==="all")+'">'+esc(d.n)+'</button>'}).join("");
+  $("f-dept").addEventListener("click",function(e){
+    var b=e.target.closest("[data-d]");if(!b)return;
+    fDept=b.getAttribute("data-d");mark($("f-dept"),"data-d",fDept);drawRisks();
+  });
+  $("deptgrid").innerHTML=window.DEPTS.map(function(d){
+    var own=R.filter(function(x){return x.own&&x.dept[0]===d.n});
+    var open=R.filter(function(x){return x.dept.indexOf(d.n)>=0&&x.st!=="complete"});
+    var body=open.length?open.map(function(x){
+      return '<span>'+esc(x.i)+' '+esc(x.t)+' \u00b7 due '+esc(x.due)+' \u00b7 <b class="'+(x.st==="overdue"?"od":"")+'">'+(x.st==="overdue"?"Overdue":"On track")+'</b></span>'
+    }).join(""):'<span class="none">No open treatment actions.</span>';
+    return '<div><div><span class="dn">'+esc(d.n)+'</span><span class="dh">'+d.h+' staff \u00b7 '+R.filter(function(x){return x.dept.indexOf(d.n)>=0}).length+' risks</span></div><div class="da">'+body+'</div></div>';
+  }).join("");
+  drawRisks();
+})();
+
+function drawRisks(){
+  var items=R.filter(function(x){
+    if(fDept!=="all"&&x.dept.indexOf(fDept)<0)return false;
+    if(fCell&&(x.rL+":"+x.rI)!==fCell)return false;
+    return true;
+  }).sort(function(a,b){return (b.rL*b.rI)-(a.rL*a.rI)});
+  $("rlist").innerHTML=items.length?items.map(function(x){
+    var rs=x.rL*x.rI;
+    return '<button type="button" class="ritem '+band(rs).k+'" data-r="'+x.i+'" aria-pressed="false">'+
+      '<span class="rid">'+esc(x.i)+'</span>'+
+      '<span class="rti">'+esc(x.t)+'<span class="rdept">'+esc(x.dept.join(" \u00b7 "))+'</span></span>'+
+      '<span class="rsc">'+(x.iL*x.iI)+' to <b>'+rs+'</b> '+band(rs).n+'</span>'+
+      '<span class="rst'+(x.st==="overdue"?" overdue":"")+'">'+(x.st==="complete"?"Treated":x.st==="overdue"?"Overdue":"On track")+'</span></button>'
+  }).join(""):'<p class="empty" style="padding:18px 13px;background:var(--panel)">No risks match that combination. Clear the cell or the department filter.</p>';
+  $("rcount").textContent=items.length+(items.length===1?" risk":" risks")+" shown"+(items.length<R.length?" of "+R.length:"");
+  if(curR){var b=$("rlist").querySelector('[data-r="'+curR+'"]');if(b)b.setAttribute("aria-pressed","true")}
+}
+$("rlist").addEventListener("click",function(e){
+  var b=e.target.closest("[data-r]");if(!b)return;
+  var k=b.getAttribute("data-r");selRisk(k===curR?null:k);
+});
+function renderRisk(k){
+  var x=null;R.forEach(function(y){if(y.i===k)x=y});
+  if(!x){pRisk.innerHTML=RISK_INTRO;return}
+  var is=x.iL*x.iI,rs=x.rL*x.rI;
+  pRisk.innerHTML='<h2>'+esc(x.i)+": "+esc(x.t)+'</h2>'+
+    '<p class="kicker">'+(rs>9?'<em>Residual '+rs+", "+band(rs).n+' \u00b7 above appetite</em>':'Residual '+rs+", "+band(rs).n)+' \u00b7 '+esc(x.dept.join(" \u00b7 "))+'</p>'+
+    '<h3>Risk</h3><p>'+esc(x.d)+'</p>'+
+    '<h3>Threat and cause</h3><p>'+esc(x.thr)+'</p>'+
+    '<h3>Inherent assessment</h3><p class="meta">Likelihood '+x.iL+" \u00d7 impact "+x.iI+" = "+is+" \u00b7 "+band(is).n+'</p>'+
+    '<h3>Controls relied on</h3><p class="meta">'+esc(x.ctl)+'</p>'+
+    '<h3>Treatment</h3><p class="meta">'+esc(x.tr)+'</p><p>'+esc(x.act)+'</p>'+
+    '<h3>Residual assessment</h3><p class="meta">Likelihood '+x.rL+" \u00d7 impact "+x.rI+" = "+rs+" \u00b7 "+band(rs).n+'</p>'+
+    '<h3>Owner, due date and status</h3><p class="meta">'+esc(x.own)+" \u00b7 "+esc(x.due)+" \u00b7 "+(x.st==="complete"?"Treated":x.st==="overdue"?"Overdue":"On track")+'</p>'+
+    (x.fnd.length?'<h3>Linked findings</h3><p class="meta">'+esc(x.fnd.join(", "))+'</p>':"")+
+    '<h3>Note</h3><p>'+esc(x.note)+'</p>';
+  pRisk.appendChild(closer(function(){selRisk(null,true)}));
+}
+function selRisk(k,back){
+  curR=k;
+  [].forEach.call($("rlist").querySelectorAll("[data-r]"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-r")===k)});
+  renderRisk(k);
+  setHash(k?k.toLowerCase():"risk");
+  if(k&&window.matchMedia("(max-width:1100px)").matches)pRisk.scrollIntoView({block:"start"});
+  if(back){var f=$("rlist").querySelector("[data-r]");if(f)f.focus()}
+}
+
+/* ---------- 3. controls ---------- */
 var C=window.CONTROLS,pCtl=$("p-ctl"),curC=null,fTheme="all",fStatus="all",fAi=false;
 var CTL_INTRO='<div class="intro"><h2>Reading a Statement of Applicability</h2>'+
 '<p class="kicker">Select any control to see how it is implemented, which policy governs it and what evidence exists.</p>'+
@@ -525,7 +696,7 @@ function selCtl(k,back){
   if(back){var f=$("ctlgrid").querySelector("[data-c]");if(f)f.focus()}
 }
 
-/* ---------- 3. audit ---------- */
+/* ---------- 4. audit ---------- */
 var F=window.FINDINGS,pAud=$("p-aud"),curF=null;
 var AUD_INTRO='<div class="intro"><h2>What an audit file is for</h2>'+
 '<p class="kicker">Select a finding to read the full working paper: population, sample, evidence, root cause and verification.</p>'+
@@ -593,13 +764,14 @@ function selFind(k,back){
 }
 
 /* ---------- shared ---------- */
-function clearAll(){curA=null;curC=null;curF=null;renderArch(null);renderCtl(null);renderFind(null);
-  [].forEach.call(document.querySelectorAll('[aria-pressed="true"][data-a],[aria-pressed="true"][data-c],[aria-pressed="true"][data-f]'),function(b){b.setAttribute("aria-pressed","false")});}
+function clearAll(){curA=null;curC=null;curF=null;curR=null;renderArch(null);renderCtl(null);renderFind(null);renderRisk(null);
+  [].forEach.call(document.querySelectorAll('[aria-pressed="true"][data-a],[aria-pressed="true"][data-c],[aria-pressed="true"][data-f],[aria-pressed="true"][data-r]'),function(b){b.setAttribute("aria-pressed","false")});}
 document.addEventListener("keydown",function(e){
   if(e.key!=="Escape")return;
   if(view==="architecture"&&curA)selArch(null,true);
   else if(view==="controls"&&curC)selCtl(null,true);
   else if(view==="audit"&&curF)selFind(null,true);
+  else if(view==="risk"&&curR)selRisk(null,true);
 });
 
 function route(){
@@ -607,6 +779,8 @@ function route(){
   if(!h){showView("architecture");clearAll();return}
   if(VIEWS.indexOf(h)>=0){showView(h);clearAll();return}
   if(h.indexOf("a-")===0&&window.ARCH[h.slice(2)]){showView("architecture");selArch(h.slice(2));return}
+  if(/^r-\d+$/.test(h)){var rid=h.toUpperCase(),rok=false;R.forEach(function(y){if(y.i===rid)rok=true});
+    if(rok){showView("risk");selRisk(rid);return}}
   if(h.indexOf("c-")===0){var id=h.slice(2).replace("-",".");var hit=false;C.forEach(function(c){if(c.i===id)hit=true});
     if(hit){showView("controls");selCtl(id);return}}
   if(h.indexOf("f-")===0){var r=h.slice(2).toUpperCase();var ok=false;F.forEach(function(x){if(x.r===r)ok=true});
