@@ -189,6 +189,39 @@ section.zone{padding-block:clamp(3rem,7vw,5rem)}
 .evidence .shot{margin:0}
 .rs-tools{margin-top:2rem; line-height:1.9}
 
+/* case study (lead section) */
+.cs-board{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:clamp(2rem,4vw,3.5rem); align-items:start; border:1.5px solid var(--silk); border-top:3px solid var(--gold); border-radius:3px; background:rgba(10,44,33,.8); padding:clamp(1.25rem,3vw,2.25rem)}
+@media (max-width:900px){.cs-board{grid-template-columns:minmax(0,1fr)}}
+.cs-copy{min-width:0}
+.cs-badge{color:var(--gold)}
+.cs-copy h3{margin-top:.8rem; font-family:var(--display); font-weight:900; text-transform:uppercase; font-size:clamp(2.8rem,7vw,4.8rem); line-height:.85}
+.cs-copy h3 span{display:block; margin-top:.15em; font-size:.42em; line-height:1; color:transparent; -webkit-text-stroke:1.5px var(--silk); letter-spacing:.02em}
+@supports not (-webkit-text-stroke:1px #fff){.cs-copy h3 span{color:var(--silk-dim)}}
+.cs-copy p{margin-top:1rem; max-width:62ch; color:var(--silk); font-size:1.02rem}
+.cs-copy .pads{margin-top:1.6rem}
+.cs-mini{position:relative; display:flex; flex-direction:column; align-items:stretch; border:1.5px dashed rgba(239,237,228,.5); border-radius:3px; padding:1.8rem 1rem 1.1rem; min-width:0}
+.cs-mini-title{position:absolute; top:-.62rem; left:.9rem; background:var(--mask-deep); padding:0 .4rem}
+.cs-mini .layer{display:grid; grid-template-columns:auto minmax(0,1fr); gap:.1rem .7rem; align-items:baseline; padding:.75rem .9rem; border-radius:4px; text-decoration:none; color:var(--silk);
+  background:linear-gradient(160deg,#1e2424,var(--epoxy) 50%,#101414); box-shadow:0 2px 0 #050707; position:relative}
+.cs-mini .layer::before,.cs-mini .layer::after{content:""; position:absolute; left:14px; right:14px; height:6px; background:repeating-linear-gradient(90deg,var(--tin) 0 6px,transparent 6px 14px); opacity:.75}
+.cs-mini .layer::before{top:-6px}.cs-mini .layer::after{bottom:-6px}
+.cs-mini .layer:hover{outline:2px solid var(--gold); outline-offset:3px}
+.cs-mini .layer:hover::before,.cs-mini .layer:hover::after{background:repeating-linear-gradient(90deg,var(--gold) 0 6px,transparent 6px 14px); opacity:1}
+.cs-mini .layer .silk{color:var(--gold); grid-row:1/3}
+.cs-mini .layer b{font-family:var(--display); font-weight:800; text-transform:uppercase; font-size:1.3rem; line-height:1}
+.cs-mini .layer i{font-style:normal; font-size:.88rem; color:var(--etch)}
+.cs-mini .layer.svc{box-shadow:inset 3px 0 0 var(--gold),0 2px 0 #050707}
+.gates2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem; padding-block:1.05rem; position:relative}
+.gates2.one{grid-template-columns:minmax(0,1fr); justify-items:center}
+.gates2 .g{position:relative; display:block; text-align:center; padding:.45rem .6rem; font-family:var(--mono); font-stretch:87.5%; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--gold); text-decoration:none; border:1.5px solid var(--gold); border-radius:2px; background:rgba(221,182,94,.08)}
+.gates2.one .g{min-width:12rem}
+.gates2 .g:hover{background:var(--gold); color:#2b230d}
+.gates2 .g::before,.gates2 .g::after{content:""; position:absolute; left:50%; width:2px; height:1.05rem; background:var(--copper)}
+.gates2 .g::before{bottom:100%}.gates2 .g::after{top:100%}
+.cs-readouts{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1.5rem; margin-top:2.75rem}
+@media (max-width:900px){.cs-readouts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.cs-readouts{grid-template-columns:minmax(0,1fr)}}
+
 /* projects */
 .chips{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2.25rem 2.75rem}
 @media (max-width:820px){.chips{grid-template-columns:minmax(0,1fr)}}
@@ -302,6 +335,7 @@ footer .wrap{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wr
   <div class="wrap">
     <a class="brand" href="#top"><span class="refdes">SV1</span><b>VIRKAR</b></a>
     <ul class="fingers">
+      <li><a href="#case-study">Case study</a></li>
       <li><a href="#about">About</a></li>
       <li><a href="#research">Research</a></li>
       <li><a href="#projects">Projects</a></li>
@@ -329,7 +363,7 @@ footer .wrap{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wr
             <a class="pad solid" href="#contact">Get in touch</a>
             <a class="pad" href="https://www.linkedin.com/in/shubhamvirkar" target="_blank" rel="noopener">LinkedIn ↗</a>
             <a class="pad" href="https://github.com/shubhamvir" target="_blank" rel="noopener">GitHub ↗</a>
-            <a class="pad" href="#projects">See my work</a>
+            <a class="pad" href="#case-study">Afraid AI case study</a>
           </div>
         </div>
         <aside class="qc" aria-label="Interview assessment">
@@ -349,9 +383,51 @@ footer .wrap{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wr
     </div>
   </div>
 
+  <section class="zone cs" id="case-study">
+    <div class="wrap">
+      <div class="sh"><span class="refdes">U4</span><h2>Case study</h2><span class="trace" aria-hidden="true"></span></div>
+      <p class="intro">My lead piece. <b>I designed the security architecture for a whole company, implemented all 93 ISO 27001:2022 controls, then audited my own work and wrote up everything I found.</b> The company is fictional. The work is the same work I would do for a real one.</p>
+
+      <div class="cs-board">
+        <div class="cs-copy">
+          <span class="silk cs-badge">Fictional company · ISO/IEC 27001:2022 · Dublin</span>
+          <h3>Afraid AI<span>An ISMS built, then audited</span></h3>
+          <p>Afraid AI is a 200-person AI service provider. Its researchers need broad access to data, and its client contracts forbid exactly that. I resolved it with separation rather than policy: three isolated planes that share no credentials, no network path and no data, joined by three gates. Each gate is a control, an approval, a log source and a detection at the same time.</p>
+          <p>Then I switched sides. Six internal audits raised nine findings, two of them major, each written up as a working paper with its population, sample, evidence, root cause and fix. The Statement of Applicability deliberately does not read 93 out of 93, because a perfect first certification attempt is less believable than an honest one.</p>
+          <div class="pads">
+            <a class="pad solid" href="afraid-ai/">Open the case study</a>
+            <a class="pad" href="afraid-ai/#audit">Read the audit findings</a>
+          </div>
+        </div>
+
+        <nav class="cs-mini" aria-label="Jump into the Afraid AI architecture">
+          <span class="silk dim cs-mini-title">Board preview · tap a layer</span>
+          <a class="layer" href="afraid-ai/#a-plane-research"><span class="silk">L1</span><b>Research plane</b><i>36 staff · sealed at the edge</i></a>
+          <div class="gates2">
+            <a class="g" href="afraid-ai/#a-gate-b"><span aria-hidden="true">&#8593;</span> Gate B · data</a>
+            <a class="g" href="afraid-ai/#a-gate-a"><span aria-hidden="true">&#8595;</span> Gate A · models</a>
+          </div>
+          <a class="layer svc" href="afraid-ai/#a-plane-service"><span class="silk">L2</span><b>Service plane</b><i>Client-facing · no standing access</i></a>
+          <div class="gates2 one">
+            <a class="g" href="afraid-ai/#a-gate-c"><span aria-hidden="true">&#8593;</span> Gate C · access</a>
+          </div>
+          <a class="layer" href="afraid-ai/#a-plane-corporate"><span class="silk">L3</span><b>Corporate plane</b><i>164 staff · no client data</i></a>
+        </nav>
+      </div>
+
+      <div class="cs-readouts">
+        <div class="tp"><span class="silk">TP1 · Controls</span><strong>93</strong><p>Annex A controls, each with an implementation, a policy, an owner and evidence.</p></div>
+        <div class="tp"><span class="silk">TP2 · Design</span><strong>3 + 3</strong><p>Isolated planes and the gates between them. Separation does the work policy cannot.</p></div>
+        <div class="tp"><span class="silk">TP3 · Findings</span><strong>9</strong><p>Two major, one still open at Stage 2. An audit file with no findings proves nothing.</p></div>
+        <div class="tp"><span class="silk">TP4 · Audits</span><strong>6</strong><p>Internal engagements, weighted to where this architecture can actually fail.</p></div>
+      </div>
+      <p class="rs-tools silk dim">ISO/IEC 27001:2022 · Statement of Applicability · Internal audit programme · Clause 10.2 · Zero trust · Tenant isolation · LLM gateway · OWASP LLM Top 10 · MITRE ATLAS · EU AI Act</p>
+    </div>
+  </section>
+
   <section class="zone" id="about">
     <div class="wrap">
-      <div class="sh"><span class="refdes">U4</span><h2>About me</h2><span class="trace" aria-hidden="true"></span></div>
+      <div class="sh"><span class="refdes">U5</span><h2>About me</h2><span class="trace" aria-hidden="true"></span></div>
       <p class="intro">I'm <b>Shubham</b>, a cybersecurity professional based in Dublin. I'm as comfortable reading ISO 27001 clauses as I am wiring security checks into a CI pipeline. Security made sense to me because I've always wanted to know how things work underneath, and what happens when they break.</p>
       <div class="zones">
         <div class="court"><span class="silk">Z1 · GRC</span><h3>Governance, risk and compliance</h3><p>I design and audit information security management systems against ISO 27001:2022: scoping, risk assessment and treatment, the Statement of Applicability, and policies people can actually follow.</p><div class="tags"><span>ISO/IEC 27001:2022</span><span>ISO 19011</span><span>Risk treatment</span><span>SOC 2</span><span>Third-party risk</span></div></div>
@@ -364,7 +440,7 @@ footer .wrap{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wr
 
   <section class="zone" id="research">
     <div class="wrap">
-      <div class="sh"><span class="refdes">U5</span><h2>Research</h2><span class="trace" aria-hidden="true"></span></div>
+      <div class="sh"><span class="refdes">U6</span><h2>Research</h2><span class="trace" aria-hidden="true"></span></div>
       <p class="intro">My MSc dissertation asked one question: <b>does putting compliance checks inside the DevSecOps pipeline beat a manual audit at enforcing compliance and responding to threats?</b> I built the pipeline, broke things on purpose, and measured both approaches. The answer was yes.</p>
 
       <div class="paper">
@@ -432,20 +508,11 @@ footer .wrap{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wr
 
   <section class="zone" id="projects">
     <div class="wrap">
-      <div class="sh"><span class="refdes">U6</span><h2>Projects</h2><span class="trace" aria-hidden="true"></span></div>
+      <div class="sh"><span class="refdes">U7</span><h2>Projects</h2><span class="trace" aria-hidden="true"></span></div>
       <p class="intro">Hands-on builds from my MSc, my DITISS diploma and my own time.</p>
       <div class="chips">
         <article class="chip feature">
-          <div class="top"><span class="mark">Featured · ISO 27001 case study</span><span class="mark">Architecture · Audit · 2026</span></div>
-          <h3>Afraid AI: an ISMS built, then audited</h3>
-          <p>A full security architecture for a fictional 200-person AI service provider in Dublin, implemented across all 93 ISO 27001:2022 Annex A controls, then audited against them. Six internal audit engagements raised nine findings, two of them major, each written up as a working paper with its population, sample, evidence, root cause and verification method.</p>
-          <p>The design turns on one tension. Researchers need broad access to large amounts of data, and client contracts forbid exactly that. It is resolved with separation rather than policy: three isolated planes that share no credentials, no network path and no data, with three explicit gates between them. Each gate is a control, an approval, a log source and a detection use case at the same time.</p>
-          <p>Built to show both sides of the same job, the engineer who implements the controls and the auditor who tests what was implemented. The Statement of Applicability deliberately does not read 93 of 93 implemented, and one major is still open at Stage 2, because a clean first certification attempt is less credible than a messy one.</p>
-          <p class="stack">ISO/IEC 27001:2022 · 93 Annex A controls · Statement of Applicability · Internal audit programme · Clause 10.2 · Zero trust · Tenant isolation · LLM gateway · OWASP LLM Top 10 · MITRE ATLAS · EU AI Act</p>
-          <div class="links"><a href="/afraid-ai/">Open the interactive case study ↗</a></div>
-        </article>
-        <article class="chip">
-          <div class="top"><span class="mark">AI + GRC</span><span class="mark">Python · Claude API</span></div>
+          <div class="top"><span class="mark">Featured · AI + GRC</span><span class="mark">Python · Claude API</span></div>
           <h3>AI-assisted GRC audit tool</h3>
           <p>Upload a security policy or ISMS document and the tool audits it against ISO 27001, NIST CSF, SOC 2 or PCI DSS. It shows which controls the document covers, which are missing, a risk rating for every gap and a recommended fix, plus an overall compliance score.</p>
           <p>Claude reads the whole document in chunks, so long policies are judged on every page, not just the first few. Without an API key it falls back to keyword-based control mapping and marks those results as lower confidence. It runs locally, and uploads and results are stored in SQLite on my own machine.</p>
@@ -506,7 +573,7 @@ footer .wrap{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wr
 
   <section class="zone" id="credentials">
     <div class="wrap">
-      <div class="sh"><span class="refdes">U7</span><h2>Credentials</h2><span class="trace" aria-hidden="true"></span></div>
+      <div class="sh"><span class="refdes">U8</span><h2>Credentials</h2><span class="trace" aria-hidden="true"></span></div>
       <p class="intro">Degrees and my main certification first, then the full bill of materials, newest first.</p>
       <div class="degrees">
         <div class="court"><span class="silk">D1 · Jul 2026</span><h3>ISO/IEC 27001:2022 Lead Auditor</h3><p>TÜV NORD CERT, CQI/IRCA certified course PR373. Audit planning, clause mapping and nonconformity grading under ISO 19011.</p></div>
@@ -543,7 +610,7 @@ footer .wrap{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wr
 
   <section class="zone" id="toolkit">
     <div class="wrap">
-      <div class="sh"><span class="refdes">U8</span><h2>Toolkit</h2><span class="trace" aria-hidden="true"></span></div>
+      <div class="sh"><span class="refdes">U9</span><h2>Toolkit</h2><span class="trace" aria-hidden="true"></span></div>
       <p class="intro">Four headers, six pins each. Pin 1 is where I start.</p>
       <div class="headers">
         <div class="hdr"><h3><span class="refdes">J1</span>Governance</h3><ol><li>ISO 27001:2022 / ISMS</li><li>Internal &amp; external audit</li><li>Risk assessment &amp; treatment</li><li>SOC 2, NIST CSF, OSCAL</li><li>Third-party risk</li><li>Policy &amp; control design</li></ol></div>
@@ -556,7 +623,7 @@ footer .wrap{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wr
 
   <section class="zone" id="lab">
     <div class="wrap">
-      <div class="sh"><span class="refdes">U9</span><h2>The bench</h2><span class="trace" aria-hidden="true"></span></div>
+      <div class="sh"><span class="refdes">U10</span><h2>The bench</h2><span class="trace" aria-hidden="true"></span></div>
       <p class="intro">I've been a computer nerd since long before security was my job. <b>If it has a circuit board, I want to open it, fix it, root it or make it do something it wasn't built for.</b></p>
       <div class="bench">
         <div class="court"><span class="silk">B1 · Repair</span><h3>Phones, laptops and PCs</h3><p>I repair electronics myself: screens, connectors, batteries, RAM and storage upgrades. Friends bring me dead devices; most of them leave working.</p></div>

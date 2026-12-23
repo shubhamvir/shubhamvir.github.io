@@ -2,126 +2,190 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Afraid AI: security architecture, controls and audit</title>
-<meta name="claude:search" content="An interactive ISO 27001 case study for Afraid AI, a fictional 200-person AI service provider, built as a security portfolio piece. Three sections: an architecture diagram of three isolated planes with three control gates, a Statement of Applicability covering all 93 Annex A controls with filters, and an internal audit file with nine graded findings as full working papers. Clicking anything opens a detail panel. Drawn as a technical section drawing on vellum with hairline rules and oxide-red markers.">
+<meta name="description" content="Afraid AI, a fictional 200-person AI service provider: a three-plane security architecture, all 93 ISO 27001:2022 Annex A controls, and an internal audit file of nine findings. A case study by Shubham Virkar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Martian+Mono:wdth,wght@75..112.5,300..600&family=Red+Hat+Text:ital,wght@0,400;0,500;0,700;1,400&display=swap">
 <style>
-:root{--vellum:#E5E6E0;--panel:#F5F5F1;--slate:#1E2429;--soft:#59636A;--faint:#8D958F;--rule:#C4C7BF;--firm:#9BA096;--signal:#A3301E;--wash:#EFDFD9;--ai:#2F5D66;--aiwash:#DBE3E3;--research:#DCDFD3;--service:#D3DADC;--corporate:#E0DBD1;--sans:"IBM Plex Sans Condensed",system-ui,sans-serif;--serif:"IBM Plex Serif",Georgia,serif}
+/* Layout: the case study is a second board from the same fab as the portfolio. Same solder mask, silkscreen and
+   gold contacts. The three planes are board layers, components are chips, gates are gold contacts between layers. */
+:root{
+  color-scheme:dark;
+  --mask:#0e3a2b; --mask-deep:#0a2c21; --copper:#c98a4b;
+  --gold:#ddb65e; --gold-deep:#a8822f;
+  --silk:#efede4; --silk-dim:#a8c4b5;
+  --epoxy:#161b1b; --etch:#9aa5a1; --tin:#c7cdcb;
+  --pass:#5fcf8a; --fail:#e0795c; --ai:#7cc9d6;
+  --paper:#f3efe3; --paper-ink:#1d2320;
+  --display:"Big Shoulders Display","Arial Narrow","Roboto Condensed",Impact,sans-serif;
+  --mono:"Martian Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --body:"Red Hat Text","Segoe UI",system-ui,sans-serif;
+  --navh:3.35rem;
+}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;background:var(--vellum);color:var(--slate);font-family:var(--serif);font-size:17px;line-height:1.6}
-h1,h2,h3,h4,.sans{font-family:var(--sans);font-weight:600;letter-spacing:.01em;margin:0}
-button{font:inherit;color:inherit;margin:0;background:none;border:0}
-a{color:var(--signal);text-underline-offset:3px}
-:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+html{scroll-behavior:smooth; -webkit-text-size-adjust:100%}
+body{margin:0; background:var(--mask); color:var(--silk); font-family:var(--body); font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:30; background:var(--mask-deep)}
+#traces{position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none}
+.page{position:relative; z-index:1}
+h1,h2,h3,h4{margin:0; text-wrap:balance}
+p{margin:0}
+button{font:inherit; color:inherit; margin:0; background:none; border:0}
+a{color:var(--gold); text-underline-offset:3px}
+a:hover{color:var(--silk)}
+:focus-visible{outline:2px dashed var(--gold); outline-offset:3px}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important; transition:none!important}}
+.silk{font-family:var(--mono); font-stretch:87.5%; font-size:.74rem; letter-spacing:.14em; text-transform:uppercase; color:var(--silk)}
+.silk.dim{color:var(--silk-dim)}
+.refdes{font-family:var(--mono); font-stretch:87.5%; font-size:.8rem; font-weight:500; letter-spacing:.12em; color:var(--silk); border:1px solid var(--silk); padding:.1rem .4rem; border-radius:2px; white-space:nowrap}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px))}
 </style>
 </head>
 <body>
+<canvas id="traces" aria-hidden="true"></canvas>
+<div class="page">
 
 <style>
-.masthead{padding:26px 32px 0;border-bottom:1px solid var(--firm)}
-.mast-top{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:baseline;justify-content:space-between;max-width:1600px}
-.masthead h1{font-size:26px;line-height:1.15}
-.masthead .lede{margin:7px 0 0;max-width:72ch;color:var(--soft);font-size:16.5px}
-.masthead .tag{font-family:var(--sans);font-size:17.5px;color:var(--signal);margin:7px 0 0;letter-spacing:.015em}
-.masthead .epi{margin:15px 0 0;max-width:48ch;border-left:2px solid var(--rule);padding-left:14px;font-style:italic;font-size:16px;color:var(--soft)}
-.masthead .epi cite{display:block;font-style:normal;font-family:var(--sans);font-size:13.5px;margin-top:3px;color:var(--faint)}
-.byline{font-family:var(--sans);font-size:14.5px;color:var(--soft);text-align:right;line-height:1.5}
-.byline b{color:var(--slate);font-weight:600}
-.fict{display:inline-block;font-family:var(--sans);font-size:13px;color:var(--signal);border:1px solid var(--signal);padding:1px 7px;margin-bottom:9px}
-nav.tabs{display:flex;gap:0;margin-top:22px;flex-wrap:wrap}
-nav.tabs button{padding:11px 20px 10px;font-family:var(--sans);font-size:16px;cursor:pointer;border:1px solid transparent;border-bottom:0;position:relative;top:1px;color:var(--soft)}
-nav.tabs button:hover{color:var(--slate)}
-nav.tabs button[aria-selected="true"]{background:var(--vellum);border-color:var(--firm);color:var(--slate);font-weight:600}
-nav.tabs .n{color:var(--faint);margin-right:7px;font-weight:400}
-nav.tabs button[aria-selected="true"] .n{color:var(--signal)}
-@media (max-width:760px){.masthead{padding:20px 16px 0}.byline{text-align:left}nav.tabs button{padding:10px 14px}}
+/* edge connector: way back to the portfolio, plus the three section tabs as gold fingers */
+.edge{position:sticky; top:env(safe-area-inset-top,0px); z-index:20; background:var(--mask-deep); border-bottom:2px solid #082419}
+.edge .gutter{display:flex; align-items:flex-start; justify-content:space-between; gap:1.25rem; max-width:1600px; margin:0 auto}
+.back{display:flex; align-items:center; gap:.6rem; min-height:var(--navh); color:var(--silk); text-decoration:none; flex-shrink:0}
+.back b{font-family:var(--display); font-weight:900; font-size:1.25rem; letter-spacing:.04em; line-height:1; text-transform:uppercase}
+.back:hover b{color:var(--gold)}
+nav.tabs{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; min-width:0}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{display:block; cursor:pointer; padding:1rem .95rem .6rem; min-width:6.5rem; text-align:center; font-family:var(--mono); font-stretch:80%; font-size:.72rem; font-weight:500; letter-spacing:.1em; text-transform:uppercase; color:#2b230d; white-space:nowrap;
+  background:linear-gradient(180deg,var(--gold-deep) 0 3px,#cfb46c 3px,#b79446 70%,#a9873c); border-radius:0 0 3px 3px; box-shadow:inset 0 -2px 0 rgba(0,0,0,.2); opacity:.78}
+nav.tabs button:hover{opacity:1}
+nav.tabs button[aria-selected="true"]{opacity:1; background:linear-gradient(180deg,var(--gold-deep) 0 3px,#f5df9c 3px,var(--gold) 65%,#c49a45); padding-bottom:.85rem}
+nav.tabs .n{margin-right:.4rem; opacity:.7}
+@media (max-width:640px){.back b{font-size:1.05rem}.back .lbl{display:none} nav.tabs{gap:4px} nav.tabs button{min-width:auto; padding-inline:.6rem; letter-spacing:.06em} nav.tabs .n, nav.tabs .long{display:none}}
+@media (max-width:380px){.back .refdes{display:none} .back b{font-size:1.4rem} nav.tabs button{padding-inline:.5rem; font-size:.68rem}}
+
+/* masthead: the board's title block */
+.masthead{max-width:1600px; margin:0 auto; padding-block:clamp(2rem,5vw,3.75rem) 2rem}
+.board-line{display:flex; flex-wrap:wrap; gap:.4rem 1.5rem; padding-bottom:1rem; margin-bottom:clamp(1.25rem,3vw,2rem); border-bottom:1px solid rgba(239,237,228,.55)}
+.board-line .fict{color:var(--gold)}
+.mast-grid{display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:clamp(1.5rem,4vw,3.5rem); align-items:end}
+@media (max-width:960px){.mast-grid{grid-template-columns:minmax(0,1fr)}}
+.masthead h1{font-family:var(--display); font-weight:900; text-transform:uppercase; font-size:clamp(3rem,9vw,6.5rem); line-height:.84; letter-spacing:.005em}
+.masthead h1 span{display:block; color:transparent; -webkit-text-stroke:2px var(--silk); font-size:.62em; margin-top:.12em}
+@supports not (-webkit-text-stroke:2px #fff){.masthead h1 span{color:var(--silk-dim)}}
+.masthead .lede{margin-top:1.25rem; max-width:62ch; font-size:1.12rem; color:var(--silk)}
+.masthead .byline{margin-top:1.1rem; display:flex; flex-wrap:wrap; gap:.35rem 1.2rem}
+.hal{position:relative; background:var(--paper); color:var(--paper-ink); padding:1.1rem 1.2rem 1rem; transform:rotate(-1.4deg); box-shadow:0 1px 0 rgba(0,0,0,.2),0 14px 30px rgba(0,0,0,.35); max-width:26rem; justify-self:end}
+@media (max-width:960px){.hal{justify-self:start}}
+.hal::before{content:""; position:absolute; top:-9px; left:50%; width:84px; height:18px; margin-left:-42px; background:rgba(243,239,227,.55); transform:rotate(2deg)}
+.hal .silk{color:var(--paper-ink); opacity:.7; font-size:.66rem}
+.hal blockquote{margin:.55rem 0 0; font-family:var(--display); font-weight:800; font-size:1.65rem; line-height:1.05; text-transform:uppercase}
+.hal p{margin-top:.6rem; font-size:.95rem; line-height:1.45}
+.hal b{font-weight:700}
+
+/* frame: drawing on the left, detail panel on the right */
+.frame{display:grid; grid-template-columns:minmax(0,1fr) 460px; align-items:start; max-width:1600px; margin:0 auto}
+.col{padding-block:1.5rem 4.5rem; padding-right:2rem; min-width:0}
+.panel{position:sticky; top:calc(var(--navh) + env(safe-area-inset-top,0px) + 1rem); max-height:calc(100vh - var(--navh) - 2rem); overflow-y:auto; margin-top:1.5rem; background:rgba(10,44,33,.92); border:1.5px solid var(--silk); border-radius:3px; padding:1.6rem 1.5rem 2.2rem; scroll-margin-top:calc(var(--navh) + 1rem)}
+.panel h2{font-family:var(--display); font-weight:800; text-transform:uppercase; font-size:1.85rem; line-height:1; letter-spacing:.01em; margin-bottom:.6rem}
+.panel .kicker{font-family:var(--mono); font-stretch:87.5%; font-size:.78rem; letter-spacing:.04em; color:var(--silk-dim); margin:0 0 1.2rem; padding-bottom:1rem; border-bottom:1px dashed rgba(239,237,228,.35); line-height:1.6}
+.panel .kicker em{font-style:normal; color:var(--gold); font-weight:600}
+.panel h3{font-family:var(--mono); font-stretch:87.5%; font-size:.72rem; font-weight:500; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); margin:1.35rem 0 .35rem}
+.panel p{margin:0 0 .7rem; max-width:60ch; font-size:16.5px}
+.panel .meta{color:var(--silk-dim); font-size:16px; line-height:1.6}
+.panel .intro p{font-size:17px}
+.panel .intro p.kicker{font-size:.78rem}
+.closer{margin-top:1.6rem; padding-top:1rem; border-top:1px dashed rgba(239,237,228,.35); display:flex; align-items:center; flex-wrap:wrap; gap:.8rem}
+.closer button{border:1.5px solid var(--silk); padding:.5rem 1rem; cursor:pointer; font-family:var(--mono); font-stretch:87.5%; font-size:.74rem; letter-spacing:.1em; text-transform:uppercase; border-radius:2px}
+.closer button:hover{border-color:var(--gold); color:var(--gold)}
+.closer .hint{font-family:var(--mono); font-stretch:80%; font-size:.7rem; color:var(--silk-dim)}
+.secthead{margin:0 0 1.5rem}
+.secthead h2{font-family:var(--display); font-weight:900; text-transform:uppercase; font-size:clamp(2rem,4.5vw,3rem); line-height:.9; margin-bottom:.6rem; letter-spacing:.01em}
+.secthead p{color:var(--silk-dim); max-width:72ch}
+@media (max-width:1100px){.frame{grid-template-columns:minmax(0,1fr)}.col{padding-right:0; padding-bottom:1.5rem}.panel{position:static; max-height:none; margin:0 0 3rem}}
 </style>
-<header class="masthead">
-  <div class="mast-top">
-    <div>
-      <span class="fict">Fictional case study</span>
-      <h1>Afraid AI Ltd: security architecture, controls and audit file</h1>
-      <p class="tag">Default deny.</p>
-      <p class="lede">A complete ISO 27001:2022 management system for an invented 200-person AI service provider in Dublin, designed and then audited against the standard. Built to show both sides of the work: the engineer who implements, and the auditor who tests what was implemented.</p>
-      <blockquote class="epi">“I’m sorry, Dave. I’m afraid I can’t do that.”<cite>HAL 9000, 2001: A Space Odyssey (1968). The company is named after the refusal, not the regret.</cite></blockquote>
-    </div>
-    <p class="byline"><b>Shubham Virkar</b><br>Security architecture · GRC<br>Dublin</p>
+
+<header class="edge">
+  <div class="gutter">
+    <a class="back" href="/" aria-label="Back to Shubham Virkar's portfolio"><span class="refdes">SV1</span><b><span aria-hidden="true">&larr;</span> <span class="lbl">Portfolio</span></b></a>
+    <nav class="tabs" role="tablist" aria-label="Case study sections">
+      <button role="tab" id="tab-architecture" aria-controls="v-architecture" aria-selected="true"><span class="n">1</span>Architecture</button>
+      <button role="tab" id="tab-controls" aria-controls="v-controls" aria-selected="false"><span class="n">2</span>Controls</button>
+      <button role="tab" id="tab-audit" aria-controls="v-audit" aria-selected="false"><span class="n">3</span><span class="long">Internal </span>audit</button>
+    </nav>
   </div>
-  <nav class="tabs" role="tablist" aria-label="Sections">
-    <button role="tab" id="tab-architecture" aria-controls="v-architecture" aria-selected="true"><span class="n">1</span>Architecture</button>
-    <button role="tab" id="tab-controls" aria-controls="v-controls" aria-selected="false"><span class="n">2</span>Controls</button>
-    <button role="tab" id="tab-audit" aria-controls="v-audit" aria-selected="false"><span class="n">3</span>Internal audit</button>
-  </nav>
 </header>
 
+<div class="gutter">
+<section class="masthead" aria-labelledby="cs-title">
+  <div class="board-line"><span class="silk">AFRAID-AI</span><span class="silk fict">Fictional case study</span><span class="silk dim">ISO/IEC 27001:2022</span><span class="silk dim">Dublin, IE</span><span class="silk dim">Rev 2026.12</span></div>
+  <div class="mast-grid">
+    <div>
+      <h1 id="cs-title">Afraid AI Ltd<span>Default deny.</span></h1>
+      <p class="lede">A complete ISO 27001:2022 management system for an invented 200-person AI service provider in Dublin, designed and then audited against the standard. Built to show both sides of the work: the engineer who implements, and the auditor who tests what was implemented.</p>
+      <div class="byline"><span class="silk">Shubham Virkar</span><span class="silk dim">Security architecture</span><span class="silk dim">GRC</span><span class="silk dim">Dublin</span></div>
+    </div>
+    <aside class="hal" aria-label="Where the name comes from">
+      <span class="silk">Label · origin of the name</span>
+      <blockquote>&ldquo;I&rsquo;m sorry, Dave. I&rsquo;m afraid I can&rsquo;t do that.&rdquo;</blockquote>
+      <p><b>HAL 9000</b>, 2001: A Space Odyssey (1968). The company is named after the refusal, not the regret.</p>
+    </aside>
+  </div>
+</section>
+</div>
+
 <style>
-.frame{display:grid;grid-template-columns:minmax(0,1fr) 470px;align-items:start}
-.col{padding:28px 32px 70px;min-width:0}
-.panel{position:sticky;top:0;max-height:100vh;overflow-y:auto;background:var(--panel);border-left:1px solid var(--firm);padding:28px 32px 80px}
-.panel h2{font-size:23px;line-height:1.2;margin-bottom:6px}
-.panel .kicker{font-family:var(--sans);font-size:14px;color:var(--soft);margin:0 0 20px;padding-bottom:15px;border-bottom:1px solid var(--rule)}
-.panel .kicker em{font-style:normal;color:var(--signal);font-weight:600}
-.panel h3{font-size:13.5px;font-family:var(--sans);font-weight:600;color:var(--soft);margin:22px 0 5px}
-.panel p{margin:0 0 11px;max-width:58ch}
-.panel .meta{font-family:var(--sans);font-size:14.5px;color:var(--soft);line-height:1.65}
-.panel .intro p{font-size:17.5px}
-.closer{margin-top:28px;padding-top:16px;border-top:1px solid var(--rule)}
-.closer button{border:1px solid var(--firm);padding:7px 14px;cursor:pointer;font-family:var(--sans);font-size:14px}
-.closer button:hover{border-color:var(--signal);color:var(--signal)}
-.closer .hint{font-family:var(--sans);font-size:13.5px;color:var(--soft);margin-left:12px}
-.secthead{margin:0 0 18px}
-.secthead h2{font-size:20px;margin-bottom:5px}
-.secthead p{margin:0;color:var(--soft);font-size:16px;max-width:76ch}
-@media (max-width:1100px){.frame{grid-template-columns:minmax(0,1fr)}.col{padding:22px 16px 26px}.panel{position:static;max-height:none;border-left:0;border-top:1px solid var(--firm);padding:24px 16px 50px}}
+/* ---------- view 1: architecture, planes as board layers ---------- */
+.plane{position:relative; border:1.5px dashed rgba(239,237,228,.6); border-radius:3px; background:rgba(10,44,33,.55); padding:1.4rem 1rem 1rem; margin-top:.4rem}
+.plane-head{display:flex; align-items:baseline; gap:.5rem 1rem; flex-wrap:wrap; margin-bottom:1.1rem}
+.plane-head .layer{position:absolute; top:-.68rem; left:.9rem; background:var(--mask); padding:0 .45rem}
+.plane-head button{cursor:pointer; font-family:var(--display); font-weight:800; font-size:1.55rem; line-height:1; text-transform:uppercase; letter-spacing:.02em; text-align:left; text-decoration:underline; text-decoration-color:rgba(239,237,228,.35); text-underline-offset:5px; text-decoration-thickness:2px}
+.plane-head button:hover{text-decoration-color:var(--gold); color:var(--gold)}
+.plane-head .note{font-size:15px; color:var(--silk-dim)}
+.row{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:1.3rem .85rem; padding-block:.4rem}
+.cell{position:relative; cursor:pointer; text-align:left; min-height:96px; display:flex; flex-direction:column; gap:.3rem; padding:.9rem .85rem .85rem; border-radius:4px;
+  background-color:var(--epoxy); background-image:radial-gradient(circle at 11px 11px,#2c3333 0 3px,transparent 3.5px),linear-gradient(160deg,#1e2424,var(--epoxy) 45%,#101414);
+  box-shadow:0 2px 0 #050707,0 8px 18px rgba(0,0,0,.35); transition:transform .12s}
+.cell::before,.cell::after{content:""; position:absolute; left:12px; right:12px; height:7px; background:repeating-linear-gradient(90deg,var(--tin) 0 6px,transparent 6px 14px); opacity:.8}
+.cell::before{top:-7px}.cell::after{bottom:-7px}
+.cell:hover{transform:translateY(-1px)}
+.cell:hover::before,.cell:hover::after{background:repeating-linear-gradient(90deg,var(--gold) 0 6px,transparent 6px 14px); opacity:1}
+.cell .nm{font-weight:700; font-size:16px; line-height:1.25; color:var(--silk)}
+.cell .sub{color:var(--etch); font-size:14px; line-height:1.3}
+.cell[data-ai="1"]{box-shadow:inset 3px 0 0 var(--ai),0 2px 0 #050707,0 8px 18px rgba(0,0,0,.35)}
+.cell[aria-pressed="true"]{outline:2px solid var(--gold); outline-offset:3px}
+.cell[aria-pressed="true"]::before,.cell[aria-pressed="true"]::after{background:repeating-linear-gradient(90deg,var(--gold) 0 6px,transparent 6px 14px); opacity:1}
+.gaterow{display:grid; grid-template-columns:repeat(5,minmax(0,1fr))}
+.gatecell{grid-column:var(--col); display:flex; flex-direction:column}
+.stem{height:1.1rem; width:2px; background:var(--copper); margin-left:50%}
+.gate{cursor:pointer; text-align:left; display:flex; gap:.6rem; align-items:flex-start; padding:.7rem .85rem; font-size:15px; line-height:1.35; color:var(--silk); background:rgba(221,182,94,.1); border:1.5px solid var(--gold); border-left-width:5px; border-radius:3px; transition:background .12s}
+.gate b{color:var(--gold); font-weight:700}
+.gate:hover{background:rgba(221,182,94,.2)}
+.gate[aria-pressed="true"]{background:var(--gold); color:#2b230d}
+.gate[aria-pressed="true"] b{color:#2b230d}
+.gate .dir{font-size:17px; line-height:1.1; flex:none; color:var(--gold)}
+.gate[aria-pressed="true"] .dir{color:#2b230d}
+.legend{display:flex; gap:1.3rem; flex-wrap:wrap; margin:1.25rem 0 0}
+.legend span{display:flex; align-items:center; gap:.5rem; font-family:var(--mono); font-stretch:87.5%; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--silk-dim)}
+.key{width:14px; height:14px; flex:none; border-radius:2px}
+.key.p{background:var(--epoxy); box-shadow:inset 0 0 0 1px var(--tin)}
+.key.g{background:var(--gold)}
+.key.a{background:var(--epoxy); box-shadow:inset 3px 0 0 var(--ai),inset 0 0 0 1px var(--ai)}
+@media (max-width:1100px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.gaterow{grid-template-columns:minmax(0,1fr)}.gatecell{grid-column:1}.stem{margin-left:1.4rem}}
+@media (max-width:420px){.row{grid-template-columns:minmax(0,1fr)}.cell{min-height:0}}
 </style>
 
-<!-- ============ VIEW 1 : ARCHITECTURE ============ -->
-<style>
-.plane{border:1px solid var(--firm)}
-.plane-head{display:flex;align-items:baseline;gap:13px;flex-wrap:wrap;padding:10px 13px;border-bottom:1px solid var(--rule)}
-.plane-head button{cursor:pointer;font-family:var(--sans);font-weight:600;font-size:18px;text-align:left;text-decoration:underline;text-decoration-color:var(--firm);text-underline-offset:4px}
-.plane-head button:hover{text-decoration-color:var(--signal)}
-.plane-head .note{font-family:var(--sans);font-size:14px;color:var(--soft)}
-.row{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--rule)}
-.cell{background:var(--research);padding:12px 12px 14px;cursor:pointer;text-align:left;font-family:var(--sans);font-size:15px;line-height:1.35;min-height:90px;display:flex;flex-direction:column;gap:4px;transition:background .12s}
-.p-service .cell{background:var(--service)}
-.p-corporate .cell{background:var(--corporate)}
-.cell:hover{background:var(--panel)}
-.cell .nm{font-weight:600}
-.cell .sub{color:var(--soft);font-size:13.5px;line-height:1.3}
-.cell[data-ai="1"]{box-shadow:inset 3px 0 0 var(--ai)}
-.cell[aria-pressed="true"]{background:var(--slate);color:var(--vellum)}
-.cell[aria-pressed="true"] .sub{color:#A9B2B6}
-.gaterow{display:grid;grid-template-columns:repeat(5,1fr)}
-.gatecell{grid-column:var(--col);display:flex;flex-direction:column}
-.stem{height:16px;border-left:1px solid var(--firm);margin-left:50%}
-.gate{background:var(--wash);border:1px solid var(--signal);border-left-width:4px;padding:9px 11px;cursor:pointer;text-align:left;font-family:var(--sans);font-size:14.5px;line-height:1.3;color:var(--signal);display:flex;gap:8px;align-items:flex-start;transition:background .12s}
-.gate:hover{background:#E6D0C9}
-.gate[aria-pressed="true"]{background:var(--signal);color:#FBEFEA}
-.gate .dir{font-size:16px;line-height:1.1;flex:none}
-.legend{display:flex;gap:20px;font-family:var(--sans);font-size:13.5px;color:var(--soft);flex-wrap:wrap;margin:16px 0 0}
-.legend span{display:flex;align-items:center;gap:7px}
-.chip{width:12px;height:12px;flex:none;border:1px solid var(--slate)}
-.chip.g{background:var(--signal);border-color:var(--signal)}
-.chip.a{background:var(--ai);border-color:var(--ai)}
-.chip.p{background:var(--service)}
-@media (max-width:1100px){.row{grid-template-columns:repeat(2,1fr)}.gaterow{grid-template-columns:1fr}.gatecell{grid-column:1}.stem{margin-left:20px}}
-</style>
+<div class="gutter">
 <div class="frame" id="v-architecture" role="tabpanel" aria-labelledby="tab-architecture">
 <main class="col">
   <div class="secthead">
     <h2>Three planes, three gates</h2>
-    <p>Separation does the work that policy cannot. Click any component or gate to read what it does, why it earns its place, and what fails without it.</p>
+    <p>Separation does the work that policy cannot. Tap any chip or gold gate to read what it does, why it earns its place, and what fails without it.</p>
   </div>
 
   <section class="plane p-research">
-    <div class="plane-head"><button type="button" data-a="plane-research">Research plane</button><span class="note">36 staff, broad data access, sealed at the edge</span></div>
+    <div class="plane-head"><span class="silk layer">Layer 1</span><button type="button" data-a="plane-research">Research plane</button><span class="note">36 staff, broad data access, sealed at the edge</span></div>
     <div class="row">
       <button type="button" class="cell" data-a="gpu"><span class="nm">GPU cluster</span><span class="sub">Colo and cloud</span></button>
       <button type="button" class="cell" data-a="datasets"><span class="nm">Approved datasets</span><span class="sub">Pseudonymised by default</span></button>
@@ -141,7 +205,7 @@ nav.tabs button[aria-selected="true"] .n{color:var(--signal)}
   </div>
 
   <section class="plane p-service">
-    <div class="plane-head"><button type="button" data-a="plane-service">Service plane</button><span class="note">Client-facing, locked down, fully logged</span></div>
+    <div class="plane-head"><span class="silk layer">Layer 2</span><button type="button" data-a="plane-service">Service plane</button><span class="note">Client-facing, locked down, fully logged</span></div>
     <div class="row">
       <button type="button" class="cell" data-ai="1" data-a="gateway"><span class="nm">LLM gateway</span><span class="sub">Every model call brokered</span></button>
       <button type="button" class="cell" data-a="clientdata"><span class="nm">Client data stores</span><span class="sub">Per-tenant keys</span></button>
@@ -158,7 +222,7 @@ nav.tabs button[aria-selected="true"] .n{color:var(--signal)}
   </div>
 
   <section class="plane p-corporate">
-    <div class="plane-head"><button type="button" data-a="plane-corporate">Corporate plane</button><span class="note">164 staff, no client data, no production credentials</span></div>
+    <div class="plane-head"><span class="silk layer">Layer 3</span><button type="button" data-a="plane-corporate">Corporate plane</button><span class="note">164 staff, no client data, no production credentials</span></div>
     <div class="row">
       <button type="button" class="cell" data-a="laptops"><span class="nm">Managed laptops</span><span class="sub">MDM and EDR</span></button>
       <button type="button" class="cell" data-a="ztna"><span class="nm">ZTNA</span><span class="sub">Per-app, no VPN</span></button>
@@ -168,51 +232,55 @@ nav.tabs button[aria-selected="true"] .n{color:var(--signal)}
     </div>
   </section>
 
-  <div class="legend"><span><i class="chip p"></i>Component</span><span><i class="chip g"></i>Control gate</span><span><i class="chip a"></i>AI-specific</span></div>
+  <div class="legend"><span><i class="key p"></i>Component</span><span><i class="key g"></i>Control gate</span><span><i class="key a"></i>AI-specific</span></div>
 </main>
 <aside class="panel" id="p-arch" aria-live="polite" aria-label="Architecture detail"></aside>
 </div>
+</div>
 
-<!-- ============ VIEW 2 : CONTROLS ============ -->
 <style>
-.bar{display:flex;height:26px;border:1px solid var(--firm);margin:0 0 7px;overflow:hidden}
+/* ---------- view 2: controls ---------- */
+.bar{display:flex; height:22px; border:1.5px solid var(--silk); border-radius:2px; margin:0 0 .7rem; overflow:hidden; background:var(--mask-deep)}
 .bar i{display:block}
-.bar .b-impl{background:var(--slate)}
-.bar .b-partial{background:var(--signal)}
-.bar .b-planned{background:var(--wash)}
-.bar .b-inherited{background:var(--firm)}
-.bar .b-na{background:var(--vellum)}
-.barkey{display:flex;gap:18px;flex-wrap:wrap;font-family:var(--sans);font-size:13.5px;color:var(--soft);margin-bottom:22px}
-.barkey span{display:flex;align-items:center;gap:6px}
-.barkey i{width:11px;height:11px;border:1px solid var(--firm)}
-.filters{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 6px}
-.filters button{border:1px solid var(--rule);padding:5px 12px;font-family:var(--sans);font-size:14px;cursor:pointer;color:var(--soft)}
-.filters button:hover{border-color:var(--firm);color:var(--slate)}
-.filters button[aria-pressed="true"]{background:var(--slate);border-color:var(--slate);color:var(--vellum)}
-.filters .ai[aria-pressed="true"]{background:var(--ai);border-color:var(--ai)}
-.fcount{font-family:var(--sans);font-size:14px;color:var(--soft);margin:0 0 20px}
-.themeblock{margin:0 0 28px}
-.themeblock h3{font-size:17px;margin-bottom:2px}
-.themeblock .td{font-family:var(--sans);font-size:14.5px;color:var(--soft);margin:0 0 10px;max-width:70ch}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
-.ctl{background:var(--panel);border-left:4px solid var(--slate);padding:9px 11px;cursor:pointer;text-align:left;font-family:var(--sans);font-size:14.5px;line-height:1.3;display:flex;flex-direction:column;gap:3px;min-height:74px;transition:background .12s}
-.ctl:hover{background:#FFF}
-.ctl.s-partial,.ctl.s-planned{border-left-color:var(--signal)}
-.ctl.s-inherited{border-left-color:var(--firm)}
-.ctl.s-na{border-left-color:var(--rule);color:var(--faint)}
-.ctl[data-ai="1"]{box-shadow:inset 0 -3px 0 var(--ai)}
-.ctl .id{font-weight:600;font-size:13.5px;color:var(--soft)}
-.ctl.s-na .id{color:var(--faint)}
-.ctl[aria-pressed="true"]{background:var(--slate);color:var(--vellum)}
-.ctl[aria-pressed="true"] .id{color:#A9B2B6}
-.stat{font-family:var(--sans);font-size:12.5px;color:var(--soft);margin-top:auto}
-.empty{font-family:var(--sans);color:var(--soft);padding:22px 0}
+.b-impl{background:var(--pass)}
+.b-partial{background:var(--fail)}
+.b-planned{background:var(--gold)}
+.b-inherited{background:var(--silk-dim)}
+.b-na{background:var(--mask-deep)}
+.barkey{display:flex; gap:1.1rem; flex-wrap:wrap; margin-bottom:1.6rem}
+.barkey span{display:flex; align-items:center; gap:.45rem; font-family:var(--mono); font-stretch:87.5%; font-size:.72rem; letter-spacing:.05em; text-transform:uppercase; color:var(--silk-dim)}
+.barkey i{width:12px; height:12px; border-radius:2px; box-shadow:inset 0 0 0 1px rgba(239,237,228,.4)}
+.filters{display:flex; gap:.45rem; flex-wrap:wrap; margin:0 0 .55rem}
+.filters button{cursor:pointer; border:1.5px solid rgba(239,237,228,.45); border-radius:2px; padding:.45rem .8rem; font-family:var(--mono); font-stretch:87.5%; font-size:.74rem; letter-spacing:.04em; color:var(--silk-dim)}
+.filters button:hover{border-color:var(--silk); color:var(--silk)}
+.filters button[aria-pressed="true"]{background:var(--silk); border-color:var(--silk); color:var(--mask-deep)}
+.filters .ai[aria-pressed="true"]{background:var(--ai); border-color:var(--ai); color:#08262c}
+.fcount{font-family:var(--mono); font-stretch:87.5%; font-size:.76rem; color:var(--silk-dim); margin:.6rem 0 1.6rem}
+.themeblock{margin:0 0 2rem}
+.themeblock h3{font-family:var(--display); font-weight:800; text-transform:uppercase; font-size:1.5rem; line-height:1; margin-bottom:.35rem}
+.themeblock .td{font-size:15.5px; color:var(--silk-dim); margin:0 0 .9rem; max-width:70ch}
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:.55rem}
+.ctl{cursor:pointer; text-align:left; display:flex; flex-direction:column; gap:.2rem; min-height:82px; padding:.65rem .75rem .6rem; border-radius:3px; font-size:15px; line-height:1.3; color:var(--silk);
+  background:linear-gradient(160deg,#1e2424,var(--epoxy) 50%,#101414); border-left:4px solid var(--pass); box-shadow:0 2px 0 #050707; transition:transform .1s}
+.ctl:hover{transform:translateY(-1px)}
+.ctl.s-partial{border-left-color:var(--fail)}
+.ctl.s-planned{border-left-color:var(--gold)}
+.ctl.s-inherited{border-left-color:var(--silk-dim)}
+.ctl.s-na{border-left-color:#3a4545; color:var(--etch)}
+.ctl[data-ai="1"]{box-shadow:inset 0 -3px 0 var(--ai),0 2px 0 #050707}
+.ctl .id{font-family:var(--mono); font-stretch:87.5%; font-weight:500; font-size:.72rem; letter-spacing:.06em; color:var(--gold)}
+.ctl.s-na .id{color:var(--etch)}
+.ctl[aria-pressed="true"]{outline:2px solid var(--gold); outline-offset:2px}
+.stat{font-family:var(--mono); font-stretch:80%; font-size:.66rem; letter-spacing:.06em; text-transform:uppercase; color:var(--etch); margin-top:auto; padding-top:.25rem}
+.empty{color:var(--silk-dim); padding:1.4rem 0}
 </style>
+
+<div class="gutter">
 <div class="frame" id="v-controls" role="tabpanel" aria-labelledby="tab-controls" hidden>
 <main class="col">
   <div class="secthead">
-    <h2>Statement of Applicability: 93 Annex A controls</h2>
-    <p>Every control, its status, how Afraid AI implements it, the policy that governs it and the evidence that proves it. Six controls are claimed as less than implemented, and each one traces to a finding in the audit file.</p>
+    <h2>Statement of Applicability</h2>
+    <p>All 93 Annex A controls: status, how Afraid AI implements each one, the policy that governs it and the evidence that proves it. Six controls are claimed as less than implemented, and each one traces to a finding in the audit file.</p>
   </div>
   <div class="bar" id="covbar" role="img" aria-label="Control status coverage"></div>
   <div class="barkey" id="covkey"></div>
@@ -223,48 +291,53 @@ nav.tabs button[aria-selected="true"] .n{color:var(--signal)}
 </main>
 <aside class="panel" id="p-ctl" aria-live="polite" aria-label="Control detail"></aside>
 </div>
+</div>
 
-<!-- ============ VIEW 3 : AUDIT ============ -->
 <style>
-.stats{display:flex;gap:1px;background:var(--rule);border:1px solid var(--rule);margin:0 0 26px;flex-wrap:wrap}
-.stats div{background:var(--panel);padding:11px 15px;flex:1 1 110px}
-.stats .v{font-family:var(--sans);font-size:24px;font-weight:600;line-height:1.1}
-.stats .l{font-family:var(--sans);font-size:13.5px;color:var(--soft)}
-.stats .maj .v{color:var(--signal)}
-.flist{border:1px solid var(--rule);background:var(--rule);display:flex;flex-direction:column;gap:1px;margin:0 0 30px}
-.fitem{background:var(--panel);padding:11px 13px;cursor:pointer;text-align:left;display:grid;grid-template-columns:76px 1fr auto;gap:12px;align-items:baseline;transition:background .12s}
-.fitem:hover{background:#FFF}
-.fitem .ref{font-family:var(--sans);font-weight:600;font-size:14.5px}
-.fitem .ti{font-family:var(--sans);font-size:15px;line-height:1.35}
-.fitem .cl{display:block;font-size:13.5px;color:var(--soft);margin-top:2px}
-.fitem .sv{font-family:var(--sans);font-size:12.5px;border:1px solid var(--firm);padding:1px 8px;white-space:nowrap;color:var(--soft)}
-.fitem.sev-major{border-left:4px solid var(--signal)}
-.fitem.sev-major .sv{border-color:var(--signal);color:#FBEFEA;background:var(--signal)}
-.fitem.sev-minor{border-left:4px solid var(--slate)}
-.fitem.sev-ofi{border-left:4px solid var(--rule)}
-.fitem[aria-pressed="true"]{background:var(--slate);color:var(--vellum)}
-.fitem[aria-pressed="true"] .cl{color:#A9B2B6}
-.fitem[aria-pressed="true"] .sv{color:var(--vellum);border-color:#6B757A}
-.fitem[aria-pressed="true"].sev-major .sv{background:var(--signal);border-color:var(--signal)}
-.prog{border:1px solid var(--rule);background:var(--rule);display:flex;flex-direction:column;gap:1px;margin:0 0 30px}
-.prog div{background:var(--panel);padding:10px 13px;display:grid;grid-template-columns:70px 92px 1fr;gap:12px;align-items:baseline;font-family:var(--sans);font-size:14.5px}
-.prog .m{color:var(--soft)}
-.prog .sc{display:block;font-size:13.5px;color:var(--soft);margin-top:2px;line-height:1.4}
-.prog .raised{color:var(--signal);font-size:13.5px}
-.cyc{counter-reset:step;border-top:1px solid var(--rule)}
-.cyc div{border-bottom:1px solid var(--rule);padding:12px 0 12px 46px;position:relative}
-.cyc div::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:12px;font-family:var(--sans);font-weight:600;font-size:15px;color:var(--signal);border:1px solid var(--signal);width:26px;height:26px;display:grid;place-items:center}
-.cyc h4{font-size:15.5px;margin-bottom:3px}
-.cyc p{margin:0;font-size:16px;color:var(--soft);max-width:74ch}
-h3.sub{font-size:17px;margin:34px 0 4px}
-p.subd{margin:0 0 14px;color:var(--soft);font-size:16px;max-width:76ch}
-@media (max-width:700px){.fitem{grid-template-columns:1fr auto}.fitem .ref{grid-column:1}.prog div{grid-template-columns:1fr}}
+/* ---------- view 3: audit ---------- */
+.stats{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:1rem; margin:0 0 2rem}
+@media (max-width:760px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.stats div{position:relative; padding:1rem 0 0; border-top:2px solid var(--silk); min-width:0}
+.stats div::before{content:""; position:absolute; top:-8px; left:0; width:14px; height:14px; border-radius:50%; background:radial-gradient(circle,var(--mask) 0 3px,var(--gold) 3.5px 7px)}
+.stats .v{display:block; font-family:var(--display); font-weight:900; font-size:2.6rem; line-height:.9; color:var(--gold); font-variant-numeric:tabular-nums}
+.stats .l{display:block; margin-top:.35rem; font-family:var(--mono); font-stretch:87.5%; font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; color:var(--silk-dim)}
+.stats .maj .v{color:var(--fail)}
+.flist{border:1.5px solid var(--silk); border-radius:3px; background:rgba(10,44,33,.75); display:flex; flex-direction:column; margin:0 0 2.2rem; overflow:hidden}
+.fitem{cursor:pointer; text-align:left; display:grid; grid-template-columns:5.2rem minmax(0,1fr) auto; gap:1rem; align-items:baseline; padding:.85rem 1rem; border-bottom:1px solid rgba(239,237,228,.16); border-left:5px solid transparent; transition:background .12s}
+.fitem:last-child{border-bottom:0}
+.fitem:hover{background:rgba(239,237,228,.05)}
+.fitem .ref{font-family:var(--mono); font-stretch:87.5%; font-weight:500; font-size:.8rem; color:var(--gold)}
+.fitem .ti{font-size:16px; line-height:1.35}
+.fitem .cl{display:block; font-size:14px; color:var(--silk-dim); margin-top:.15rem}
+.fitem .sv{font-family:var(--mono); font-stretch:80%; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; border:1.5px solid rgba(239,237,228,.45); border-radius:2px; padding:.15rem .5rem; white-space:nowrap; color:var(--silk-dim)}
+.fitem.sev-major{border-left-color:var(--fail)}
+.fitem.sev-major .sv{border-color:var(--fail); background:var(--fail); color:#2a0d06}
+.fitem.sev-minor{border-left-color:var(--silk-dim)}
+.fitem.sev-ofi{border-left-color:#3a4545}
+.fitem[aria-pressed="true"]{background:rgba(221,182,94,.14); box-shadow:inset 0 0 0 1.5px var(--gold)}
+.prog{border:1.5px solid var(--silk); border-radius:3px; background:rgba(10,44,33,.75); margin:0 0 2.2rem; overflow:hidden}
+.prog div{display:grid; grid-template-columns:4.5rem 6.5rem minmax(0,1fr); gap:1rem; align-items:baseline; padding:.85rem 1rem; border-bottom:1px solid rgba(239,237,228,.16); font-size:16px}
+.prog div:last-child{border-bottom:0}
+.prog div > span:first-child{font-family:var(--mono); font-stretch:87.5%; font-size:.8rem; color:var(--gold)}
+.prog .m{font-family:var(--mono); font-stretch:87.5%; font-size:.76rem; color:var(--silk-dim)}
+.prog .sc{display:block; font-size:14.5px; color:var(--silk-dim); margin-top:.2rem; line-height:1.45}
+.prog .raised{display:block; margin-top:.3rem; font-family:var(--mono); font-stretch:87.5%; font-size:.72rem; color:var(--fail)}
+.cyc{counter-reset:step}
+.cyc div{position:relative; padding:.9rem 0 .9rem 3.2rem; border-bottom:1px dashed rgba(239,237,228,.25)}
+.cyc div::before{counter-increment:step; content:counter(step); position:absolute; left:0; top:.85rem; width:2rem; height:2rem; display:grid; place-items:center; border-radius:50%; font-family:var(--mono); font-weight:600; font-size:.8rem; color:#2b230d; background:radial-gradient(circle,var(--gold) 0 62%,var(--gold-deep) 64%)}
+.cyc h4{font-family:var(--display); font-weight:800; text-transform:uppercase; font-size:1.25rem; line-height:1; margin-bottom:.3rem}
+.cyc p{color:var(--silk-dim); max-width:74ch; font-size:16px}
+h3.sub{font-family:var(--display); font-weight:900; text-transform:uppercase; font-size:1.8rem; line-height:.95; margin:2.4rem 0 .4rem}
+p.subd{margin:0 0 1rem; color:var(--silk-dim); max-width:74ch}
+@media (max-width:700px){.fitem{grid-template-columns:minmax(0,1fr) auto}.fitem .ref{grid-column:1/-1}.prog div{grid-template-columns:minmax(0,1fr); gap:.2rem}}
 </style>
+
+<div class="gutter">
 <div class="frame" id="v-audit" role="tabpanel" aria-labelledby="tab-audit" hidden>
 <main class="col">
   <div class="secthead">
     <h2>Internal audit file</h2>
-    <p>Nine findings raised across a six-engagement internal programme and carried into the Stage 2 certification audit. Two majors, six minors, one improvement opportunity. Click any finding for the full working paper.</p>
+    <p>Nine findings raised across a six-engagement internal programme and carried into the Stage 2 certification audit. Two majors, six minors, one improvement opportunity. Tap any finding for the full working paper.</p>
   </div>
   <div class="stats" id="astats"></div>
   <div class="flist" id="flist"></div>
@@ -279,17 +352,23 @@ p.subd{margin:0 0 14px;color:var(--soft);font-size:16px;max-width:76ch}
 </main>
 <aside class="panel" id="p-aud" aria-live="polite" aria-label="Finding detail"></aside>
 </div>
+</div>
 
 <style>
-footer{border-top:1px solid var(--firm);padding:22px 32px 40px;font-family:var(--sans);font-size:14px;color:var(--soft);max-width:80ch}
-footer p{margin:0 0 7px}
-@media (max-width:760px){footer{padding:20px 16px 36px}}
+footer{border-top:1px solid rgba(239,237,228,.3); margin-top:1rem}
+footer .inner{max-width:1600px; margin:0 auto; padding-block:1.6rem 2.6rem; display:flex; flex-wrap:wrap; justify-content:space-between; gap:1rem 2rem}
+footer p{margin:0 0 .4rem; max-width:80ch; font-size:15px; color:var(--silk-dim)}
 </style>
 <footer>
-  <p>Afraid AI Ltd is invented. The company, its clients, its staff and every finding in the audit file were written for this case study. No real organisation is described.</p>
-  <p>Control references are to ISO/IEC 27001:2022 Annex A. Clause references are to the body of the standard.</p>
-  <p>Part of the portfolio of Shubham Virkar: <a href="https://shubhamvir.github.io/">shubhamvir.github.io</a>.</p>
+  <div class="gutter"><div class="inner">
+    <div>
+      <p>Afraid AI Ltd is invented. The company, its clients, its staff and every finding in the audit file were written for this case study. No real organisation is described.</p>
+      <p>Control references are to ISO/IEC 27001:2022 Annex A. Clause references are to the body of the standard.</p>
+    </div>
+    <p><a href="/">Back to the portfolio of Shubham Virkar</a></p>
+  </div></div>
 </footer>
+</div>
 
 <script src="architecture-data.js"></script>
 <script src="controls-data.js"></script>
@@ -537,6 +616,39 @@ function route(){
 draw();
 addEventListener("hashchange",route);
 route();
+})();
+</script>
+<script>
+(function(){
+  /* copper traces behind the page, seeded so the board looks the same on every visit */
+  var cv=document.getElementById('traces'), ctx=cv.getContext&&cv.getContext('2d');
+  function rng(seed){return function(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}}
+  function draw(){
+    if(!ctx) return;
+    var dpr=Math.min(window.devicePixelRatio||1,2), w=innerWidth, h=innerHeight;
+    cv.width=w*dpr; cv.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+    var r=rng(48), g=22, dirs=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+    var n=Math.round(w*h/7000);
+    ctx.lineCap='round'; ctx.lineJoin='round';
+    for(var i=0;i<n;i++){
+      var x=Math.round(r()*w/g)*g, y=Math.round(r()*h/g)*g, d=Math.floor(r()*4)*2, segs=2+Math.floor(r()*3);
+      var bus=r()<.18?3:1, lw=r()<.25?3:1.6, alpha=0.13+r()*0.08;
+      for(var b=0;b<bus;b++){
+        var px=x+dirs[(d+2)%8][0]*b*7, py=y+dirs[(d+2)%8][1]*b*7, dd=d, rr=rng(i*97+3);
+        ctx.beginPath(); ctx.moveTo(px,py);
+        ctx.strokeStyle='rgba(201,138,75,'+alpha+')'; ctx.lineWidth=lw;
+        for(var s=0;s<segs;s++){
+          var len=(2+Math.floor(rr()*9))*g, k=dd%2?0.7071:1;
+          px+=dirs[dd][0]*len*k; py+=dirs[dd][1]*len*k; ctx.lineTo(px,py);
+          dd=(dd+(rr()<.5?1:7))%8;
+        }
+        ctx.stroke();
+        ctx.beginPath(); ctx.arc(px,py,lw>2?4.5:3.5,0,Math.PI*2); ctx.fillStyle='rgba(201,138,75,.3)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(px,py,1.5,0,Math.PI*2); ctx.fillStyle='#0a2c21'; ctx.fill();
+      }
+    }
+  }
+  draw(); var t; addEventListener('resize',function(){clearTimeout(t);t=setTimeout(draw,150);});
 })();
 </script>
 </body>
