@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Afraid AI: security architecture, controls and audit</title>
-<meta name="claude:search" content="An interactive ISO 27001 case study for Afraid AI, a fictional 200-person AI service provider, drawn as a printed circuit board. Four sections: an architecture of three isolated planes with three control gates, a risk register of 24 risks with a residual heat map and treatment follow-up by department, a Statement of Applicability covering all 93 Annex A controls, and an internal audit file of nine graded findings as working papers. Clicking anything opens a detail panel.">
+<meta name="claude:search" content="An interactive ISO 27001 case study for Afraid AI, a fictional 200-person AI service provider, drawn as a printed circuit board. Four sections: an architecture of three isolated planes with three control gates, a risk register of 25 risks with a residual heat map and treatment follow-up by department, a Statement of Applicability covering all 93 Annex A controls, and an internal audit file of nine graded findings as working papers. Clicking anything opens a detail panel.">
 <meta name="description" content="Afraid AI, a fictional 200-person AI service provider: a three-plane security architecture, all 93 ISO 27001:2022 Annex A controls, and an internal audit file of nine findings. A case study by Shubham Virkar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -290,7 +290,7 @@ nav.tabs .n{margin-right:.4rem; opacity:.7}
 <main class="col">
   <div class="secthead">
     <h2>Risk register</h2>
-    <p>Twenty-four risks assessed under clause 6.1.2 and treated under 6.1.3. This is what justifies every decision in the Statement of Applicability, which is why it comes before the controls rather than after them.</p>
+    <p>Twenty-five risks assessed under clause 6.1.2 and treated under 6.1.3. This is what justifies every decision in the Statement of Applicability, which is why it comes before the controls rather than after them.</p>
   </div>
   <div class="method">
     <p><b>Method.</b> <span id="rmethod"></span></p>
@@ -523,7 +523,8 @@ var RISK_INTRO='<div class="intro"><h2>Why the register comes first</h2>'+
 '<p class="kicker">Select a risk, or a cell in the matrix, to see the assessment, the treatment and who owns it.</p>'+
 '<p>An auditor reads the Statement of Applicability and asks one question of every control: why did you decide that? The register is the answer. Without it, 93 control decisions are assertions.</p>'+
 '<p>Inherent scores assume no controls at all. Residual scores reflect only controls that internal audit assessed as effective, which is why R-04 still sits at 12: the control exists on paper and NC-01 says it did not work.</p>'+
-'<p>Two risks remain above appetite after treatment. Neither is hidden, both carry a named owner and a date, and both go to the management review until they close.</p></div>';
+'<p>Two risks remain above appetite after treatment. Neither is hidden, both carry a named owner and a date, and both go to the management review until they close.</p>'+
+'<p>Not everything is mitigated. Twenty risks are modified, two shared with a provider or an insurer, two accepted at their residual score, and one avoided outright. A register where every line reads mitigate is a register where nobody made a decision.</p></div>';
 
 (function initRisk(){
   $("rmethod").textContent=window.RISKMETA.method;
@@ -576,7 +577,7 @@ function drawRisks(){
     var rs=x.rL*x.rI;
     return '<button type="button" class="ritem '+band(rs).k+'" data-r="'+x.i+'" aria-pressed="false">'+
       '<span class="rid">'+esc(x.i)+'</span>'+
-      '<span class="rti">'+esc(x.t)+'<span class="rdept">'+esc(x.dept.join(" \u00b7 "))+'</span></span>'+
+      '<span class="rti">'+esc(x.t)+'<span class="rdept">'+esc(x.cat)+" \u00b7 "+esc(x.dept.join(" \u00b7 "))+'</span></span>'+
       '<span class="rsc">'+(x.iL*x.iI)+' to <b>'+rs+'</b> '+band(rs).n+'</span>'+
       '<span class="rst'+(x.st==="overdue"?" overdue":"")+'">'+(x.st==="complete"?"Treated":x.st==="overdue"?"Overdue":"On track")+'</span></button>'
   }).join(""):'<p class="empty" style="padding:18px 13px;background:var(--panel)">No risks match that combination. Clear the cell or the department filter.</p>';
@@ -593,6 +594,7 @@ function renderRisk(k){
   var is=x.iL*x.iI,rs=x.rL*x.rI;
   pRisk.innerHTML='<h2>'+esc(x.i)+": "+esc(x.t)+'</h2>'+
     '<p class="kicker">'+(rs>9?'<em>Residual '+rs+", "+band(rs).n+' \u00b7 above appetite</em>':'Residual '+rs+", "+band(rs).n)+' \u00b7 '+esc(x.dept.join(" \u00b7 "))+'</p>'+
+    '<h3>Category</h3><p class="meta">'+esc(x.cat)+'</p>'+
     '<h3>Risk</h3><p>'+esc(x.d)+'</p>'+
     '<h3>Threat and cause</h3><p>'+esc(x.thr)+'</p>'+
     '<h3>Inherent assessment</h3><p class="meta">Likelihood '+x.iL+" \u00d7 impact "+x.iI+" = "+is+" \u00b7 "+band(is).n+'</p>'+
@@ -600,6 +602,7 @@ function renderRisk(k){
     '<h3>Treatment</h3><p class="meta">'+esc(x.tr)+'</p><p>'+esc(x.act)+'</p>'+
     '<h3>Residual assessment</h3><p class="meta">Likelihood '+x.rL+" \u00d7 impact "+x.rI+" = "+rs+" \u00b7 "+band(rs).n+'</p>'+
     '<h3>Owner, due date and status</h3><p class="meta">'+esc(x.own)+" \u00b7 "+esc(x.due)+" \u00b7 "+(x.st==="complete"?"Treated":x.st==="overdue"?"Overdue":"On track")+'</p>'+
+    '<h3>Next review</h3><p class="meta">'+esc(x.rev)+'</p>'+
     (x.fnd.length?'<h3>Linked findings</h3><p class="meta">'+esc(x.fnd.join(", "))+'</p>':"")+
     '<h3>Note</h3><p>'+esc(x.note)+'</p>';
   pRisk.appendChild(closer(function(){selRisk(null,true)}));
