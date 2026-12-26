@@ -161,8 +161,8 @@ a:hover{color:var(--teal)}
 .ibtn.run{background:var(--red); border-color:var(--red); color:#fff}
 .ibtn.run:hover{filter:brightness(1.06)}
 pre.src{margin:0 .9rem; padding:.7rem 0; border:1px solid var(--line); border-radius:6px; background:#fffdf8; font-family:var(--mono); font-size:.84rem; line-height:1.65; overflow-x:auto; counter-reset:ln}
-pre.src span.l{display:block; padding-right:1rem; white-space:pre}
-pre.src span.l::before{counter-increment:ln; content:counter(ln); display:inline-block; width:2.4rem; padding-right:.9rem; margin-right:.7rem; text-align:right; color:#b2ab9b; border-right:1px solid var(--line)}
+pre.src span.l{display:block; padding-right:1rem; white-space:pre-wrap; overflow-wrap:anywhere; padding-left:calc(3.1rem + 1px); text-indent:calc(-3.1rem - 1px)}
+pre.src span.l::before{text-indent:0; counter-increment:ln; content:counter(ln); display:inline-block; width:2.4rem; padding-right:.9rem; margin-right:.7rem; text-align:right; color:#b2ab9b; border-right:1px solid var(--line)}
 .kw{color:#3e509b}.st{color:#a8562f}.pr{color:#17675f}.cm{color:#9a9386}
 .serial{margin:.7rem .9rem .9rem; padding:.6rem .8rem; border-top:1px solid var(--line); font-family:var(--mono); font-size:.8rem; line-height:1.6; color:var(--ink-2)}
 .serial .sh{display:flex; align-items:center; gap:.45rem; font-family:var(--cond); font-weight:700; font-size:.76rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink); margin-bottom:.25rem}
@@ -1247,7 +1247,10 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:.6rem 1.
 
   /* copy buttons */
   function copy(text,btn){
-    var done=function(){var o=btn.innerHTML; btn.textContent='Copied'; setTimeout(function(){btn.innerHTML=o;},1500);};
+    var done=function(){var o=btn.innerHTML, l=btn.getAttribute('aria-label');
+      if(btn.classList.contains('ibtn')){btn.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="#2f8f63" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg>'; btn.setAttribute('aria-label','Copied');}
+      else btn.textContent='Copied';
+      setTimeout(function(){btn.innerHTML=o; if(l)btn.setAttribute('aria-label',l);},1500);};
     try{ navigator.clipboard.writeText(text).then(done,function(){}); }catch(e){}
   }
   document.querySelectorAll('.copy[data-copy]').forEach(function(b){ b.addEventListener('click',function(){copy(b.dataset.copy,b);}); });
@@ -1296,6 +1299,6 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:.6rem 1.
 })();
 
 </script>
-<script src="music.js" defer></script>
+<script>(function(){var s=document.createElement("script");s.src="music.js?t="+Math.floor(Date.now()/60000);s.defer=true;document.body.appendChild(s);})();</script>
 </body>
 </html>
