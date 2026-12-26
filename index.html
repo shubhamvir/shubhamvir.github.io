@@ -94,9 +94,9 @@ a:hover{color:var(--teal)}
 .clock small{display:block; font-family:var(--cond); font-weight:700; font-size:.72rem; letter-spacing:.14em; color:var(--muted)}
 
 /* ---------- workbench ---------- */
-.bench-grid{display:grid; grid-template-columns:470px minmax(0,1fr); gap:1.5rem; align-items:start; padding-bottom:1rem}
-@media (max-width:1360px){.bench-grid{grid-template-columns:minmax(0,1fr)}}
-.stage-wrap{min-width:0}
+.bench-grid{padding-bottom:1rem}
+@media (min-width:901px){.bench-grid .panel{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-items:start}}
+.stage-wrap{min-width:0; max-width:1080px; margin:0 auto 1.6rem}
 .stage{position:relative; container-type:inline-size; width:100%; aspect-ratio:1300/820; border:1px solid var(--line); border-radius:12px; background:rgba(251,249,243,.55)}
 .stage::before,.stage::after{content:""; position:absolute; width:18px; height:18px; border:1.5px solid var(--line-2)}
 .stage::before{top:10px; left:10px; border-right:0; border-bottom:0}
@@ -453,6 +453,15 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:.6rem 1.
         </div>
       </div>
     </div>
+
+  </div>
+
+  <section class="sec" id="case-study">
+    <div class="sec-head">
+      <div><span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 7.8 8 9 4.6-1.2 8-4.5 8-9V6z"/></svg>Case study</span><h2>Afraid AI</h2></div>
+      <span class="meta">Fictional company · ISO/IEC 27001:2022</span>
+    </div>
+    <p class="intro">My lead piece. <b>I designed the security architecture for a whole company, assessed and treated its risks, implemented all 93 ISO 27001:2022 controls, then audited my own work and wrote up everything I found.</b> The company is fictional. The work is the same work I would do for a real one.</p>
     <div class="stage-wrap">
       <div class="stage" id="stage">
         <div class="stage-tag"><span class="pill">Lead piece</span><span class="k">Afraid AI · ISO 27001 case study</span></div>
@@ -861,15 +870,6 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:.6rem 1.
       <div class="toolbar"><div class="inner"><span class="hint">Tap a callout to explore</span><a href="afraid-ai/">Open the case study <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 3 5 5-5 5"/></svg></a><a href="afraid-ai/#risk">Risk register</a><a href="afraid-ai/#audit">Audit findings</a></div></div>
       <ul class="callist" aria-label="Parts of the drawing"><li><a class="callout" data-k="research" href="afraid-ai/#a-plane-research"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.8 18.2A1.8 1.8 0 0 0 6.4 21h11.2a1.8 1.8 0 0 0 1.6-2.8L14 9V3"/><path d="M7.5 15h9"/></svg><div><b>Research plane</b><span>36 staff, broad data access, sealed at the edge.</span></div></a></li><li><a class="callout" data-k="gate-b" href="afraid-ai/#a-gate-b"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20V5M6.5 10.5 12 5l5.5 5.5"/><path d="M4 20h16"/></svg><div><b>Gate B · data</b><span>Client data is pseudonymised and approved first.</span></div></a></li><li><a class="callout" data-k="gate-a" href="afraid-ai/#a-gate-a"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 4v15M6.5 13.5 12 19l5.5-5.5"/><path d="M4 4h16"/></svg><div><b>Gate A · models</b><span>Models are evaluated, signed off and signed.</span></div></a></li><li><a class="callout" data-k="gateway" href="afraid-ai/#a-gateway"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></svg><div><b>LLM gateway</b><span>Every model call is brokered and logged.</span></div></a></li><li><a class="callout" data-k="gate-c" href="afraid-ai/#a-gate-c"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M14 9l2 2"/></svg><div><b>Gate C · access</b><span>Just in time, approved, session recorded.</span></div></a></li><li><a class="callout" data-k="corporate" href="afraid-ai/#a-plane-corporate"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.5 14.6c2.3-.3 4.4 1 5 4.9"/></svg><div><b>Corporate plane</b><span>164 staff and no client data at all.</span></div></a></li></ul>
     </div>
-
-  </div>
-
-  <section class="sec" id="case-study">
-    <div class="sec-head">
-      <div><span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 7.8 8 9 4.6-1.2 8-4.5 8-9V6z"/></svg>Case study</span><h2>Afraid AI</h2></div>
-      <span class="meta">Fictional company · ISO/IEC 27001:2022</span>
-    </div>
-    <p class="intro">My lead piece. <b>I designed the security architecture for a whole company, assessed and treated its risks, implemented all 93 ISO 27001:2022 controls, then audited my own work and wrote up everything I found.</b> The company is fictional. The work is the same work I would do for a real one.</p>
     <div class="card cs">
       <div class="cs-copy">
         <span class="badge">An ISMS built, then audited</span>
