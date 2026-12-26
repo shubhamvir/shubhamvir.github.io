@@ -6,6 +6,19 @@
    ===================================================================== */
 var PLAYLIST_LINK = "https://www.youtube.com/playlist?list=PLPInO8Ttk1WvKJWQYp6nlydvW_WT2QtmF";
 
+/* ---------------------------------------------------------------------
+   AD-FREE OPTION: play your own audio files instead of YouTube.
+   1. Upload MP3 files into a folder called "music" in this repository.
+   2. List them below, each in quotes with a comma after it, for example:
+        "music/track-one.mp3",
+        "music/track-two.mp3",
+   When this list has files, they play instead of the YouTube playlist:
+   no ads, still shuffled. The file name is shown as the track title.
+   --------------------------------------------------------------------- */
+var TRACKS = [
+
+];
+
 /* Starting volume, 0 to 100. */
 var START_VOLUME = 35;
 
@@ -13,7 +26,8 @@ var START_VOLUME = 35;
 (function () {
   var m = String(PLAYLIST_LINK).match(/[?&]list=([\w-]+)/);
   var LIST = m ? m[1] : (/^[\w-]{10,}$/.test(PLAYLIST_LINK.trim()) ? PLAYLIST_LINK.trim() : "");
-  if (!LIST) return;
+  var FILES = (window.TRACKS || []).filter(function (t) { return typeof t === "string" && t.trim(); });
+  if (!LIST && !FILES.length) return;
 
   var KEY = "sv-music";
   function getPref() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
@@ -109,6 +123,7 @@ var START_VOLUME = 35;
     return true;
   }
   vol.value = vlm;
+  if (FILES.length) ask.querySelector(".mu-p").textContent = "A classic retro playlist, shuffled, while you look around.";
 
   function show(el) { [ask, card, pill].forEach(function (x) { x.hidden = x !== el; }); }
   function setPlaying(p) {
@@ -128,9 +143,34 @@ var START_VOLUME = 35;
   }
   function fail(msg) { err.textContent = msg; err.hidden = false; now.textContent = "Music unavailable"; setPlaying(false); }
 
+  /* Own files: an HTML audio player with the same controls, shuffled, no YouTube at all. */
+  function audioEngine(list) {
+    var order = list.slice(), k = 0, a = new Audio();
+    for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
+    function name(src) { try { src = decodeURIComponent(src); } catch (e) {} return src.split("/").pop().replace(/\.[a-z0-9]+$/i, "").replace(/[_-]+/g, " "); }
+    function load(n) { k = (n + order.length) % order.length; a.src = order[k]; now.textContent = name(order[k]); a.play().catch(function () { setPlaying(false); }); }
+    a.addEventListener("playing", function () { fails = 0; err.hidden = true; setPlaying(true); });
+    a.addEventListener("pause", function () { setPlaying(false); });
+    a.addEventListener("ended", function () { load(k + 1); });
+    a.addEventListener("error", function () {
+      fails++;
+      if (fails >= order.length) { fail("None of the music files could be played. Check that the names in music.js match the files in the music folder."); return; }
+      load(k + 1);
+    });
+    return {
+      playVideo: function () { if (!a.getAttribute("src")) load(0); else a.play().catch(function () {}); },
+      pauseVideo: function () { a.pause(); },
+      nextVideo: function () { load(k + 1); },
+      previousVideo: function () { if (a.currentTime > 3) a.currentTime = 0; else load(k - 1); },
+      stopVideo: function () { a.pause(); },
+      setVolume: function (v) { a.volume = Math.max(0, Math.min(1, v / 100)); }
+    };
+  }
+
   function start() {
     setPref("on"); show(card);
     if (player && ready) { player.playVideo(); return; }
+    if (FILES.length) { player = audioEngine(FILES); ready = true; player.setVolume(vlm); player.playVideo(); return; }
     loadApi(function () {
       player = new YT.Player("mu-yt", {
         host: "https://www.youtube-nocookie.com",
