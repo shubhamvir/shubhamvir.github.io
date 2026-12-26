@@ -94,7 +94,7 @@ a:hover{color:var(--teal)}
 .clock small{display:block; font-family:var(--cond); font-weight:700; font-size:.72rem; letter-spacing:.14em; color:var(--muted)}
 
 /* ---------- workbench ---------- */
-.bench-grid{display:grid; grid-template-columns:minmax(0,1fr) 470px; gap:1.5rem; align-items:start; padding-bottom:1rem}
+.bench-grid{display:grid; grid-template-columns:470px minmax(0,1fr); gap:1.5rem; align-items:start; padding-bottom:1rem}
 @media (max-width:1360px){.bench-grid{grid-template-columns:minmax(0,1fr)}}
 .stage-wrap{min-width:0}
 .stage{position:relative; container-type:inline-size; width:100%; aspect-ratio:1300/820; border:1px solid var(--line); border-radius:12px; background:rgba(251,249,243,.55)}
@@ -402,6 +402,57 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:.6rem 1.
   </header>
 
   <div class="bench-grid">
+    <div class="panel">
+      <div class="card">
+        <div class="tabs" role="tablist" aria-label="About Shubham">
+          <button role="tab" id="t-overview" aria-controls="p-overview" aria-selected="true">Overview</button>
+          <button role="tab" id="t-focus" aria-controls="p-focus" aria-selected="false" tabindex="-1">Focus</button>
+          <button role="tab" id="t-contact" aria-controls="p-contact" aria-selected="false" tabindex="-1">Contact</button>
+        </div>
+        <div class="tabcard" id="p-overview" role="tabpanel" aria-labelledby="t-overview">
+          <h2>Cybersecurity, GRC and DevSecOps</h2>
+          <p>I work where governance meets engineering. I can audit an information security management system against ISO 27001, and I can build the pipeline that checks the controls on every commit. Off the clock I'm a tech and movie nerd: I repair phones and PCs, root Android devices, give old hardware a second life and never say no to a film night.</p>
+          <ul class="rows">
+            <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><circle cx="12" cy="9" r="5.5"/><path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7"/><path d="m10 9 1.5 1.5L14.5 7.5" stroke="#2aa99c"/></svg></span><p><b>ISO 27001 Lead Auditor</b><span>ISO/IEC 27001:2022, TÜV NORD, CQI/IRCA certified</span></p></li>
+            <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v5c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-5"/><path d="M21.5 9v5"/></svg></span><p><b>MSc Cybersecurity</b><span>National College of Ireland, plus 20+ certifications and courses</span></p></li>
+            <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg></span><p><b>Policies and pipelines</b><span>From the Statement of Applicability to <code>checkov -d .</code></span></p></li>
+          </ul>
+        </div>
+        <div class="tabcard" id="p-focus" role="tabpanel" aria-labelledby="t-focus" hidden>
+          <h2>What I do</h2>
+          <ul class="rows">
+            <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 7.8 8 9 4.6-1.2 8-4.5 8-9V6z"/></svg></span><p><b>Governance, risk and compliance</b><span>Design and audit an ISMS against ISO 27001:2022, from risk treatment to the Statement of Applicability.</span></p></li>
+            <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/></svg></span><p><b>Compliance as code</b><span>Turn controls into checks that run in CI/CD and produce evidence an auditor can use.</span></p></li>
+            <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/></svg></span><p><b>Vulnerability assessment</b><span>Find weaknesses in web apps and networks, then write findings people can fix.</span></p></li>
+            <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></span><p><b>Security operations</b><span>Monitoring, detection rules, segmentation and incident response run to a plan.</span></p></li>
+          </ul>
+        </div>
+        <div class="tabcard" id="p-contact" role="tabpanel" aria-labelledby="t-contact" hidden>
+          <h2>Get in touch</h2>
+          <p>Email or LinkedIn is the fastest way to reach me.</p>
+          <ul class="rows">
+            <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span><p><b>Email</b><span><span class="email-v">shubhamvirkar503@gmail.com</span><button class="copy" type="button" data-copy="shubhamvirkar503@gmail.com">Copy</button></span></p></li>
+            <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V16M8 7.8v.1M11.5 16v-5.5M11.5 13c0-1.6 1-2.6 2.4-2.6s2.1.9 2.1 2.6V16"/></svg></span><p><b>LinkedIn</b><span><a href="https://www.linkedin.com/in/shubhamvirkar" target="_blank" rel="noopener">linkedin.com/in/shubhamvirkar</a></span></p></li>
+            <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><path d="M9 19c-4 1.3-4-2-5.5-2.5M14.5 21v-3.3c0-1 .1-1.5-.5-2.1 2.6-.3 5.5-1.3 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.3 3 5.3 3.3 5.3 3.3a4.3 4.3 0 0 0-.1 3.2 4.6 4.6 0 0 0-1.3 3.2c0 4.7 2.9 5.7 5.5 6-.6.6-.6 1.2-.5 2.1V21"/></svg></span><p><b>GitHub</b><span><a href="https://github.com/shubhamvir" target="_blank" rel="noopener">github.com/shubhamvir</a></span></p></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card code">
+        <div class="code-head">
+          <h3>whoami.js</h3>
+          <div class="btns">
+            <button class="ibtn" type="button" id="copy-code" aria-label="Copy the code"><svg viewBox="0 0 20 20" fill="none" stroke="#1e2630" stroke-width="1.7"><rect x="6.5" y="6.5" width="10" height="10" rx="1.5"/><path d="M13.5 6.5V4.5a1 1 0 0 0-1-1h-8a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h2"/></svg></button>
+            <button class="ibtn run" type="button" id="run" aria-label="Run the sketch again"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M6 4.5v11l9-5.5z"/></svg></button>
+          </div>
+        </div>
+<pre class="src" id="src"><span class="l"><span class="kw">const</span> shubham = {</span><span class="l">  <span class="pr">role</span>: <span class="st">"GRC + DevSecOps"</span>,</span><span class="l">  <span class="pr">certified</span>: [<span class="st">"ISO 27001 Lead Auditor"</span>],</span><span class="l">  <span class="pr">based</span>: <span class="st">"Dublin, IE"</span>,</span><span class="l">  <span class="pr">openTo</span>: [<span class="st">"GRC"</span>, <span class="st">"SOC"</span>, <span class="st">"Security automation"</span>],</span><span class="l">};</span><span class="l"><span class="cm">// default deny, then prove it</span></span></pre>
+        <div class="serial" aria-live="polite">
+          <div class="sh"><i aria-hidden="true"></i>Serial monitor <em id="sstate">done</em></div>
+          <div class="slog" id="sout"><div>Compiling profile…</div><div>Mapping 93 Annex A controls… done</div><div>Uploading to your shortlist…</div><div>Done uploading. <span class="cur" aria-hidden="true"></span></div></div>
+        </div>
+      </div>
+    </div>
     <div class="stage-wrap">
       <div class="stage" id="stage">
         <div class="stage-tag"><span class="pill">Lead piece</span><span class="k">Afraid AI · ISO 27001 case study</span></div>
@@ -811,57 +862,6 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:.6rem 1.
       <ul class="callist" aria-label="Parts of the drawing"><li><a class="callout" data-k="research" href="afraid-ai/#a-plane-research"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.8 18.2A1.8 1.8 0 0 0 6.4 21h11.2a1.8 1.8 0 0 0 1.6-2.8L14 9V3"/><path d="M7.5 15h9"/></svg><div><b>Research plane</b><span>36 staff, broad data access, sealed at the edge.</span></div></a></li><li><a class="callout" data-k="gate-b" href="afraid-ai/#a-gate-b"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20V5M6.5 10.5 12 5l5.5 5.5"/><path d="M4 20h16"/></svg><div><b>Gate B · data</b><span>Client data is pseudonymised and approved first.</span></div></a></li><li><a class="callout" data-k="gate-a" href="afraid-ai/#a-gate-a"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 4v15M6.5 13.5 12 19l5.5-5.5"/><path d="M4 4h16"/></svg><div><b>Gate A · models</b><span>Models are evaluated, signed off and signed.</span></div></a></li><li><a class="callout" data-k="gateway" href="afraid-ai/#a-gateway"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></svg><div><b>LLM gateway</b><span>Every model call is brokered and logged.</span></div></a></li><li><a class="callout" data-k="gate-c" href="afraid-ai/#a-gate-c"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M14 9l2 2"/></svg><div><b>Gate C · access</b><span>Just in time, approved, session recorded.</span></div></a></li><li><a class="callout" data-k="corporate" href="afraid-ai/#a-plane-corporate"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.5 14.6c2.3-.3 4.4 1 5 4.9"/></svg><div><b>Corporate plane</b><span>164 staff and no client data at all.</span></div></a></li></ul>
     </div>
 
-    <div class="panel">
-      <div class="card">
-        <div class="tabs" role="tablist" aria-label="About Shubham">
-          <button role="tab" id="t-overview" aria-controls="p-overview" aria-selected="true">Overview</button>
-          <button role="tab" id="t-focus" aria-controls="p-focus" aria-selected="false" tabindex="-1">Focus</button>
-          <button role="tab" id="t-contact" aria-controls="p-contact" aria-selected="false" tabindex="-1">Contact</button>
-        </div>
-        <div class="tabcard" id="p-overview" role="tabpanel" aria-labelledby="t-overview">
-          <h2>Cybersecurity, GRC and DevSecOps</h2>
-          <p>I work where governance meets engineering. I can audit an information security management system against ISO 27001, and I can build the pipeline that checks the controls on every commit. Off the clock I repair phones and PCs, root Android devices and give old hardware a second life.</p>
-          <ul class="rows">
-            <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><circle cx="12" cy="9" r="5.5"/><path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7"/><path d="m10 9 1.5 1.5L14.5 7.5" stroke="#2aa99c"/></svg></span><p><b>ISO 27001 Lead Auditor</b><span>ISO/IEC 27001:2022, TÜV NORD, CQI/IRCA certified</span></p></li>
-            <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v5c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-5"/><path d="M21.5 9v5"/></svg></span><p><b>MSc Cybersecurity</b><span>National College of Ireland, plus 20+ certifications and courses</span></p></li>
-            <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg></span><p><b>Policies and pipelines</b><span>From the Statement of Applicability to <code>checkov -d .</code></span></p></li>
-          </ul>
-        </div>
-        <div class="tabcard" id="p-focus" role="tabpanel" aria-labelledby="t-focus" hidden>
-          <h2>What I do</h2>
-          <ul class="rows">
-            <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 7.8 8 9 4.6-1.2 8-4.5 8-9V6z"/></svg></span><p><b>Governance, risk and compliance</b><span>Design and audit an ISMS against ISO 27001:2022, from risk treatment to the Statement of Applicability.</span></p></li>
-            <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/></svg></span><p><b>Compliance as code</b><span>Turn controls into checks that run in CI/CD and produce evidence an auditor can use.</span></p></li>
-            <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/></svg></span><p><b>Vulnerability assessment</b><span>Find weaknesses in web apps and networks, then write findings people can fix.</span></p></li>
-            <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></span><p><b>Security operations</b><span>Monitoring, detection rules, segmentation and incident response run to a plan.</span></p></li>
-          </ul>
-        </div>
-        <div class="tabcard" id="p-contact" role="tabpanel" aria-labelledby="t-contact" hidden>
-          <h2>Get in touch</h2>
-          <p>Email or LinkedIn is the fastest way to reach me.</p>
-          <ul class="rows">
-            <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span><p><b>Email</b><span><span class="email-v">shubhamvirkar503@gmail.com</span><button class="copy" type="button" data-copy="shubhamvirkar503@gmail.com">Copy</button></span></p></li>
-            <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V16M8 7.8v.1M11.5 16v-5.5M11.5 13c0-1.6 1-2.6 2.4-2.6s2.1.9 2.1 2.6V16"/></svg></span><p><b>LinkedIn</b><span><a href="https://www.linkedin.com/in/shubhamvirkar" target="_blank" rel="noopener">linkedin.com/in/shubhamvirkar</a></span></p></li>
-            <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><path d="M9 19c-4 1.3-4-2-5.5-2.5M14.5 21v-3.3c0-1 .1-1.5-.5-2.1 2.6-.3 5.5-1.3 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.3 3 5.3 3.3 5.3 3.3a4.3 4.3 0 0 0-.1 3.2 4.6 4.6 0 0 0-1.3 3.2c0 4.7 2.9 5.7 5.5 6-.6.6-.6 1.2-.5 2.1V21"/></svg></span><p><b>GitHub</b><span><a href="https://github.com/shubhamvir" target="_blank" rel="noopener">github.com/shubhamvir</a></span></p></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="card code">
-        <div class="code-head">
-          <h3>whoami.js</h3>
-          <div class="btns">
-            <button class="ibtn" type="button" id="copy-code" aria-label="Copy the code"><svg viewBox="0 0 20 20" fill="none" stroke="#1e2630" stroke-width="1.7"><rect x="6.5" y="6.5" width="10" height="10" rx="1.5"/><path d="M13.5 6.5V4.5a1 1 0 0 0-1-1h-8a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h2"/></svg></button>
-            <button class="ibtn run" type="button" id="run" aria-label="Run the sketch again"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M6 4.5v11l9-5.5z"/></svg></button>
-          </div>
-        </div>
-<pre class="src" id="src"><span class="l"><span class="kw">const</span> shubham = {</span><span class="l">  <span class="pr">role</span>: <span class="st">"GRC + DevSecOps"</span>,</span><span class="l">  <span class="pr">certified</span>: [<span class="st">"ISO 27001 Lead Auditor"</span>],</span><span class="l">  <span class="pr">based</span>: <span class="st">"Dublin, IE"</span>,</span><span class="l">  <span class="pr">openTo</span>: [<span class="st">"GRC"</span>, <span class="st">"SOC"</span>, <span class="st">"Security automation"</span>],</span><span class="l">};</span><span class="l"><span class="cm">// default deny, then prove it</span></span></pre>
-        <div class="serial" aria-live="polite">
-          <div class="sh"><i aria-hidden="true"></i>Serial monitor <em id="sstate">done</em></div>
-          <div class="slog" id="sout"><div>Compiling profile…</div><div>Mapping 93 Annex A controls… done</div><div>Uploading to your shortlist…</div><div>Done uploading. <span class="cur" aria-hidden="true"></span></div></div>
-        </div>
-      </div>
-    </div>
   </div>
 
   <section class="sec" id="case-study">
@@ -1296,5 +1296,6 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:.6rem 1.
 })();
 
 </script>
+<script src="music.js" defer></script>
 </body>
 </html>
