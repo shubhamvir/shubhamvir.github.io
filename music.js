@@ -4,7 +4,7 @@
    Example: "https://www.youtube.com/playlist?list=PLxxxxxxxxxxxxxxxx"
    Leave it empty and the music feature stays hidden.
    ===================================================================== */
-var PLAYLIST_LINK = "";
+var PLAYLIST_LINK = "https://www.youtube.com/playlist?list=PLPInO8Ttk1WvKJWQYp6nlydvW_WT2QtmF";
 
 /* Starting volume, 0 to 100. */
 var START_VOLUME = 35;
