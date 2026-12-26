@@ -1,0 +1,53 @@
+path,type,title,owner,approved_by,approved,next_review,classification
+isms/00-company-profile.md,ISMS core,"Afraid AI Ltd, Company Profile",CEO,Not applicable,2026-11-18,2027-11-18,Internal
+isms/AAI-ISMS-01-context.md,ISMS core,AAI-ISMS-01 Context of the Organisation,CISO,CISO,2026-11-18,2027-11-18,Internal
+isms/AAI-ISMS-02-scope.md,ISMS core,AAI-ISMS-02 ISMS Scope Statement,CISO,CISO,2026-11-18,2027-11-18,Internal
+isms/AAI-RSK-01-methodology.md,ISMS core,AAI-RSK-01 Risk Assessment and Treatment Methodology,CISO,CISO,2026-11-18,2027-11-18,Internal
+registers/AAI-RSK-02-asset-inventory.md,Register,AAI-RSK-02 Information Asset Inventory,CISO,CISO,2026-11-18,2027-02-15,Internal
+registers/AAI-RSK-03-risk-register.md,Register,AAI-RSK-03 Risk Register,CISO,CISO,2026-11-18,2027-02-15,Internal
+registers/AAI-RSK-04-treatment-plan.md,Register,AAI-RSK-04 Risk Treatment Plan and Risk Acceptance,CISO,CISO,2026-11-18,2027-02-15,Internal
+registers/AAI-SOA-01-statement-of-applicability.md,Register,AAI-SOA-01 Statement of Applicability,CISO,CISO,2026-11-18,2027-11-18,Internal
+policies/P-01.md,Policy,P-01 Information Security Policy,CISO,Board,2026-11-18,2027-11-18,Internal
+policies/P-02.md,Policy,P-02 Acceptable Use Policy,CISO,Board,2026-11-18,2027-11-18,Internal
+policies/P-03.md,Policy,P-03 Access Control Policy,IT Lead,Board,2026-11-18,2027-11-18,Internal
+policies/P-04.md,Policy,P-04 Asset Management and Classification Policy,IT Lead,Board,2026-11-18,2027-11-18,Internal
+policies/P-05.md,Policy,P-05 Cryptography and Key Management Policy,Head of Software Engineering,Board,2026-11-18,2027-11-18,Internal
+policies/P-06.md,Policy,P-06 Secure Development Policy,Head of Software Engineering,Board,2026-11-18,2027-11-18,Internal
+policies/P-07.md,Policy,P-07 Client Engagement Security Policy,Head of Consulting Delivery,Board,2026-11-18,2027-11-18,Internal
+policies/P-08.md,Policy,P-08 Supplier and Subcontractor Security Policy,Legal and DPO,Board,2026-11-18,2027-11-18,Internal
+policies/P-09.md,Policy,P-09 Incident Response Policy,Security Operations,Board,2026-11-18,2027-11-18,Internal
+policies/P-10.md,Policy,P-10 Business Continuity and Disaster Recovery Policy,IT Lead,Board,2026-11-18,2027-11-18,Internal
+policies/P-11.md,Policy,P-11 Logging and Monitoring Policy,Security Operations,Board,2026-11-18,2027-11-18,Internal
+policies/P-12.md,Policy,P-12 Human Resources Security Policy,People Lead,Board,2026-11-18,2027-11-18,Internal
+policies/P-13.md,Policy,P-13 Physical and Environmental Security Policy,IT Lead,Board,2026-11-18,2027-11-18,Internal
+policies/P-14.md,Policy,P-14 Compliance and Legal Policy,Legal and DPO,Board,2026-11-18,2027-11-18,Internal
+procedures/PR-01.md,Procedure,PR-01 Engagement Onboarding Procedure,Head of Consulting Delivery,CISO,2026-11-18,2027-11-18,Internal
+procedures/PR-02.md,Procedure,PR-02 Engagement Closure and Data Destruction Procedure,Head of Consulting Delivery,CISO,2026-11-18,2027-11-18,Internal
+procedures/PR-03.md,Procedure,"PR-03 Privileged Access Checkout Procedure, Gate C",Security Operations,CISO,2026-11-18,2027-11-18,Internal
+procedures/PR-04.md,Procedure,"PR-04 Test Data Masking Procedure, Gate B",Head of Software Engineering,CISO,2026-11-18,2027-11-18,Internal
+procedures/PR-05.md,Procedure,"PR-05 Release Build, Signing and Handover Procedure, Gate A",Head of Software Engineering,CISO,2026-11-18,2027-11-18,Internal
+procedures/PR-06.md,Procedure,"PR-06 Joiner, Mover and Leaver Procedure",People Lead,CISO,2026-11-18,2027-11-18,Internal
+procedures/PR-07.md,Procedure,PR-07 Access Review Procedure,IT Lead,CISO,2026-11-18,2027-11-18,Internal
+procedures/PR-08.md,Procedure,PR-08 Incident Response Procedure,Security Operations,CISO,2026-11-18,2027-11-18,Internal
+procedures/PR-09.md,Procedure,PR-09 Backup and Restore Testing Procedure,IT Lead,CISO,2026-11-18,2027-11-18,Internal
+procedures/PR-10.md,Procedure,PR-10 Vulnerability and Patch Management Procedure,IT Lead,CISO,2026-11-18,2027-11-18,Internal
+governance/legal-register.md,Governance,Legal and Contractual Register,Legal and DPO,CISO,2026-12-01,2027-03-01,Internal
+governance/metrics.md,Governance,Security Objectives and Metrics,CISO,CISO,2026-11-18,2027-02-15,Internal
+governance/raci.md,Governance,Security RACI,CISO,CISO,2026-11-18,2027-11-18,Internal
+governance/ropa.md,Governance,Record of Processing Activities,Legal and DPO,CISO,2026-12-01,2027-06-01,Confidential
+governance/soa-exclusions.md,Governance,Statement of Applicability Exclusions and Inherited Controls,CISO,CISO,2026-11-18,2027-11-18,Internal
+architecture/zones.md,Architecture,Zone Architecture,CISO,CISO,2026-11-18,2027-11-18,Internal
+audit/AAI-AUD-01-programme.md,Audit,AAI-AUD-01 Internal Audit Programme and Audit Plans,Internal Audit,CISO,2026-01-20,2027-01-20,Internal
+audit/AAI-AUD-02-checklist.md,Audit,AAI-AUD-02 Completed Internal Audit Checklist,Internal Audit,CISO,2026-12-15,2027-12-15,Internal
+audit/AAI-AUD-03-report.md,Audit,"AAI-AUD-03 Internal Audit Report, 2026 Programme",Internal Audit,CISO,2026-12-15,2027-12-15,Internal
+audit/AAI-AUD-04-nonconformity-log.md,Audit,AAI-AUD-04 Nonconformity and Corrective Action Log,CISO,CISO,2026-11-18,2027-02-15,Internal
+audit/findings/NC-01.md,Audit,NC-01 Client-side access revocation is not tracked to completion,IT Lead,,,,Internal
+audit/findings/NC-02.md,Audit,NC-02 No management review performed since the ISMS was established,CEO,,,,Internal
+audit/findings/NC-03.md,Audit,NC-03 Associate consultants onboarded without data processing agreements,Legal and DPO,,,,Internal
+audit/findings/NC-04.md,Audit,NC-04 Unmasked client data found in a build environment,Head of Software Engineering,,,,Internal
+audit/findings/NC-05.md,Audit,NC-05 Session recording retention below the contractual requirement,Security Operations,,,,Internal
+audit/findings/NC-06.md,Audit,NC-06 Statement of Applicability records a control as implemented without supporting evidence,CISO,,,,Internal
+audit/findings/NC-07.md,Audit,NC-07 Threat intelligence does not reach the risk assessment,CISO,,,,Internal
+audit/findings/NC-08.md,Audit,NC-08 Associate consultants are outside the training matrix,People Lead,,,,Internal
+audit/findings/OFI-01.md,Audit,OFI-01 Threat modelling does not extend to internal build tooling,Head of Software Engineering,,,,Internal
+audit/evidence/access-review-2026-Q4.md,Audit,"Access Review Evidence Pack, Q4 2026",IT Lead,CISO,2026-12-12,2027-03-31,Internal

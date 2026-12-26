@@ -1,0 +1,53 @@
+name: Validate the ISMS kit
+
+on:
+  push:
+    paths:
+      - 'afraid-ai/**'
+      - 'tools/**'
+      - 'tests/**'
+      - '.github/workflows/validate-isms.yml'
+  pull_request:
+    paths:
+      - 'afraid-ai/**'
+      - 'tools/**'
+      - 'tests/**'
+      - '.github/workflows/validate-isms.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Cross-reference and consistency checks
+        run: python3 tools/validate.py
+
+      - name: Generated documents match the data
+        run: |
+          python3 tools/build_docs.py
+          if ! git diff --quiet -- afraid-ai/docs; then
+            echo "::error::The committed documents under afraid-ai/docs do not match the data files."
+            echo "The registers, the audit set and the document register are generated from the"
+            echo ".js data files. Run 'python3 tools/build_docs.py' and commit the result."
+            echo
+            git diff --stat -- afraid-ai/docs
+            git diff -- afraid-ai/docs | head -200
+            exit 1
+          fi
+          echo "In sync."
+
+      - name: The validator catches what it claims to catch
+        run: python3 tests/test_validate.py

@@ -393,37 +393,37 @@ footer .wrap{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wr
         <div class="cs-copy">
           <span class="silk cs-badge">Fictional company · ISO/IEC 27001:2022 · Dublin</span>
           <h3>Afraid AI<span>An ISMS built, then audited</span></h3>
-          <p>Afraid AI is a 200-person AI service provider. Its researchers need broad access to data, and its client contracts forbid exactly that. I resolved it with separation rather than policy: three isolated planes that share no credentials, no network path and no data, joined by three gates. Each gate is a control, an approval, a log source and a detection at the same time.</p>
+          <p>Afraid AI is a 200-person IT consulting services company. Its consultants hold privileged credentials inside client production systems, so its security posture is a component of every client's. I resolved it with separation rather than policy: three isolated zones that share no credentials, no network path and no data by default. Each gate is a control, an approval, a log source and a detection at the same time.</p>
           <p>Then I switched sides. Six internal audits raised nine findings, two of them major, each written up as a working paper with its population, sample, evidence, root cause and fix. The Statement of Applicability deliberately does not read 93 out of 93, because a perfect first certification attempt is less believable than an honest one.</p>
           <div class="pads">
-            <a class="pad solid" href="afraid-ai/">Open the case study</a>
-            <a class="pad" href="afraid-ai/#audit">Read the audit findings</a>
+            <a class="pad solid" href="../afraid-ai/">Open the case study</a>
+            <a class="pad" href="../afraid-ai/#audit">Read the audit findings</a>
           </div>
         </div>
 
         <nav class="cs-mini" aria-label="Jump into the Afraid AI architecture">
           <span class="silk dim cs-mini-title">Board preview · tap a layer</span>
-          <a class="layer" href="afraid-ai/#a-plane-research"><span class="silk">L1</span><b>Research plane</b><i>36 staff · sealed at the edge</i></a>
+          <a class="layer" href="../afraid-ai/#a-zone-build"><span class="silk">L1</span><b>Build zone</b><i>34 engineers · no client production data</i></a>
           <div class="gates2">
-            <a class="g" href="afraid-ai/#a-gate-b"><span aria-hidden="true">&#8593;</span> Gate B · data</a>
-            <a class="g" href="afraid-ai/#a-gate-a"><span aria-hidden="true">&#8595;</span> Gate A · models</a>
+            <a class="g" href="../afraid-ai/#a-gate-b"><span aria-hidden="true">&#8593;</span> Gate B · data</a>
+            <a class="g" href="../afraid-ai/#a-gate-a"><span aria-hidden="true">&#8595;</span> Gate A · models</a>
           </div>
-          <a class="layer svc" href="afraid-ai/#a-plane-service"><span class="silk">L2</span><b>Service plane</b><i>Client-facing · no standing access</i></a>
+          <a class="layer svc" href="../afraid-ai/#a-zone-delivery"><span class="silk">L2</span><b>Delivery zone</b><i>Client work · no standing access</i></a>
           <div class="gates2 one">
-            <a class="g" href="afraid-ai/#a-gate-c"><span aria-hidden="true">&#8593;</span> Gate C · access</a>
+            <a class="g" href="../afraid-ai/#a-gate-c"><span aria-hidden="true">&#8593;</span> Gate C · access</a>
           </div>
-          <a class="layer" href="afraid-ai/#a-plane-corporate"><span class="silk">L3</span><b>Corporate plane</b><i>164 staff · no client data</i></a>
+          <a class="layer" href="../afraid-ai/#a-zone-corporate"><span class="silk">L3</span><b>Corporate zone</b><i>All 200 staff · no client data</i></a>
         </nav>
       </div>
 
       <div class="cs-readouts">
-        <div class="tp"><span class="silk">TP1 · Design</span><strong>3 + 3</strong><p>Isolated planes and the gates between them. Separation does the work policy cannot.</p></div>
+        <div class="tp"><span class="silk">TP1 · Design</span><strong>3 + 3</strong><p>Isolated zones and the gates between them. Separation does the work policy cannot.</p></div>
         <div class="tp"><span class="silk">TP2 · Risks</span><strong>25</strong><p>Scored inherent and residual, each with a category, an owner and a review date. Mitigated, shared, accepted or avoided.</p></div>
         <div class="tp"><span class="silk">TP3 · Controls</span><strong>93</strong><p>Annex A controls, each with an implementation, a policy, an owner and evidence.</p></div>
         <div class="tp"><span class="silk">TP4 · Findings</span><strong>9</strong><p>Two major, one still open at Stage 2. An audit file with no findings proves nothing.</p></div>
         <div class="tp"><span class="silk">TP5 · Audits</span><strong>6</strong><p>Internal engagements, weighted to where this architecture can actually fail.</p></div>
       </div>
-      <p class="rs-tools silk dim">ISO/IEC 27001:2022 · Risk register · Statement of Applicability · Internal audit programme · Clause 10.2 · Zero trust · Tenant isolation · LLM gateway · OWASP LLM Top 10 · MITRE ATLAS · EU AI Act</p>
+      <p class="rs-tools silk dim">ISO/IEC 27001:2022 · Asset inventory · Risk register · Statement of Applicability · Policies and procedures · Internal audit programme · Clause 10.2 · Zero trust · Privileged access · Per-client isolation</p>
     </div>
   </section>
 
