@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Afraid AI: security architecture, controls and audit</title>
+<meta name="claude:search" content="An interactive ISO 27001 case study for Afraid AI, a fictional 200-person AI service provider, drawn as a printed circuit board. Four sections: an architecture of three isolated planes with three control gates, a risk register of 25 risks with a residual heat map and treatment follow-up by department, a Statement of Applicability covering all 93 Annex A controls, and an internal audit file of nine graded findings as working papers. Clicking anything opens a detail panel.">
+<meta name="description" content="Afraid AI, a fictional 200-person AI service provider: a three-plane security architecture, all 93 ISO 27001:2022 Annex A controls, and an internal audit file of nine findings. A case study by Shubham Virkar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Martian+Mono:wdth,wght@75..112.5,300..600&family=Red+Hat+Text:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<style>
+/* Layout: the case study is a second board from the same fab as the portfolio. Same solder mask, silkscreen and
+   gold contacts. The three planes are board layers, components are chips, gates are gold contacts between layers. */
+:root{
+  color-scheme:dark;
+  --mask:#0e3a2b; --mask-deep:#0a2c21; --copper:#c98a4b;
+  --gold:#ddb65e; --gold-deep:#a8822f;
+  --silk:#efede4; --silk-dim:#a8c4b5;
+  --epoxy:#161b1b; --etch:#9aa5a1; --tin:#c7cdcb;
+  --pass:#5fcf8a; --fail:#e0795c; --ai:#7cc9d6;
+  --paper:#f3efe3; --paper-ink:#1d2320;
+  --display:"Big Shoulders Display","Arial Narrow","Roboto Condensed",Impact,sans-serif;
+  --mono:"Martian Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --body:"Red Hat Text","Segoe UI",system-ui,sans-serif;
+  --navh:3.35rem;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; -webkit-text-size-adjust:100%}
+body{margin:0; background:var(--mask); color:var(--silk); font-family:var(--body); font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:30; background:var(--mask-deep)}
+#traces{position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none}
+.page{position:relative; z-index:1}
+h1,h2,h3,h4{margin:0; text-wrap:balance}
+p{margin:0}
+button{font:inherit; color:inherit; margin:0; background:none; border:0}
+a{color:var(--gold); text-underline-offset:3px}
+a:hover{color:var(--silk)}
+:focus-visible{outline:2px dashed var(--gold); outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important; transition:none!important}}
+.silk{font-family:var(--mono); font-stretch:87.5%; font-size:.74rem; letter-spacing:.14em; text-transform:uppercase; color:var(--silk)}
+.silk.dim{color:var(--silk-dim)}
+.refdes{font-family:var(--mono); font-stretch:87.5%; font-size:.8rem; font-weight:500; letter-spacing:.12em; color:var(--silk); border:1px solid var(--silk); padding:.1rem .4rem; border-radius:2px; white-space:nowrap}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px))}
+</style>
+</head>
+<body>
+<canvas id="traces" aria-hidden="true"></canvas>
+<div class="page">
+
+<style>
+/* edge connector: way back to the portfolio, plus the three section tabs as gold fingers */
+.edge{position:sticky; top:env(safe-area-inset-top,0px); z-index:20; background:var(--mask-deep); border-bottom:2px solid #082419}
+.edge .gutter{display:flex; align-items:flex-start; justify-content:space-between; gap:1.25rem; max-width:1600px; margin:0 auto}
+.back{display:flex; align-items:center; gap:.6rem; min-height:var(--navh); color:var(--silk); text-decoration:none; flex-shrink:0}
+.back b{font-family:var(--display); font-weight:900; font-size:1.25rem; letter-spacing:.04em; line-height:1; text-transform:uppercase}
+.back:hover b{color:var(--gold)}
+nav.tabs{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; min-width:0}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{display:block; cursor:pointer; padding:1rem .95rem .6rem; min-width:6.5rem; text-align:center; font-family:var(--mono); font-stretch:80%; font-size:.72rem; font-weight:500; letter-spacing:.1em; text-transform:uppercase; color:#2b230d; white-space:nowrap;
+  background:linear-gradient(180deg,var(--gold-deep) 0 3px,#cfb46c 3px,#b79446 70%,#a9873c); border-radius:0 0 3px 3px; box-shadow:inset 0 -2px 0 rgba(0,0,0,.2); opacity:.78}
+nav.tabs button:hover{opacity:1}
+nav.tabs button[aria-selected="true"]{opacity:1; background:linear-gradient(180deg,var(--gold-deep) 0 3px,#f5df9c 3px,var(--gold) 65%,#c49a45); padding-bottom:.85rem}
+nav.tabs .n{margin-right:.4rem; opacity:.7}
+@media (max-width:640px){.back b{font-size:1.05rem}.back .lbl{display:none} nav.tabs{gap:4px} nav.tabs button{min-width:auto; padding-inline:.6rem; letter-spacing:.06em} nav.tabs .n, nav.tabs .long{display:none}}
+@media (max-width:380px){.back .refdes{display:none} .back b{font-size:1.4rem} nav.tabs button{padding-inline:.5rem; font-size:.68rem}}
+
+/* masthead: the board's title block */
+.masthead{max-width:1600px; margin:0 auto; padding-block:clamp(2rem,5vw,3.75rem) 2rem}
+.board-line{display:flex; flex-wrap:wrap; gap:.4rem 1.5rem; padding-bottom:1rem; margin-bottom:clamp(1.25rem,3vw,2rem); border-bottom:1px solid rgba(239,237,228,.55)}
+.board-line .fict{color:var(--gold)}
+.mast-grid{display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:clamp(1.5rem,4vw,3.5rem); align-items:end}
+@media (max-width:960px){.mast-grid{grid-template-columns:minmax(0,1fr)}}
+.masthead h1{font-family:var(--display); font-weight:900; text-transform:uppercase; font-size:clamp(3rem,9vw,6.5rem); line-height:.84; letter-spacing:.005em}
+.masthead h1 span{display:block; color:transparent; -webkit-text-stroke:2px var(--silk); font-size:.62em; margin-top:.12em}
+@supports not (-webkit-text-stroke:2px #fff){.masthead h1 span{color:var(--silk-dim)}}
+.masthead .lede{margin-top:1.25rem; max-width:62ch; font-size:1.12rem; color:var(--silk)}
+.masthead .byline{margin-top:1.1rem; display:flex; flex-wrap:wrap; gap:.35rem 1.2rem}
+.hal{position:relative; background:var(--paper); color:var(--paper-ink); padding:1.1rem 1.2rem 1rem; transform:rotate(-1.4deg); box-shadow:0 1px 0 rgba(0,0,0,.2),0 14px 30px rgba(0,0,0,.35); max-width:26rem; justify-self:end}
+@media (max-width:960px){.hal{justify-self:start}}
+.hal::before{content:""; position:absolute; top:-9px; left:50%; width:84px; height:18px; margin-left:-42px; background:rgba(243,239,227,.55); transform:rotate(2deg)}
+.hal .silk{color:var(--paper-ink); opacity:.7; font-size:.66rem}
+.hal blockquote{margin:.55rem 0 0; font-family:var(--display); font-weight:800; font-size:1.65rem; line-height:1.05; text-transform:uppercase}
+.hal p{margin-top:.6rem; font-size:.95rem; line-height:1.45}
+.hal b{font-weight:700}
+
+/* frame: drawing on the left, detail panel on the right */
+.frame{display:grid; grid-template-columns:minmax(0,1fr) 460px; align-items:start; max-width:1600px; margin:0 auto}
+.col{padding-block:1.5rem 4.5rem; padding-right:2rem; min-width:0}
+.panel{position:sticky; top:calc(var(--navh) + env(safe-area-inset-top,0px) + 1rem); max-height:calc(100vh - var(--navh) - 2rem); overflow-y:auto; margin-top:1.5rem; background:rgba(10,44,33,.92); border:1.5px solid var(--silk); border-radius:3px; padding:1.6rem 1.5rem 2.2rem; scroll-margin-top:calc(var(--navh) + 1rem)}
+.panel h2{font-family:var(--display); font-weight:800; text-transform:uppercase; font-size:1.85rem; line-height:1; letter-spacing:.01em; margin-bottom:.6rem}
+.panel .kicker{font-family:var(--mono); font-stretch:87.5%; font-size:.78rem; letter-spacing:.04em; color:var(--silk-dim); margin:0 0 1.2rem; padding-bottom:1rem; border-bottom:1px dashed rgba(239,237,228,.35); line-height:1.6}
+.panel .kicker em{font-style:normal; color:var(--gold); font-weight:600}
+.panel h3{font-family:var(--mono); font-stretch:87.5%; font-size:.72rem; font-weight:500; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); margin:1.35rem 0 .35rem}
+.panel p{margin:0 0 .7rem; max-width:60ch; font-size:16.5px}
+.panel .meta{color:var(--silk-dim); font-size:16px; line-height:1.6}
+.panel .intro p{font-size:17px}
+.panel .intro p.kicker{font-size:.78rem}
+.closer{margin-top:1.6rem; padding-top:1rem; border-top:1px dashed rgba(239,237,228,.35); display:flex; align-items:center; flex-wrap:wrap; gap:.8rem}
+.closer button{border:1.5px solid var(--silk); padding:.5rem 1rem; cursor:pointer; font-family:var(--mono); font-stretch:87.5%; font-size:.74rem; letter-spacing:.1em; text-transform:uppercase; border-radius:2px}
+.closer button:hover{border-color:var(--gold); color:var(--gold)}
+.closer .hint{font-family:var(--mono); font-stretch:80%; font-size:.7rem; color:var(--silk-dim)}
+.secthead{margin:0 0 1.5rem}
+.secthead h2{font-family:var(--display); font-weight:900; text-transform:uppercase; font-size:clamp(2rem,4.5vw,3rem); line-height:.9; margin-bottom:.6rem; letter-spacing:.01em}
+.secthead p{color:var(--silk-dim); max-width:72ch}
+@media (max-width:1100px){.frame{grid-template-columns:minmax(0,1fr)}.col{padding-right:0; padding-bottom:1.5rem}.panel{position:static; max-height:none; margin:0 0 3rem}}
+</style>
+
+<header class="edge">
+  <div class="gutter">
+    <a class="back" href="/circuit/" aria-label="Back to Shubham Virkar's portfolio"><span class="refdes">SV1</span><b><span aria-hidden="true">&larr;</span> <span class="lbl">Portfolio</span></b></a>
+    <nav class="tabs" role="tablist" aria-label="Case study sections">
+      <button role="tab" id="tab-architecture" aria-controls="v-architecture" aria-selected="true"><span class="n">1</span>Architecture</button>
+      <button role="tab" id="tab-risk" aria-controls="v-risk" aria-selected="false"><span class="n">2</span>Risk<span class="long"> register</span></button>
+      <button role="tab" id="tab-controls" aria-controls="v-controls" aria-selected="false"><span class="n">3</span>Controls</button>
+      <button role="tab" id="tab-audit" aria-controls="v-audit" aria-selected="false"><span class="n">4</span><span class="long">Internal </span>audit</button>
+    </nav>
+  </div>
+</header>
+
+<div class="gutter">
+<section class="masthead" aria-labelledby="cs-title">
+  <div class="board-line"><span class="silk">AFRAID-AI</span><span class="silk fict">Fictional case study</span><span class="silk dim">ISO/IEC 27001:2022</span><span class="silk dim">Dublin, IE</span><span class="silk dim">Rev 2026.12</span></div>
+  <div class="mast-grid">
+    <div>
+      <h1 id="cs-title">Afraid AI Ltd<span>Default deny.</span></h1>
+      <p class="lede">A complete ISO 27001:2022 management system for an invented 200-person AI service provider in Dublin, designed and then audited against the standard. Built to show both sides of the work: the engineer who implements, and the auditor who tests what was implemented.</p>
+      <div class="byline"><span class="silk">Shubham Virkar</span><span class="silk dim">Security architecture</span><span class="silk dim">GRC</span><span class="silk dim">Dublin</span></div>
+    </div>
+    <aside class="hal" aria-label="Where the name comes from">
+      <span class="silk">Label · origin of the name</span>
+      <blockquote>&ldquo;I&rsquo;m sorry, Dave. I&rsquo;m afraid I can&rsquo;t do that.&rdquo;</blockquote>
+      <p><b>HAL 9000</b>, 2001: A Space Odyssey (1968). The company is named after the refusal, not the regret.</p>
+    </aside>
+  </div>
+</section>
+</div>
+
+<style>
+/* ---------- view 1: architecture, planes as board layers ---------- */
+.plane{position:relative; border:1.5px dashed rgba(239,237,228,.6); border-radius:3px; background:rgba(10,44,33,.55); padding:1.4rem 1rem 1rem; margin-top:.4rem}
+.plane-head{display:flex; align-items:baseline; gap:.5rem 1rem; flex-wrap:wrap; margin-bottom:1.1rem}
+.plane-head .layer{position:absolute; top:-.68rem; left:.9rem; background:var(--mask); padding:0 .45rem}
+.plane-head button{cursor:pointer; font-family:var(--display); font-weight:800; font-size:1.55rem; line-height:1; text-transform:uppercase; letter-spacing:.02em; text-align:left; text-decoration:underline; text-decoration-color:rgba(239,237,228,.35); text-underline-offset:5px; text-decoration-thickness:2px}
+.plane-head button:hover{text-decoration-color:var(--gold); color:var(--gold)}
+.plane-head .note{font-size:15px; color:var(--silk-dim)}
+.row{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:1.3rem .85rem; padding-block:.4rem}
+.cell{position:relative; cursor:pointer; text-align:left; min-height:96px; display:flex; flex-direction:column; gap:.3rem; padding:.9rem .85rem .85rem; border-radius:4px;
+  background-color:var(--epoxy); background-image:radial-gradient(circle at 11px 11px,#2c3333 0 3px,transparent 3.5px),linear-gradient(160deg,#1e2424,var(--epoxy) 45%,#101414);
+  box-shadow:0 2px 0 #050707,0 8px 18px rgba(0,0,0,.35); transition:transform .12s}
+.cell::before,.cell::after{content:""; position:absolute; left:12px; right:12px; height:7px; background:repeating-linear-gradient(90deg,var(--tin) 0 6px,transparent 6px 14px); opacity:.8}
+.cell::before{top:-7px}.cell::after{bottom:-7px}
+.cell:hover{transform:translateY(-1px)}
+.cell:hover::before,.cell:hover::after{background:repeating-linear-gradient(90deg,var(--gold) 0 6px,transparent 6px 14px); opacity:1}
+.cell .nm{font-weight:700; font-size:16px; line-height:1.25; color:var(--silk)}
+.cell .sub{color:var(--etch); font-size:14px; line-height:1.3}
+.cell[data-ai="1"]{box-shadow:inset 3px 0 0 var(--ai),0 2px 0 #050707,0 8px 18px rgba(0,0,0,.35)}
+.cell[aria-pressed="true"]{outline:2px solid var(--gold); outline-offset:3px}
+.cell[aria-pressed="true"]::before,.cell[aria-pressed="true"]::after{background:repeating-linear-gradient(90deg,var(--gold) 0 6px,transparent 6px 14px); opacity:1}
+.gaterow{display:grid; grid-template-columns:repeat(5,minmax(0,1fr))}
+.gatecell{grid-column:var(--col); display:flex; flex-direction:column}
+.stem{height:1.1rem; width:2px; background:var(--copper); margin-left:50%}
+.gate{cursor:pointer; text-align:left; display:flex; gap:.6rem; align-items:flex-start; padding:.7rem .85rem; font-size:15px; line-height:1.35; color:var(--silk); background:rgba(221,182,94,.1); border:1.5px solid var(--gold); border-left-width:5px; border-radius:3px; transition:background .12s}
+.gate b{color:var(--gold); font-weight:700}
+.gate:hover{background:rgba(221,182,94,.2)}
+.gate[aria-pressed="true"]{background:var(--gold); color:#2b230d}
+.gate[aria-pressed="true"] b{color:#2b230d}
+.gate .dir{font-size:17px; line-height:1.1; flex:none; color:var(--gold)}
+.gate[aria-pressed="true"] .dir{color:#2b230d}
+.legend{display:flex; gap:1.3rem; flex-wrap:wrap; margin:1.25rem 0 0}
+.legend span{display:flex; align-items:center; gap:.5rem; font-family:var(--mono); font-stretch:87.5%; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--silk-dim)}
+.key{width:14px; height:14px; flex:none; border-radius:2px}
+.key.p{background:var(--epoxy); box-shadow:inset 0 0 0 1px var(--tin)}
+.key.g{background:var(--gold)}
+.key.a{background:var(--epoxy); box-shadow:inset 3px 0 0 var(--ai),inset 0 0 0 1px var(--ai)}
+@media (max-width:1100px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.gaterow{grid-template-columns:minmax(0,1fr)}.gatecell{grid-column:1}.stem{margin-left:1.4rem}}
+@media (max-width:420px){.row{grid-template-columns:minmax(0,1fr)}.cell{min-height:0}}
+</style>
+
+<div class="gutter">
+<div class="frame" id="v-architecture" role="tabpanel" aria-labelledby="tab-architecture">
+<main class="col">
+  <div class="secthead">
+    <h2>Three planes, three gates</h2>
+    <p>Separation does the work that policy cannot. Tap any chip or gold gate to read what it does, why it earns its place, and what fails without it.</p>
+  </div>
+
+  <section class="plane p-research">
+    <div class="plane-head"><span class="silk layer">Layer 1</span><button type="button" data-a="plane-research">Research plane</button><span class="note">36 staff, broad data access, sealed at the edge</span></div>
+    <div class="row">
+      <button type="button" class="cell" data-a="gpu"><span class="nm">GPU cluster</span><span class="sub">Colo and cloud</span></button>
+      <button type="button" class="cell" data-a="datasets"><span class="nm">Approved datasets</span><span class="sub">Pseudonymised by default</span></button>
+      <button type="button" class="cell" data-a="notebooks"><span class="nm">Notebooks</span><span class="sub">JupyterHub, nothing local</span></button>
+      <button type="button" class="cell" data-a="registry"><span class="nm">Experiment tracking</span><span class="sub">Runs and model registry</span></button>
+      <button type="button" class="cell" data-a="egress"><span class="nm">Egress proxy</span><span class="sub">The only way out</span></button>
+    </div>
+  </section>
+
+  <div class="gaterow">
+    <div class="gatecell" style="--col:2"><div class="stem"></div>
+      <button type="button" class="gate" data-a="gate-b"><span class="dir" aria-hidden="true">&#8593;</span><span><b>Gate B: data promotion.</b> Pseudonymise, approve against the contract, log.</span></button>
+      <div class="stem"></div></div>
+    <div class="gatecell" style="--col:4"><div class="stem"></div>
+      <button type="button" class="gate" data-a="gate-a"><span class="dir" aria-hidden="true">&#8595;</span><span><b>Gate A: model promotion.</b> Evaluate, sign off, sign the artifact.</span></button>
+      <div class="stem"></div></div>
+  </div>
+
+  <section class="plane p-service">
+    <div class="plane-head"><span class="silk layer">Layer 2</span><button type="button" data-a="plane-service">Service plane</button><span class="note">Client-facing, locked down, fully logged</span></div>
+    <div class="row">
+      <button type="button" class="cell" data-ai="1" data-a="gateway"><span class="nm">LLM gateway</span><span class="sub">Every model call brokered</span></button>
+      <button type="button" class="cell" data-a="clientdata"><span class="nm">Client data stores</span><span class="sub">Per-tenant keys</span></button>
+      <button type="button" class="cell" data-a="breakglass"><span class="nm">Break-glass access</span><span class="sub">No standing login</span></button>
+      <button type="button" class="cell" data-a="inference"><span class="nm">Inference services</span><span class="sub">Immutable deploys</span></button>
+      <button type="button" class="cell" data-ai="1" data-a="vectors"><span class="nm">Vector stores</span><span class="sub">Per-tenant namespaces</span></button>
+    </div>
+  </section>
+
+  <div class="gaterow">
+    <div class="gatecell" style="--col:3"><div class="stem"></div>
+      <button type="button" class="gate" data-a="gate-c"><span class="dir" aria-hidden="true">&#8593;</span><span><b>Gate C: access promotion.</b> Just in time, approved, session recorded.</span></button>
+      <div class="stem"></div></div>
+  </div>
+
+  <section class="plane p-corporate">
+    <div class="plane-head"><span class="silk layer">Layer 3</span><button type="button" data-a="plane-corporate">Corporate plane</button><span class="note">164 staff, no client data, no production credentials</span></div>
+    <div class="row">
+      <button type="button" class="cell" data-a="laptops"><span class="nm">Managed laptops</span><span class="sub">MDM and EDR</span></button>
+      <button type="button" class="cell" data-a="ztna"><span class="nm">ZTNA</span><span class="sub">Per-app, no VPN</span></button>
+      <button type="button" class="cell" data-a="idp"><span class="nm">Identity provider</span><span class="sub">SSO, phishing-resistant MFA</span></button>
+      <button type="button" class="cell" data-a="saas"><span class="nm">Business SaaS</span><span class="sub">CRM, ERP, HRIS</span></button>
+      <button type="button" class="cell" data-a="email"><span class="nm">Email and chat</span><span class="sub">The fraud surface</span></button>
+    </div>
+  </section>
+
+  <div class="legend"><span><i class="key p"></i>Component</span><span><i class="key g"></i>Control gate</span><span><i class="key a"></i>AI-specific</span></div>
+</main>
+<aside class="panel" id="p-arch" aria-live="polite" aria-label="Architecture detail"></aside>
+</div>
+</div>
+
+<style>
+/* ---------- view 2: risk register ---------- */
+.method{border-left:3px solid var(--gold); padding:.15rem 0 .15rem 1rem; margin:0 0 1.8rem; max-width:80ch}
+.method p{margin:0 0 .5rem; color:var(--silk-dim); font-size:16px}
+.method b{font-family:var(--mono); font-stretch:87.5%; font-size:.74rem; letter-spacing:.06em; text-transform:uppercase; color:var(--gold)}
+.vax{font-family:var(--mono); font-stretch:87.5%; font-size:.74rem; color:var(--silk-dim); margin:0 0 .5rem}
+.mx{display:grid; grid-template-columns:2rem repeat(5,minmax(0,1fr)); gap:3px; max-width:34rem; margin:0 0 .4rem}
+.mx .ax{display:grid; place-items:center; font-family:var(--mono); font-stretch:87.5%; font-size:.72rem; color:var(--silk-dim)}
+.mx button{cursor:pointer; min-height:3rem; border-radius:3px; font-family:var(--mono); font-weight:600; font-size:1rem; display:grid; place-items:center; color:var(--silk); box-shadow:inset 0 0 0 1px rgba(239,237,228,.18)}
+.mx button[data-n="0"]{color:rgba(239,237,228,.3); font-weight:400}
+.mx .b-low{background:rgba(239,237,228,.07)}
+.mx .b-med{background:rgba(201,138,75,.3)}
+.mx .b-high{background:rgba(224,121,92,.45)}
+.mx .b-crit{background:var(--fail); color:#2a0d06}
+.mx button[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--gold)}
+.mxlabs{display:flex; justify-content:space-between; max-width:34rem; padding-left:2rem; font-family:var(--mono); font-stretch:87.5%; font-size:.7rem; letter-spacing:.05em; text-transform:uppercase; color:var(--silk-dim); margin:0 0 1.8rem}
+.rlist{border:1.5px solid var(--silk); border-radius:3px; background:rgba(10,44,33,.75); display:flex; flex-direction:column; margin:0 0 2.2rem; overflow:hidden}
+.ritem{cursor:pointer; text-align:left; display:grid; grid-template-columns:4.2rem minmax(0,1fr) 9.5rem 6rem; gap:1rem; align-items:baseline; padding:.85rem 1rem; border-bottom:1px solid rgba(239,237,228,.16); border-left:5px solid transparent; transition:background .12s}
+.ritem:last-child{border-bottom:0}
+.ritem:hover{background:rgba(239,237,228,.05)}
+.ritem .rid{font-family:var(--mono); font-stretch:87.5%; font-weight:500; font-size:.8rem; color:var(--gold)}
+.ritem .rti{font-size:16px; line-height:1.35}
+.ritem .rdept{display:block; font-size:14px; color:var(--silk-dim); margin-top:.15rem}
+.ritem .rsc{font-family:var(--mono); font-stretch:87.5%; font-size:.72rem; color:var(--silk-dim); white-space:nowrap}
+.ritem .rsc b{font-size:.95rem; color:var(--silk)}
+.ritem .rst{font-family:var(--mono); font-stretch:80%; font-size:.68rem; letter-spacing:.06em; text-transform:uppercase; color:var(--silk-dim)}
+.ritem .rst.overdue{color:var(--fail)}
+.ritem.b-crit{border-left-color:var(--fail)}
+.ritem.b-high{border-left-color:var(--copper)}
+.ritem.b-med{border-left-color:var(--silk-dim)}
+.ritem.b-low{border-left-color:#3a4545}
+.ritem[aria-pressed="true"]{background:rgba(221,182,94,.14); box-shadow:inset 0 0 0 1.5px var(--gold)}
+.deptgrid{border:1.5px solid var(--silk); border-radius:3px; background:rgba(10,44,33,.75); margin:0 0 1rem; overflow:hidden}
+.deptgrid > div{display:grid; grid-template-columns:15rem minmax(0,1fr); gap:1rem; padding:.85rem 1rem; border-bottom:1px solid rgba(239,237,228,.16)}
+.deptgrid > div:last-child{border-bottom:0}
+.deptgrid .dn{display:block; font-family:var(--display); font-weight:800; text-transform:uppercase; font-size:1.15rem; line-height:1}
+.deptgrid .dh{display:block; font-family:var(--mono); font-stretch:87.5%; font-size:.72rem; color:var(--silk-dim); margin-top:.25rem}
+.deptgrid .da{font-size:15px; line-height:1.5}
+.deptgrid .da span{display:block; color:var(--silk-dim)}
+.deptgrid .da b{color:var(--silk)}
+.deptgrid .da .od{color:var(--fail)}
+.deptgrid .none{color:rgba(239,237,228,.35)}
+@media (max-width:700px){.ritem{grid-template-columns:minmax(0,1fr) auto}.ritem .rid{grid-column:1/-1}.deptgrid > div{grid-template-columns:minmax(0,1fr); gap:.3rem}}
+</style>
+
+<div class="gutter">
+<div class="frame" id="v-risk" role="tabpanel" aria-labelledby="tab-risk" hidden>
+<main class="col">
+  <div class="secthead">
+    <h2>Risk register</h2>
+    <p>Twenty-five risks assessed under clause 6.1.2 and treated under 6.1.3. This is what justifies every decision in the Statement of Applicability, which is why it comes before the controls rather than after them.</p>
+  </div>
+  <div class="method">
+    <p><b>Method.</b> <span id="rmethod"></span></p>
+    <p><b>Risk appetite.</b> <span id="rappetite"></span></p>
+  </div>
+  <p class="vax">Residual position. Impact rises up the vertical axis, likelihood runs across. Select a pad to filter.</p>
+  <div class="mx" id="mx"></div>
+  <div class="mxlabs"><span>Rare</span><span>Likelihood</span><span>Almost certain</span></div>
+  <div class="filters" id="f-dept" role="group" aria-label="Filter by department"></div>
+  <p class="fcount" id="rcount"></p>
+  <div class="rlist" id="rlist"></div>
+
+  <h3 class="sub">Treatment follow-up by department</h3>
+  <p class="subd">Every risk has one accountable owner in one department. These are the treatment actions still open, which is the list that goes to the quarterly management review.</p>
+  <div class="deptgrid" id="deptgrid"></div>
+</main>
+<aside class="panel" id="p-risk" aria-live="polite" aria-label="Risk detail"></aside>
+</div>
+</div>
+
+<style>
+/* ---------- view 3: controls ---------- */
+.bar{display:flex; height:22px; border:1.5px solid var(--silk); border-radius:2px; margin:0 0 .7rem; overflow:hidden; background:var(--mask-deep)}
+.bar i{display:block}
+.b-impl{background:var(--pass)}
+.b-partial{background:var(--fail)}
+.b-planned{background:var(--gold)}
+.b-inherited{background:var(--silk-dim)}
+.b-na{background:var(--mask-deep)}
+.barkey{display:flex; gap:1.1rem; flex-wrap:wrap; margin-bottom:1.6rem}
+.barkey span{display:flex; align-items:center; gap:.45rem; font-family:var(--mono); font-stretch:87.5%; font-size:.72rem; letter-spacing:.05em; text-transform:uppercase; color:var(--silk-dim)}
+.barkey i{width:12px; height:12px; border-radius:2px; box-shadow:inset 0 0 0 1px rgba(239,237,228,.4)}
+.filters{display:flex; gap:.45rem; flex-wrap:wrap; margin:0 0 .55rem}
+.filters button{cursor:pointer; border:1.5px solid rgba(239,237,228,.45); border-radius:2px; padding:.45rem .8rem; font-family:var(--mono); font-stretch:87.5%; font-size:.74rem; letter-spacing:.04em; color:var(--silk-dim)}
+.filters button:hover{border-color:var(--silk); color:var(--silk)}
+.filters button[aria-pressed="true"]{background:var(--silk); border-color:var(--silk); color:var(--mask-deep)}
+.filters .ai[aria-pressed="true"]{background:var(--ai); border-color:var(--ai); color:#08262c}
+.fcount{font-family:var(--mono); font-stretch:87.5%; font-size:.76rem; color:var(--silk-dim); margin:.6rem 0 1.6rem}
+.themeblock{margin:0 0 2rem}
+.themeblock h3{font-family:var(--display); font-weight:800; text-transform:uppercase; font-size:1.5rem; line-height:1; margin-bottom:.35rem}
+.themeblock .td{font-size:15.5px; color:var(--silk-dim); margin:0 0 .9rem; max-width:70ch}
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:.55rem}
+.ctl{cursor:pointer; text-align:left; display:flex; flex-direction:column; gap:.2rem; min-height:82px; padding:.65rem .75rem .6rem; border-radius:3px; font-size:15px; line-height:1.3; color:var(--silk);
+  background:linear-gradient(160deg,#1e2424,var(--epoxy) 50%,#101414); border-left:4px solid var(--pass); box-shadow:0 2px 0 #050707; transition:transform .1s}
+.ctl:hover{transform:translateY(-1px)}
+.ctl.s-partial{border-left-color:var(--fail)}
+.ctl.s-planned{border-left-color:var(--gold)}
+.ctl.s-inherited{border-left-color:var(--silk-dim)}
+.ctl.s-na{border-left-color:#3a4545; color:var(--etch)}
+.ctl[data-ai="1"]{box-shadow:inset 0 -3px 0 var(--ai),0 2px 0 #050707}
+.ctl .id{font-family:var(--mono); font-stretch:87.5%; font-weight:500; font-size:.72rem; letter-spacing:.06em; color:var(--gold)}
+.ctl.s-na .id{color:var(--etch)}
+.ctl[aria-pressed="true"]{outline:2px solid var(--gold); outline-offset:2px}
+.stat{font-family:var(--mono); font-stretch:80%; font-size:.66rem; letter-spacing:.06em; text-transform:uppercase; color:var(--etch); margin-top:auto; padding-top:.25rem}
+.empty{color:var(--silk-dim); padding:1.4rem 0}
+</style>
+
+<div class="gutter">
+<div class="frame" id="v-controls" role="tabpanel" aria-labelledby="tab-controls" hidden>
+<main class="col">
+  <div class="secthead">
+    <h2>Statement of Applicability</h2>
+    <p>All 93 Annex A controls: status, how Afraid AI implements each one, the policy that governs it and the evidence that proves it. Six controls are claimed as less than implemented, and each one traces to a finding in the audit file.</p>
+  </div>
+  <div class="bar" id="covbar" role="img" aria-label="Control status coverage"></div>
+  <div class="barkey" id="covkey"></div>
+  <div class="filters" id="f-theme" role="group" aria-label="Filter by theme"></div>
+  <div class="filters" id="f-status" role="group" aria-label="Filter by status"></div>
+  <p class="fcount" id="fcount"></p>
+  <div id="ctlgrid"></div>
+</main>
+<aside class="panel" id="p-ctl" aria-live="polite" aria-label="Control detail"></aside>
+</div>
+</div>
+
+<style>
+/* ---------- view 4: audit ---------- */
+.stats{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:1rem; margin:0 0 2rem}
+@media (max-width:760px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.stats div{position:relative; padding:1rem 0 0; border-top:2px solid var(--silk); min-width:0}
+.stats div::before{content:""; position:absolute; top:-8px; left:0; width:14px; height:14px; border-radius:50%; background:radial-gradient(circle,var(--mask) 0 3px,var(--gold) 3.5px 7px)}
+.stats .v{display:block; font-family:var(--display); font-weight:900; font-size:2.6rem; line-height:.9; color:var(--gold); font-variant-numeric:tabular-nums}
+.stats .l{display:block; margin-top:.35rem; font-family:var(--mono); font-stretch:87.5%; font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; color:var(--silk-dim)}
+.stats .maj .v{color:var(--fail)}
+.flist{border:1.5px solid var(--silk); border-radius:3px; background:rgba(10,44,33,.75); display:flex; flex-direction:column; margin:0 0 2.2rem; overflow:hidden}
+.fitem{cursor:pointer; text-align:left; display:grid; grid-template-columns:5.2rem minmax(0,1fr) auto; gap:1rem; align-items:baseline; padding:.85rem 1rem; border-bottom:1px solid rgba(239,237,228,.16); border-left:5px solid transparent; transition:background .12s}
+.fitem:last-child{border-bottom:0}
+.fitem:hover{background:rgba(239,237,228,.05)}
+.fitem .ref{font-family:var(--mono); font-stretch:87.5%; font-weight:500; font-size:.8rem; color:var(--gold)}
+.fitem .ti{font-size:16px; line-height:1.35}
+.fitem .cl{display:block; font-size:14px; color:var(--silk-dim); margin-top:.15rem}
+.fitem .sv{font-family:var(--mono); font-stretch:80%; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; border:1.5px solid rgba(239,237,228,.45); border-radius:2px; padding:.15rem .5rem; white-space:nowrap; color:var(--silk-dim)}
+.fitem.sev-major{border-left-color:var(--fail)}
+.fitem.sev-major .sv{border-color:var(--fail); background:var(--fail); color:#2a0d06}
+.fitem.sev-minor{border-left-color:var(--silk-dim)}
+.fitem.sev-ofi{border-left-color:#3a4545}
+.fitem[aria-pressed="true"]{background:rgba(221,182,94,.14); box-shadow:inset 0 0 0 1.5px var(--gold)}
+.prog{border:1.5px solid var(--silk); border-radius:3px; background:rgba(10,44,33,.75); margin:0 0 2.2rem; overflow:hidden}
+.prog div{display:grid; grid-template-columns:4.5rem 6.5rem minmax(0,1fr); gap:1rem; align-items:baseline; padding:.85rem 1rem; border-bottom:1px solid rgba(239,237,228,.16); font-size:16px}
+.prog div:last-child{border-bottom:0}
+.prog div > span:first-child{font-family:var(--mono); font-stretch:87.5%; font-size:.8rem; color:var(--gold)}
+.prog .m{font-family:var(--mono); font-stretch:87.5%; font-size:.76rem; color:var(--silk-dim)}
+.prog .sc{display:block; font-size:14.5px; color:var(--silk-dim); margin-top:.2rem; line-height:1.45}
+.prog .raised{display:block; margin-top:.3rem; font-family:var(--mono); font-stretch:87.5%; font-size:.72rem; color:var(--fail)}
+.cyc{counter-reset:step}
+.cyc div{position:relative; padding:.9rem 0 .9rem 3.2rem; border-bottom:1px dashed rgba(239,237,228,.25)}
+.cyc div::before{counter-increment:step; content:counter(step); position:absolute; left:0; top:.85rem; width:2rem; height:2rem; display:grid; place-items:center; border-radius:50%; font-family:var(--mono); font-weight:600; font-size:.8rem; color:#2b230d; background:radial-gradient(circle,var(--gold) 0 62%,var(--gold-deep) 64%)}
+.cyc h4{font-family:var(--display); font-weight:800; text-transform:uppercase; font-size:1.25rem; line-height:1; margin-bottom:.3rem}
+.cyc p{color:var(--silk-dim); max-width:74ch; font-size:16px}
+h3.sub{font-family:var(--display); font-weight:900; text-transform:uppercase; font-size:1.8rem; line-height:.95; margin:2.4rem 0 .4rem}
+p.subd{margin:0 0 1rem; color:var(--silk-dim); max-width:74ch}
+@media (max-width:700px){.fitem{grid-template-columns:minmax(0,1fr) auto}.fitem .ref{grid-column:1/-1}.prog div{grid-template-columns:minmax(0,1fr); gap:.2rem}}
+</style>
+
+<div class="gutter">
+<div class="frame" id="v-audit" role="tabpanel" aria-labelledby="tab-audit" hidden>
+<main class="col">
+  <div class="secthead">
+    <h2>Internal audit file</h2>
+    <p>Nine findings raised across a six-engagement internal programme and carried into the Stage 2 certification audit. Two majors, six minors, one improvement opportunity. Tap any finding for the full working paper.</p>
+  </div>
+  <div class="stats" id="astats"></div>
+  <div class="flist" id="flist"></div>
+
+  <h3 class="sub">Internal audit programme</h3>
+  <p class="subd">Risk-weighted rather than spread evenly: the research plane and access control get their own engagements because that is where this architecture can actually fail.</p>
+  <div class="prog" id="prog"></div>
+
+  <h3 class="sub">How a finding is handled, clause 10.2</h3>
+  <p class="subd">The sequence matters. Most registers stop at the correction and never reach the cause, which is why the same finding returns at the next surveillance audit.</p>
+  <div class="cyc" id="cyc"></div>
+</main>
+<aside class="panel" id="p-aud" aria-live="polite" aria-label="Finding detail"></aside>
+</div>
+</div>
+
+<style>
+footer{border-top:1px solid rgba(239,237,228,.3); margin-top:1rem}
+footer .inner{max-width:1600px; margin:0 auto; padding-block:1.6rem 2.6rem; display:flex; flex-wrap:wrap; justify-content:space-between; gap:1rem 2rem}
+footer p{margin:0 0 .4rem; max-width:80ch; font-size:15px; color:var(--silk-dim)}
+</style>
+<footer>
+  <div class="gutter"><div class="inner">
+    <div>
+      <p>Afraid AI Ltd is invented. The company, its clients, its staff and every finding in the audit file were written for this case study. No real organisation is described.</p>
+      <p>Control references are to ISO/IEC 27001:2022 Annex A. Clause references are to the body of the standard.</p>
+    </div>
+    <p><a href="/circuit/">Back to the portfolio of Shubham Virkar</a></p>
+  </div></div>
+</footer>
+</div>
+
+<script src="../../afraid-ai/architecture-data.js"></script>
+<script src="../../afraid-ai/risk-data.js"></script>
+<script src="../../afraid-ai/controls-data.js"></script>
+<script src="../../afraid-ai/audit-data.js"></script>
+<script>
+(function(){
+"use strict";
+var esc=function(s){return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})};
+var $=function(i){return document.getElementById(i)};
+var STATUS={impl:"Implemented",partial:"Partial",planned:"Planned",inherited:"Inherited from provider",na:"Not applicable"};
+var SEV={major:"Major",minor:"Minor",ofi:"Opportunity"};
+
+/* ---------- view routing ---------- */
+var VIEWS=["architecture","risk","controls","audit"],view="architecture";
+function showView(v,push){
+  if(VIEWS.indexOf(v)<0)v="architecture";
+  view=v;
+  VIEWS.forEach(function(n){
+    $("v-"+n).hidden=(n!==v);
+    $("tab-"+n).setAttribute("aria-selected",n===v?"true":"false");
+  });
+  if(push)setHash(v);
+}
+VIEWS.forEach(function(n){$("tab-"+n).addEventListener("click",function(){showView(n,true);clearAll()})});
+
+function setHash(h){try{history.replaceState(null,"","#"+h)}catch(e){}}
+
+/* ---------- generic panel ---------- */
+function closer(fn){
+  var d=document.createElement("div");
+  d.className="closer";
+  d.innerHTML='<button type="button">Close</button><span class="hint">or press Escape</span>';
+  d.firstChild.addEventListener("click",fn);
+  return d;
+}
+
+/* ---------- 1. architecture ---------- */
+var pArch=$("p-arch"),curA=null;
+var ARCH_INTRO='<div class="intro"><h2>Why three planes</h2>'+
+'<p class="kicker">Start anywhere in the drawing. Every component explains what it does, why it earns its place, and what fails without it.</p>'+
+'<p>An AI services business has one structural tension that ordinary companies do not. Researchers need broad access to large amounts of data to do their work. Client contracts forbid exactly that.</p>'+
+'<p>Most architectures try to resolve this with policy, then watch it erode. This one resolves it with separation: three environments sharing no credentials, no network path and no data by default.</p>'+
+'<p>Movement between them is not prevented, because the business needs it. It is forced through three gates, and each gate is four things at once: a control, an approval, a log source, and a detection use case.</p>'+
+'<p>Everything else in the design follows from that decision.</p></div>';
+
+function renderArch(k){
+  var d=window.ARCH[k];
+  if(!d){pArch.innerHTML=ARCH_INTRO;return}
+  pArch.innerHTML='<h2>'+esc(d.t)+'</h2>'+
+    '<p class="kicker">'+(d.gate?'<em>'+esc(d.k)+'</em>':esc(d.k))+'</p>'+
+    '<h3>What it does</h3><p>'+esc(d.d)+'</p>'+
+    '<h3>Why it is necessary</h3><p>'+esc(d.w)+'</p>'+
+    '<h3>What breaks without it</h3><p>'+esc(d.b)+'</p>'+
+    '<h3>'+(k.indexOf("plane-")===0?"Worth noting":"Controls it implements")+'</h3>'+
+    '<p class="meta">'+esc(d.c)+'</p>';
+  pArch.appendChild(closer(function(){selArch(null,true)}));
+}
+function selArch(k,back){
+  curA=k;
+  [].forEach.call(document.querySelectorAll("[data-a]"),function(b){
+    var on=b.getAttribute("data-a")===k;
+    if(b.classList.contains("cell")||b.classList.contains("gate"))b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  renderArch(k);
+  setHash(k?"a-"+k:"architecture");
+  if(k&&window.matchMedia("(max-width:1100px)").matches)pArch.scrollIntoView({block:"start"});
+  if(back){var f=document.querySelector("[data-a]");if(f)f.focus()}
+}
+[].forEach.call(document.querySelectorAll("[data-a]"),function(b){
+  if(b.classList.contains("cell")||b.classList.contains("gate"))b.setAttribute("aria-pressed","false");
+  b.addEventListener("click",function(){var k=b.getAttribute("data-a");selArch(k===curA?null:k)});
+});
+
+/* ---------- 2. risk register ---------- */
+var R=window.RISKS,pRisk=$("p-risk"),curR=null,fDept="all",fCell=null;
+function band(s){var bs=window.RISKMETA.bands;for(var i=0;i<bs.length;i++)if(s>=bs[i].min)return bs[i];return bs[bs.length-1]}
+var RISK_INTRO='<div class="intro"><h2>Why the register comes first</h2>'+
+'<p class="kicker">Select a risk, or a cell in the matrix, to see the assessment, the treatment and who owns it.</p>'+
+'<p>An auditor reads the Statement of Applicability and asks one question of every control: why did you decide that? The register is the answer. Without it, 93 control decisions are assertions.</p>'+
+'<p>Inherent scores assume no controls at all. Residual scores reflect only controls that internal audit assessed as effective, which is why R-04 still sits at 12: the control exists on paper and NC-01 says it did not work.</p>'+
+'<p>Two risks remain above appetite after treatment. Neither is hidden, both carry a named owner and a date, and both go to the management review until they close.</p>'+
+'<p>Not everything is mitigated. Twenty risks are modified, two shared with a provider or an insurer, two accepted at their residual score, and one avoided outright. A register where every line reads mitigate is a register where nobody made a decision.</p></div>';
+
+(function initRisk(){
+  $("rmethod").textContent=window.RISKMETA.method;
+  $("rappetite").textContent=window.RISKMETA.appetite;
+  var g="",L,I;
+  for(I=5;I>=1;I--){
+    g+='<div class="ax">'+I+'</div>';
+    for(L=1;L<=5;L++){
+      var n=R.filter(function(x){return x.rL===L&&x.rI===I}).length;
+      g+='<button type="button" class="'+band(L*I).k+'" data-l="'+L+'" data-i="'+I+'" data-n="'+n+'" aria-pressed="false" aria-label="Likelihood '+L+', impact '+I+', '+n+' risks">'+(n||"\u00b7")+'</button>';
+    }
+  }
+  g+='<div class="ax"></div>';
+  for(L=1;L<=5;L++)g+='<div class="ax">'+L+'</div>';
+  $("mx").innerHTML=g;
+  $("mx").addEventListener("click",function(e){
+    var b=e.target.closest("[data-l]");if(!b)return;
+    var k=b.getAttribute("data-l")+":"+b.getAttribute("data-i");
+    fCell=(fCell===k)?null:k;
+    [].forEach.call($("mx").querySelectorAll("[data-l]"),function(x){
+      x.setAttribute("aria-pressed",(x.getAttribute("data-l")+":"+x.getAttribute("data-i"))===fCell);
+    });
+    drawRisks();
+  });
+  var ds=[{k:"all",n:"All departments"}].concat(window.DEPTS.map(function(d){return {k:d.n,n:d.n}}));
+  $("f-dept").innerHTML=ds.map(function(d){
+    return '<button type="button" data-d="'+esc(d.k)+'" aria-pressed="'+(d.k==="all")+'">'+esc(d.n)+'</button>'}).join("");
+  $("f-dept").addEventListener("click",function(e){
+    var b=e.target.closest("[data-d]");if(!b)return;
+    fDept=b.getAttribute("data-d");mark($("f-dept"),"data-d",fDept);drawRisks();
+  });
+  $("deptgrid").innerHTML=window.DEPTS.map(function(d){
+    var own=R.filter(function(x){return x.own&&x.dept[0]===d.n});
+    var open=R.filter(function(x){return x.dept.indexOf(d.n)>=0&&x.st!=="complete"});
+    var body=open.length?open.map(function(x){
+      return '<span>'+esc(x.i)+' '+esc(x.t)+' \u00b7 due '+esc(x.due)+' \u00b7 <b class="'+(x.st==="overdue"?"od":"")+'">'+(x.st==="overdue"?"Overdue":"On track")+'</b></span>'
+    }).join(""):'<span class="none">No open treatment actions.</span>';
+    return '<div><div><span class="dn">'+esc(d.n)+'</span><span class="dh">'+d.h+' staff \u00b7 '+R.filter(function(x){return x.dept.indexOf(d.n)>=0}).length+' risks</span></div><div class="da">'+body+'</div></div>';
+  }).join("");
+  drawRisks();
+})();
+
+function drawRisks(){
+  var items=R.filter(function(x){
+    if(fDept!=="all"&&x.dept.indexOf(fDept)<0)return false;
+    if(fCell&&(x.rL+":"+x.rI)!==fCell)return false;
+    return true;
+  }).sort(function(a,b){return (b.rL*b.rI)-(a.rL*a.rI)});
+  $("rlist").innerHTML=items.length?items.map(function(x){
+    var rs=x.rL*x.rI;
+    return '<button type="button" class="ritem '+band(rs).k+'" data-r="'+x.i+'" aria-pressed="false">'+
+      '<span class="rid">'+esc(x.i)+'</span>'+
+      '<span class="rti">'+esc(x.t)+'<span class="rdept">'+esc(x.cat)+" \u00b7 "+esc(x.dept.join(" \u00b7 "))+'</span></span>'+
+      '<span class="rsc">'+(x.iL*x.iI)+' to <b>'+rs+'</b> '+band(rs).n+'</span>'+
+      '<span class="rst'+(x.st==="overdue"?" overdue":"")+'">'+(x.st==="complete"?"Treated":x.st==="overdue"?"Overdue":"On track")+'</span></button>'
+  }).join(""):'<p class="empty" style="padding:18px 13px;background:var(--panel)">No risks match that combination. Clear the cell or the department filter.</p>';
+  $("rcount").textContent=items.length+(items.length===1?" risk":" risks")+" shown"+(items.length<R.length?" of "+R.length:"");
+  if(curR){var b=$("rlist").querySelector('[data-r="'+curR+'"]');if(b)b.setAttribute("aria-pressed","true")}
+}
+$("rlist").addEventListener("click",function(e){
+  var b=e.target.closest("[data-r]");if(!b)return;
+  var k=b.getAttribute("data-r");selRisk(k===curR?null:k);
+});
+function renderRisk(k){
+  var x=null;R.forEach(function(y){if(y.i===k)x=y});
+  if(!x){pRisk.innerHTML=RISK_INTRO;return}
+  var is=x.iL*x.iI,rs=x.rL*x.rI;
+  pRisk.innerHTML='<h2>'+esc(x.i)+": "+esc(x.t)+'</h2>'+
+    '<p class="kicker">'+(rs>9?'<em>Residual '+rs+", "+band(rs).n+' \u00b7 above appetite</em>':'Residual '+rs+", "+band(rs).n)+' \u00b7 '+esc(x.dept.join(" \u00b7 "))+'</p>'+
+    '<h3>Category</h3><p class="meta">'+esc(x.cat)+'</p>'+
+    '<h3>Risk</h3><p>'+esc(x.d)+'</p>'+
+    '<h3>Threat and cause</h3><p>'+esc(x.thr)+'</p>'+
+    '<h3>Inherent assessment</h3><p class="meta">Likelihood '+x.iL+" \u00d7 impact "+x.iI+" = "+is+" \u00b7 "+band(is).n+'</p>'+
+    '<h3>Controls relied on</h3><p class="meta">'+esc(x.ctl)+'</p>'+
+    '<h3>Treatment</h3><p class="meta">'+esc(x.tr)+'</p><p>'+esc(x.act)+'</p>'+
+    '<h3>Residual assessment</h3><p class="meta">Likelihood '+x.rL+" \u00d7 impact "+x.rI+" = "+rs+" \u00b7 "+band(rs).n+'</p>'+
+    '<h3>Owner, due date and status</h3><p class="meta">'+esc(x.own)+" \u00b7 "+esc(x.due)+" \u00b7 "+(x.st==="complete"?"Treated":x.st==="overdue"?"Overdue":"On track")+'</p>'+
+    '<h3>Next review</h3><p class="meta">'+esc(x.rev)+'</p>'+
+    (x.fnd.length?'<h3>Linked findings</h3><p class="meta">'+esc(x.fnd.join(", "))+'</p>':"")+
+    '<h3>Note</h3><p>'+esc(x.note)+'</p>';
+  pRisk.appendChild(closer(function(){selRisk(null,true)}));
+}
+function selRisk(k,back){
+  curR=k;
+  [].forEach.call($("rlist").querySelectorAll("[data-r]"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-r")===k)});
+  renderRisk(k);
+  setHash(k?k.toLowerCase():"risk");
+  if(k&&window.matchMedia("(max-width:1100px)").matches)pRisk.scrollIntoView({block:"start"});
+  if(back){var f=$("rlist").querySelector("[data-r]");if(f)f.focus()}
+}
+
+/* ---------- 3. controls ---------- */
+var C=window.CONTROLS,pCtl=$("p-ctl"),curC=null,fTheme="all",fStatus="all",fAi=false;
+var CTL_INTRO='<div class="intro"><h2>Reading a Statement of Applicability</h2>'+
+'<p class="kicker">Select any control to see how it is implemented, which policy governs it and what evidence exists.</p>'+
+'<p>The Statement of Applicability is the document an auditor opens first, because it is where a management system most often overstates itself.</p>'+
+'<p>Every control here carries a status, and a status of implemented requires a named evidence artifact. That rule exists because of NC-06: the original version claimed secure coding was implemented when no standard had been written.</p>'+
+'<p>Six controls are deliberately recorded as partial and one as not applicable. A Statement of Applicability showing 93 of 93 implemented tells an auditor the opposite of what it intends to.</p></div>';
+
+(function buildCov(){
+  var order=["impl","partial","planned","inherited","na"],counts={},bar=$("covbar"),key=$("covkey");
+  order.forEach(function(s){counts[s]=0});
+  C.forEach(function(c){counts[c.s]++});
+  bar.innerHTML=order.map(function(s){
+    return counts[s]?'<i class="b-'+s+'" style="width:'+(counts[s]/C.length*100).toFixed(2)+'%" title="'+STATUS[s]+': '+counts[s]+'"></i>':""
+  }).join("");
+  key.innerHTML=order.map(function(s){
+    return counts[s]?'<span><i class="b-'+s+'" style="background:'+({impl:"var(--slate)",partial:"var(--signal)",planned:"var(--wash)",inherited:"var(--firm)",na:"var(--vellum)"})[s]+'"></i>'+STATUS[s]+" "+counts[s]+"</span>":""
+  }).join("");
+})();
+
+(function buildFilters(){
+  var t=$("f-theme"),s=$("f-status");
+  var themes=[{k:"all",n:"All 93"}].concat(window.THEMES.map(function(x){return {k:x.k,n:"A."+x.k+" "+x.n}}));
+  t.innerHTML=themes.map(function(x){return '<button type="button" data-t="'+x.k+'" aria-pressed="'+(x.k==="all")+'">'+esc(x.n)+'</button>'}).join("");
+  var SHORT={impl:"Implemented",partial:"Partial",planned:"Planned",inherited:"Inherited",na:"Not applicable"},present={};
+  C.forEach(function(c){present[c.s]=1});
+  var sts=[{k:"all",n:"Any status"}].concat(["impl","partial","planned","inherited","na"].filter(function(k){return present[k]}).map(function(k){return {k:k,n:SHORT[k]}}));
+  s.innerHTML=sts.map(function(x){return '<button type="button" data-s="'+x.k+'" aria-pressed="'+(x.k==="all")+'">'+esc(x.n)+'</button>'}).join("")+
+    '<button type="button" class="ai" data-ai="1" aria-pressed="false">AI-specific only</button>';
+  t.addEventListener("click",function(e){var b=e.target.closest("[data-t]");if(!b)return;fTheme=b.getAttribute("data-t");mark(t,"data-t",fTheme);draw()});
+  s.addEventListener("click",function(e){
+    var b=e.target.closest("[data-s],[data-ai]");if(!b)return;
+    if(b.hasAttribute("data-ai")){fAi=!fAi;b.setAttribute("aria-pressed",fAi)}
+    else{fStatus=b.getAttribute("data-s");mark(s,"data-s",fStatus)}
+    draw();
+  });
+})();
+function mark(root,attr,val){[].forEach.call(root.querySelectorAll("["+attr+"]"),function(b){b.setAttribute("aria-pressed",b.getAttribute(attr)===val)})}
+
+function draw(){
+  var g=$("ctlgrid"),out="",shown=0;
+  window.THEMES.forEach(function(th){
+    if(fTheme!=="all"&&fTheme!==th.k)return;
+    var items=C.filter(function(c){
+      return c.i.indexOf(th.k+".")===0 && (fStatus==="all"||c.s===fStatus) && (!fAi||c.ai);
+    });
+    if(!items.length)return;
+    shown+=items.length;
+    out+='<div class="themeblock"><h3>A.'+th.k+" "+esc(th.n)+' <span style="font-weight:400;color:var(--soft)">'+items.length+'</span></h3>'+
+      '<p class="td">'+esc(th.d)+'</p><div class="grid">'+
+      items.map(function(c){
+        return '<button type="button" class="ctl s-'+c.s+'" data-c="'+c.i+'"'+(c.ai?' data-ai="1"':"")+' aria-pressed="false">'+
+          '<span class="id">A.'+esc(c.i)+'</span><span>'+esc(c.n)+'</span><span class="stat">'+STATUS[c.s]+'</span></button>'
+      }).join("")+'</div></div>';
+  });
+  g.innerHTML=out||'<p class="empty">No controls match that combination. Clear a filter to see more.</p>';
+  $("fcount").textContent=shown+(shown===1?" control":" controls")+" shown"+(shown<C.length?" of 93":"");
+  if(curC){var b=g.querySelector('[data-c="'+curC+'"]');if(b)b.setAttribute("aria-pressed","true")}
+}
+$("ctlgrid").addEventListener("click",function(e){
+  var b=e.target.closest("[data-c]");if(!b)return;
+  var k=b.getAttribute("data-c");selCtl(k===curC?null:k);
+});
+function renderCtl(k){
+  var c=null;C.forEach(function(x){if(x.i===k)c=x});
+  if(!c){pCtl.innerHTML=CTL_INTRO;return}
+  pCtl.innerHTML='<h2>A.'+esc(c.i)+" "+esc(c.n)+'</h2>'+
+    '<p class="kicker">'+(c.s==="impl"||c.s==="inherited"?esc(STATUS[c.s]):'<em>'+esc(STATUS[c.s])+'</em>')+(c.ai?" · AI-specific":"")+'</p>'+
+    '<h3>How it is implemented here</h3><p>'+esc(c.x)+'</p>'+
+    '<h3>Governing policy</h3><p class="meta">'+esc(c.p)+" "+esc(window.POLICIES[c.p])+'</p>'+
+    '<h3>Evidence</h3><p class="meta">'+esc(c.e)+'</p>'+
+    '<h3>Control owner</h3><p class="meta">'+esc(c.o)+'</p>';
+  pCtl.appendChild(closer(function(){selCtl(null,true)}));
+}
+function selCtl(k,back){
+  curC=k;
+  [].forEach.call($("ctlgrid").querySelectorAll("[data-c]"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-c")===k)});
+  renderCtl(k);
+  setHash(k?"c-"+k.replace(".","-"):"controls");
+  if(k&&window.matchMedia("(max-width:1100px)").matches)pCtl.scrollIntoView({block:"start"});
+  if(back){var f=$("ctlgrid").querySelector("[data-c]");if(f)f.focus()}
+}
+
+/* ---------- 4. audit ---------- */
+var F=window.FINDINGS,pAud=$("p-aud"),curF=null;
+var AUD_INTRO='<div class="intro"><h2>What an audit file is for</h2>'+
+'<p class="kicker">Select a finding to read the full working paper: population, sample, evidence, root cause and verification.</p>'+
+'<p>An audit file with no findings proves nothing. It means either that nobody looked properly or that the auditor was not independent enough to write down what they saw.</p>'+
+'<p>Every finding here names the clause it fails, the population it was drawn from and the sample actually examined. A finding that cannot state its population is an opinion.</p>'+
+'<p>Two majors sit in this file. One is closed, one is open at Stage 2, which is the honest position for a first certification attempt.</p></div>';
+
+(function buildStats(){
+  var s=window.AUDITSTATS;
+  $("astats").innerHTML=
+    '<div class="maj"><span class="v">'+s.major+'</span><span class="l">Major</span></div>'+
+    '<div><span class="v">'+s.minor+'</span><span class="l">Minor</span></div>'+
+    '<div><span class="v">'+s.ofi+'</span><span class="l">Improvement</span></div>'+
+    '<div><span class="v">'+s.closed+'</span><span class="l">Closed</span></div>'+
+    '<div><span class="v">'+s.open+'</span><span class="l">Open at Stage 2</span></div>'+
+    '<div><span class="v">'+s.engagements+'</span><span class="l">Internal audits</span></div>';
+})();
+(function buildFindings(){
+  $("flist").innerHTML=F.map(function(f){
+    return '<button type="button" class="fitem sev-'+f.sev+'" data-f="'+f.r+'" aria-pressed="false">'+
+      '<span class="ref">'+esc(f.r)+'</span>'+
+      '<span class="ti">'+esc(f.t)+'<span class="cl">'+esc(f.cl)+' \u00b7 '+(f.st==="open"?"open":"closed")+'</span></span>'+
+      '<span class="sv">'+SEV[f.sev]+'</span></button>'
+  }).join("");
+})();
+(function buildProg(){
+  $("prog").innerHTML=window.PROGRAMME.map(function(p){
+    return '<div><span>'+esc(p.r)+'</span><span class="m">'+esc(p.m)+'</span><span>'+esc(p.t)+
+      '<span class="sc">'+esc(p.sc)+'</span><span class="raised">Raised: '+p.fnd.join(", ")+'</span></span></div>'
+  }).join("");
+})();
+(function buildCyc(){
+  $("cyc").innerHTML=window.LIFECYCLE.map(function(s){
+    return '<div><h4>'+esc(s.n)+'</h4><p>'+esc(s.d)+'</p></div>'
+  }).join("");
+})();
+$("flist").addEventListener("click",function(e){
+  var b=e.target.closest("[data-f]");if(!b)return;
+  var k=b.getAttribute("data-f");selFind(k===curF?null:k);
+});
+function renderFind(k){
+  var f=null;F.forEach(function(x){if(x.r===k)f=x});
+  if(!f){pAud.innerHTML=AUD_INTRO;return}
+  pAud.innerHTML='<h2>'+esc(f.r)+": "+esc(f.t)+'</h2>'+
+    '<p class="kicker">'+(f.sev==="major"?'<em>Major nonconformity</em>':esc(SEV[f.sev]))+" · "+esc(f.cl)+" · "+(f.st==="open"?"Open":"Closed")+'</p>'+
+    '<h3>Audit</h3><p class="meta">'+esc(f.audit)+"<br>"+esc(f.date)+" · "+esc(f.by)+'</p>'+
+    '<h3>Population</h3><p>'+esc(f.pop)+'</p>'+
+    '<h3>Sample examined</h3><p>'+esc(f.sam)+'</p>'+
+    '<h3>Evidence</h3><p class="meta">'+esc(f.ev)+'</p>'+
+    '<h3>Finding</h3><p>'+esc(f.f)+'</p>'+
+    '<h3>Root cause</h3><p>'+esc(f.rc)+'</p>'+
+    '<h3>Correction</h3><p>'+esc(f.cor)+'</p>'+
+    '<h3>Corrective action</h3><p>'+esc(f.ca)+'</p>'+
+    '<h3>Owner and due date</h3><p class="meta">'+esc(f.own)+" · "+esc(f.due)+'</p>'+
+    '<h3>Verification method</h3><p>'+esc(f.ver)+'</p>';
+  pAud.appendChild(closer(function(){selFind(null,true)}));
+}
+function selFind(k,back){
+  curF=k;
+  [].forEach.call($("flist").querySelectorAll("[data-f]"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-f")===k)});
+  renderFind(k);
+  setHash(k?"f-"+k.toLowerCase():"audit");
+  if(k&&window.matchMedia("(max-width:1100px)").matches)pAud.scrollIntoView({block:"start"});
+  if(back){var f0=$("flist").querySelector("[data-f]");if(f0)f0.focus()}
+}
+
+/* ---------- shared ---------- */
+function clearAll(){curA=null;curC=null;curF=null;curR=null;renderArch(null);renderCtl(null);renderFind(null);renderRisk(null);
+  [].forEach.call(document.querySelectorAll('[aria-pressed="true"][data-a],[aria-pressed="true"][data-c],[aria-pressed="true"][data-f],[aria-pressed="true"][data-r]'),function(b){b.setAttribute("aria-pressed","false")});}
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Escape")return;
+  if(view==="architecture"&&curA)selArch(null,true);
+  else if(view==="controls"&&curC)selCtl(null,true);
+  else if(view==="audit"&&curF)selFind(null,true);
+  else if(view==="risk"&&curR)selRisk(null,true);
+});
+
+function route(){
+  var h=location.hash.slice(1);
+  if(!h){showView("architecture");clearAll();return}
+  if(VIEWS.indexOf(h)>=0){showView(h);clearAll();return}
+  if(h.indexOf("a-")===0&&window.ARCH[h.slice(2)]){showView("architecture");selArch(h.slice(2));return}
+  if(/^r-\d+$/.test(h)){var rid=h.toUpperCase(),rok=false;R.forEach(function(y){if(y.i===rid)rok=true});
+    if(rok){showView("risk");selRisk(rid);return}}
+  if(h.indexOf("c-")===0){var id=h.slice(2).replace("-",".");var hit=false;C.forEach(function(c){if(c.i===id)hit=true});
+    if(hit){showView("controls");selCtl(id);return}}
+  if(h.indexOf("f-")===0){var r=h.slice(2).toUpperCase();var ok=false;F.forEach(function(x){if(x.r===r)ok=true});
+    if(ok){showView("audit");selFind(r);return}}
+  showView("architecture");clearAll();
+}
+draw();
+addEventListener("hashchange",route);
+route();
+})();
+</script>
+<script>
+(function(){
+  /* copper traces behind the page, seeded so the board looks the same on every visit */
+  var cv=document.getElementById('traces'), ctx=cv.getContext&&cv.getContext('2d');
+  function rng(seed){return function(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}}
+  function draw(){
+    if(!ctx) return;
+    var dpr=Math.min(window.devicePixelRatio||1,2), w=innerWidth, h=innerHeight;
+    cv.width=w*dpr; cv.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+    var r=rng(48), g=22, dirs=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+    var n=Math.round(w*h/7000);
+    ctx.lineCap='round'; ctx.lineJoin='round';
+    for(var i=0;i<n;i++){
+      var x=Math.round(r()*w/g)*g, y=Math.round(r()*h/g)*g, d=Math.floor(r()*4)*2, segs=2+Math.floor(r()*3);
+      var bus=r()<.18?3:1, lw=r()<.25?3:1.6, alpha=0.13+r()*0.08;
+      for(var b=0;b<bus;b++){
+        var px=x+dirs[(d+2)%8][0]*b*7, py=y+dirs[(d+2)%8][1]*b*7, dd=d, rr=rng(i*97+3);
+        ctx.beginPath(); ctx.moveTo(px,py);
+        ctx.strokeStyle='rgba(201,138,75,'+alpha+')'; ctx.lineWidth=lw;
+        for(var s=0;s<segs;s++){
+          var len=(2+Math.floor(rr()*9))*g, k=dd%2?0.7071:1;
+          px+=dirs[dd][0]*len*k; py+=dirs[dd][1]*len*k; ctx.lineTo(px,py);
+          dd=(dd+(rr()<.5?1:7))%8;
+        }
+        ctx.stroke();
+        ctx.beginPath(); ctx.arc(px,py,lw>2?4.5:3.5,0,Math.PI*2); ctx.fillStyle='rgba(201,138,75,.3)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(px,py,1.5,0,Math.PI*2); ctx.fillStyle='#0a2c21'; ctx.fill();
+      }
+    }
+  }
+  draw(); var t; addEventListener('resize',function(){clearTimeout(t);t=setTimeout(draw,150);});
+})();
+</script>
+</body>
+</html>
