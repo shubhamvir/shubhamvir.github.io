@@ -140,6 +140,7 @@ a:hover{color:var(--teal)}
 .tabcard{padding:1.25rem 1.3rem 1.3rem}
 .tabcard h2{font-family:var(--cond); font-weight:700; font-size:1.7rem; line-height:1.05; letter-spacing:.03em; text-transform:uppercase}
 .tabcard > p{margin-top:.6rem; color:var(--ink-2)}
+.cta-row{display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1.1rem; padding-top:1rem; border-top:1px solid var(--line)}
 .rows{list-style:none; margin:1rem 0 0; padding:0; display:flex; flex-direction:column; gap:.6rem}
 .rows li{display:flex; align-items:center; gap:.9rem}
 .rows .ic{flex:none; width:46px; height:46px; display:grid; place-items:center; border:1px solid var(--line); border-radius:8px; background:var(--paper)}
@@ -221,6 +222,8 @@ section.sec{padding-block:clamp(2.75rem,6vw,4.5rem) 0}
 .pbox h3{margin-top:.35rem; font-family:var(--cond); font-weight:700; font-size:1.3rem; line-height:1.1; letter-spacing:.04em; text-transform:uppercase}
 .pbox p{font-size:.95rem; line-height:1.6; color:var(--ink-2)}
 .pbox .stk{margin-top:auto; padding-top:.5rem; border-top:1px dashed var(--line-2); font-family:var(--mono); font-size:.76rem; line-height:1.7; color:var(--ink-2)}
+.pbox[hidden]{display:none}
+.pmore-row{display:flex; justify-content:center; margin-top:1.2rem}
 .pbox .links{display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.3rem}
 
 /* research (reused markup) */
@@ -408,6 +411,7 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:.6rem 1.
             <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v5c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-5"/><path d="M21.5 9v5"/></svg></span><p><b>MSc Cybersecurity</b><span>National College of Ireland, plus 20+ certifications and courses</span></p></li>
             <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg></span><p><b>Policies and pipelines</b><span>From the Statement of Applicability to <code>checkov -d .</code></span></p></li>
           </ul>
+          <div class="cta-row"><a class="btn solid" href="cv/"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>Download CV</a><a class="btn" href="#contact">Get in touch</a></div>
         </div>
         <div class="tabcard" id="p-focus" role="tabpanel" aria-labelledby="t-focus" hidden>
           <h2>What I do</h2>
@@ -889,6 +893,7 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:.6rem 1.
       <span class="meta" id="pcount">12 projects</span>
     </div>
     <div class="pgrid" id="pgrid"></div>
+    <div class="pmore-row"><button class="btn" type="button" id="pmore" aria-expanded="false" aria-controls="pgrid">Show all 12 projects</button></div>
     <noscript><p class="intro">Projects: Afraid AI case study, AI-assisted GRC audit tool, Compliance as Code in DevSecOps, DevSecOps pipeline, CyberQuest, vendor risk workbench, Change Healthcare incident analysis, network defence lab, Rent-a-car, face analysis web app, Raspberry Pi voice assistant and COVID Care.</p></noscript>
   </section>
 
@@ -1138,10 +1143,16 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:.6rem 1.
   if(!grid) return;
   grid.innerHTML=P.map(function(p,i){
     var links=p.l.length?'<div class="links">'+p.l.map(function(l){var ext=/^https?:/.test(l[1]);return '<a class="btn'+(l[2]?' solid':'')+'" href="'+l[1]+'"'+(ext?' target="_blank" rel="noopener"':'')+'>'+esc(l[0])+(ext?' ↗':'')+'</a>';}).join('')+'</div>':'';
-    return '<article class="pbox'+(i===0?' lead':'')+'"><div class="pb-top"><span class="art">'+art(p.art)+'</span><div><div class="meta"><span class="tag">'+esc(p.tag)+'</span><span class="when">'+esc(p.when)+'</span></div><h3>'+esc(p.n)+'</h3></div></div>'+
+    return '<article class="pbox'+(i===0?' lead':'')+(i>=6?' extra':'')+'"'+(i>=6?' hidden':'')+'><div class="pb-top"><span class="art">'+art(p.art)+'</span><div><div class="meta"><span class="tag">'+esc(p.tag)+'</span><span class="when">'+esc(p.when)+'</span></div><h3>'+esc(p.n)+'</h3></div></div>'+
       p.d.map(function(x){return '<p>'+esc(x)+'</p>';}).join('')+'<p class="stk">'+esc(p.s)+'</p>'+links+'</article>';
   }).join('');
   if(cnt) cnt.textContent=P.length+' projects';
+  var more=document.getElementById('pmore');
+  if(more){ if(P.length<=6) more.hidden=true; else { more.textContent='Show all '+P.length+' projects';
+    more.addEventListener('click',function(){ var open=more.getAttribute('aria-expanded')!=='true';
+      [].forEach.call(grid.querySelectorAll('.extra'),function(x){x.hidden=!open;});
+      more.setAttribute('aria-expanded',String(open)); more.textContent=open?'Show fewer projects':'Show all '+P.length+' projects';
+      if(open){var f=grid.querySelector('.extra'); if(f){f.setAttribute('tabindex','-1'); f.focus({preventScroll:true});}} }); } }
 })();
 
 </script>
