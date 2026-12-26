@@ -1,9 +1,14 @@
 /* =====================================================================
    BACKGROUND MUSIC
-   Paste your YouTube playlist link between the quotes on the next line.
-   Example: "https://www.youtube.com/playlist?list=PLxxxxxxxxxxxxxxxx"
-   Leave it empty and the music feature stays hidden.
+   MUSIC chooses what plays. Change the word in quotes on the next line:
+     "chiptune"  original retro 8-bit tracks made in the browser.
+                 No ads, nothing to upload. (default)
+     "youtube"   your YouTube playlist below. YouTube may show ads.
+     "off"       no music feature at all.
    ===================================================================== */
+var MUSIC = "chiptune";
+
+/* Your YouTube playlist, used only when MUSIC is "youtube". */
 var PLAYLIST_LINK = "https://www.youtube.com/playlist?list=PLPInO8Ttk1WvKJWQYp6nlydvW_WT2QtmF";
 
 /* ---------------------------------------------------------------------
@@ -12,7 +17,7 @@ var PLAYLIST_LINK = "https://www.youtube.com/playlist?list=PLPInO8Ttk1WvKJWQYp6n
    2. List them below, each in quotes with a comma after it, for example:
         "music/track-one.mp3",
         "music/track-two.mp3",
-   When this list has files, they play instead of the YouTube playlist:
+   When this list has files, they play instead of anything above:
    no ads, still shuffled. The file name is shown as the track title.
    --------------------------------------------------------------------- */
 var TRACKS = [
@@ -27,7 +32,10 @@ var START_VOLUME = 35;
   var m = String(PLAYLIST_LINK).match(/[?&]list=([\w-]+)/);
   var LIST = m ? m[1] : (/^[\w-]{10,}$/.test(PLAYLIST_LINK.trim()) ? PLAYLIST_LINK.trim() : "");
   var FILES = (window.TRACKS || []).filter(function (t) { return typeof t === "string" && t.trim(); });
-  if (!LIST && !FILES.length) return;
+  var MODE = String(window.MUSIC || "chiptune").toLowerCase().trim();
+  if (MODE === "off") return;
+  if (MODE !== "youtube" || !LIST) MODE = "chiptune";
+  if (FILES.length) MODE = "files";
 
   var KEY = "sv-music";
   function getPref() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
@@ -123,7 +131,8 @@ var START_VOLUME = 35;
     return true;
   }
   vol.value = vlm;
-  if (FILES.length) ask.querySelector(".mu-p").textContent = "A classic retro playlist, shuffled, while you look around.";
+  if (MODE === "files") ask.querySelector(".mu-p").textContent = "A classic retro playlist, shuffled, while you look around.";
+  if (MODE === "chiptune") ask.querySelector(".mu-p").textContent = "Original 8-bit chiptunes, shuffled, while you look around. Made right here in your browser.";
 
   function show(el) { [ask, card, pill].forEach(function (x) { x.hidden = x !== el; }); }
   function setPlaying(p) {
@@ -167,10 +176,147 @@ var START_VOLUME = 35;
     };
   }
 
+  /* Chiptune: original 8-bit tracks composed and played live with Web Audio. No files, no network, no ads. */
+  function chipEngine() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { fail("This browser can't play the music."); return null; }
+    var ctx = new AC(), master = ctx.createGain(), soft = ctx.createBiquadFilter(), bus = ctx.createGain();
+    soft.type = "lowpass"; soft.frequency.value = 6000;
+    bus.connect(master); master.connect(soft); soft.connect(ctx.destination);
+    var echo = ctx.createDelay(1), fb = ctx.createGain(), wet = ctx.createGain();
+    fb.gain.value = 0.28; wet.gain.value = 0.22; echo.connect(fb); fb.connect(echo); echo.connect(wet); wet.connect(bus);
+    var noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), nd = noise.getChannelData(0);
+    for (var i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    function pulse(d) {
+      var n = 40, re = new Float32Array(n), im = new Float32Array(n);
+      for (var k = 1; k < n; k++) re[k] = 2 / (k * Math.PI) * Math.sin(k * Math.PI * d);
+      return ctx.createPeriodicWave(re, im);
+    }
+    var P50 = pulse(0.5), P25 = pulse(0.25), P12 = pulse(0.125);
+    function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+    function tone(wave, m, t, dur, vol, toEcho) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      if (typeof wave === "string") o.type = wave; else o.setPeriodicWave(wave);
+      o.frequency.setValueAtTime(hz(m), t);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.006);
+      g.gain.setValueAtTime(vol * 0.75, t + dur * 0.55); g.gain.linearRampToValueAtTime(0, t + dur);
+      o.connect(g); g.connect(bus); if (toEcho) g.connect(echo);
+      o.start(t); o.stop(t + dur + 0.03);
+    }
+    function kick(t) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+      g.gain.setValueAtTime(0.85, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.18);
+    }
+    function hiss(t, type, f, vol, len) {
+      var s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = noise; fl.type = type; fl.frequency.value = f;
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+      s.connect(fl); fl.connect(g); g.connect(bus); s.start(t, Math.random() * 0.5); s.stop(t + len + 0.02);
+    }
+
+    var MINOR = [0, 2, 3, 5, 7, 8, 10], MAJOR = [0, 2, 4, 5, 7, 9, 11];
+    var SONGS = [
+      { t: "Night Drive", bpm: 112, root: 57, sc: MINOR, prog: [0, 5, 2, 6], seed: 11 },
+      { t: "Arcade Sunset", bpm: 132, root: 60, sc: MAJOR, prog: [0, 4, 5, 3], seed: 23 },
+      { t: "Pixel Rain", bpm: 96, root: 52, sc: MINOR, prog: [0, 3, 6, 2], seed: 37 },
+      { t: "Liffey Lights", bpm: 120, root: 62, sc: MAJOR, prog: [0, 5, 3, 4], seed: 41 },
+      { t: "Boss Level", bpm: 148, root: 55, sc: MINOR, prog: [0, 6, 5, 6], seed: 59 },
+      { t: "Save Point", bpm: 88, root: 53, sc: MAJOR, prog: [0, 3, 0, 4], seed: 67 }
+    ];
+    var RHY = [
+      [2,0,2,0,1,1,2,0,2,0,2,0,4,0,0,0], [3,0,0,1,2,0,2,0,3,0,0,1,4,0,0,0], [1,1,1,1,2,0,2,0,1,1,1,1,4,0,0,0],
+      [4,0,0,0,2,0,2,0,2,0,1,1,4,0,0,0], [2,0,1,1,2,0,1,1,2,0,2,0,2,0,2,0], [6,0,0,0,0,0,2,0,3,0,0,1,4,0,0,0]
+    ];
+    /* sections: lead motifs per bar (0 = rest), arp, drum style */
+    var ARR = [
+      { lead: [0,0,0,0], arp: 1, dr: 1 }, { lead: [1,2,1,3], arp: 1, dr: 1 }, { lead: [4,5,4,6], arp: 2, dr: 2 },
+      { lead: [1,2,1,3], arp: 1, dr: 1 }, { lead: [0,7,0,8], arp: 2, dr: 3 }, { lead: [4,5,4,6], arp: 2, dr: 2 },
+      { lead: [1,2,1,3], arp: 1, dr: 1 }, { lead: [0,0,0,0], arp: 1, dr: 0 }
+    ];
+    function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+    function deg(song, d) { var o = Math.floor(d / 7), r = ((d % 7) + 7) % 7; return song.root + song.sc[r] + 12 * o; }
+    function chord(song, d) { return [deg(song, d), deg(song, d + 2), deg(song, d + 4)]; }
+    function leadBar(song, d, motif) {
+      var r = rng(song.seed * 100 + motif), rh = RHY[Math.floor(r() * RHY.length)], c = chord(song, d), pool = [], out = [];
+      for (var o = 12; o <= 24; o += 12) c.forEach(function (n) { pool.push(n + o); });
+      pool.push(c[0] + 36); pool.sort(function (a, b) { return a - b; });
+      var idx = 2 + Math.floor(r() * 3);
+      for (var s = 0; s < 16; s++) if (rh[s]) {
+        idx = Math.max(0, Math.min(pool.length - 1, idx + [-2, -1, -1, 0, 1, 1, 2][Math.floor(r() * 7)]));
+        var n = pool[idx]; if (r() < 0.18 && rh[s] === 1) n = deg(song, d + 1) + 12 + (n > c[0] + 24 ? 12 : 0);
+        out.push([s, n, rh[s]]);
+      }
+      return out;
+    }
+
+    var order = SONGS.map(function (_, i) { return i; });
+    for (var a = order.length - 1; a > 0; a--) { var b = Math.floor(Math.random() * (a + 1)); var x = order[a]; order[a] = order[b]; order[b] = x; }
+    var k = 0, song, step, next, timer = null, cache = {}, started = 0;
+    var LOOPS = 2, BARS = ARR.length * 4;
+
+    function load(n) {
+      k = (n + order.length) % order.length; song = SONGS[order[k]]; cache = {}; step = 0;
+      next = ctx.currentTime + 0.08; started = ctx.currentTime;
+      echo.delayTime.setValueAtTime(60 / song.bpm * 0.75, ctx.currentTime);
+      now.textContent = song.t + " · original chiptune";
+    }
+    function play(st, t) {
+      var spb = 60 / song.bpm / 4, bar = Math.floor(st / 16), s = st % 16;
+      if (bar >= BARS * LOOPS) { load(k + 1); return false; }
+      var b = bar % BARS, sec = ARR[Math.floor(b / 4)], d = song.prog[b % 4], c = chord(song, d), last = b === BARS - 1;
+      /* bass */
+      var bassPat = sec.dr === 2 ? [0, 3, 6, 8, 11, 14] : [0, 2, 4, 6, 8, 10, 12, 14];
+      if (bassPat.indexOf(s) >= 0 && !(last && s > 8)) {
+        var bn = c[0] - 12 + ((sec.dr === 2 ? [0, 0, 7, 0, 0, 7] : [0, 12, 0, 12, 0, 12, 7, 12])[bassPat.indexOf(s)]);
+        tone("triangle", bn, t, spb * (sec.dr === 2 ? 2.6 : 1.8), 0.32);
+      }
+      /* arpeggio */
+      if (sec.arp && (sec.arp === 2 || s % 2 === 0)) tone(P12, c[s % 3] + (sec.arp === 2 ? 24 : 12), t, spb * 0.9, 0.05);
+      /* lead */
+      var mo = sec.lead[b % 4];
+      if (mo) {
+        var key = b + ":" + mo; if (!cache[key]) cache[key] = leadBar(song, d, mo);
+        cache[key].forEach(function (e) { if (e[0] === s) tone(mo > 3 ? P25 : P50, e[1], t, spb * e[2] * 0.92, 0.11, true); });
+      }
+      /* drums */
+      if (sec.dr === 1) { if (s === 0 || s === 8) kick(t); if (s === 4 || s === 12) hiss(t, "bandpass", 1800, 0.32, 0.12); if (s % 2 === 0) hiss(t, "highpass", 7000, 0.07, 0.04); }
+      else if (sec.dr === 2) { if (s === 0 || s === 8 || s === 10) kick(t); if (s === 4 || s === 12) hiss(t, "bandpass", 1800, 0.34, 0.13); hiss(t, "highpass", 7500, s % 4 === 2 ? 0.1 : 0.05, s % 4 === 2 ? 0.09 : 0.03); }
+      else if (sec.dr === 3) { if (s === 0) kick(t); if (s === 8) hiss(t, "bandpass", 1600, 0.25, 0.16); if (s % 4 === 0) hiss(t, "highpass", 7000, 0.05, 0.04); }
+      return true;
+    }
+    function tick() {
+      var ahead = document.hidden ? 1.6 : 0.15;
+      while (next < ctx.currentTime + ahead) {
+        if (play(step, next) === false) continue;
+        step++; next += 60 / song.bpm / 4;
+      }
+    }
+    function run() { if (!timer) timer = setInterval(tick, 25); }
+    function halt() { clearInterval(timer); timer = null; }
+    function fadeSwap(n) {
+      var t = ctx.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(0, t + 0.12);
+      halt(); setTimeout(function () { load(n); bus.gain.setValueAtTime(1, ctx.currentTime); if (playing || ctx.state === "running") run(); }, 160);
+    }
+
+    load(0);
+    return {
+      playVideo: function () { ctx.resume().then(function () { if (!timer) { next = Math.max(next, ctx.currentTime + 0.05); run(); } setPlaying(true); }); },
+      pauseVideo: function () { halt(); ctx.suspend().then(function () { setPlaying(false); }); },
+      nextVideo: function () { fadeSwap(k + 1); },
+      previousVideo: function () { fadeSwap(ctx.currentTime - started > 4 ? k : k - 1); },
+      stopVideo: function () { halt(); ctx.suspend(); },
+      setVolume: function (v) { master.gain.setValueAtTime(Math.max(0, Math.min(1, v / 100)) * 0.7, ctx.currentTime); }
+    };
+  }
+
   function start() {
     setPref("on"); show(card);
     if (player && ready) { player.playVideo(); return; }
-    if (FILES.length) { player = audioEngine(FILES); ready = true; player.setVolume(vlm); player.playVideo(); return; }
+    if (MODE === "files") { player = audioEngine(FILES); ready = true; player.setVolume(vlm); player.playVideo(); return; }
+    if (MODE === "chiptune") { player = chipEngine(); if (!player) return; ready = true; player.setVolume(vlm); player.playVideo(); return; }
     loadApi(function () {
       player = new YT.Player("mu-yt", {
         host: "https://www.youtube-nocookie.com",
