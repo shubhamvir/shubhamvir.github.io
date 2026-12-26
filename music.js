@@ -40,9 +40,8 @@ var START_VOLUME = 35;
     ".mu-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem}",
     ".mu-head>div{display:flex;gap:.1rem;margin-right:-.5rem}",
     ".mu-now{font-size:.92rem;line-height:1.4;font-weight:500;margin:.35rem 0 .7rem;min-height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
-    ".mu-vid{position:relative;width:100%;aspect-ratio:16/9;background:#141522;border-radius:6px;overflow:hidden}",
-    ".mu-vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}",
-    ".mu-card.mini .mu-vid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}",
+    ".mu-vid{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none;overflow:hidden}",
+    ".mu-vid iframe{width:200px;height:200px;border:0}",
     ".mu-ctl{display:flex;align-items:center;gap:.3rem;margin-top:.7rem}",
     ".mu-i{display:grid;place-items:center;width:40px;height:40px;border-radius:6px;border:1px solid transparent;background:none;color:var(--ink,#1e2630);cursor:pointer;flex:none}",
     ".mu-i:hover{border-color:var(--line-2,#c7bea9)}",
@@ -84,21 +83,21 @@ var START_VOLUME = 35;
     '</div>' +
     '<div class="mu-card mu-in" id="mu-player" role="region" aria-label="Music player" hidden>' +
       '<div class="mu-head"><p class="mu-k">' + I.note + 'Now playing</p>' +
-        '<div><button class="mu-i" type="button" data-mu="mini" aria-label="Hide video">' + I.min + '</button><button class="mu-i" type="button" data-mu="close" aria-label="Stop music and close">' + I.x + '</button></div></div>' +
+        '<div><button class="mu-i" type="button" data-mu="mini" aria-label="Minimise player">' + I.max + '</button><button class="mu-i" type="button" data-mu="close" aria-label="Stop music and close">' + I.x + '</button></div></div>' +
       '<p class="mu-now" id="mu-now" aria-live="polite">Loading playlist...</p>' +
-      '<div class="mu-vid"><div id="mu-yt"></div></div>' +
       '<div class="mu-ctl"><button class="mu-i" type="button" data-mu="prev" aria-label="Previous track">' + I.prev + '</button>' +
         '<button class="mu-i big" type="button" data-mu="toggle" aria-label="Pause">' + I.pause + '</button>' +
         '<button class="mu-i" type="button" data-mu="next" aria-label="Next track">' + I.next + '</button>' +
         '<input class="mu-vol" type="range" min="0" max="100" step="1" aria-label="Volume" id="mu-vol"></div>' +
       '<p class="mu-err" id="mu-err" hidden></p>' +
     '</div>' +
+    '<div class="mu-vid" aria-hidden="true"><div id="mu-yt"></div></div>' +
     '<button class="mu-pill mu-in" id="mu-pill" type="button" hidden><span class="mu-note">' + I.note + '</span><span class="mu-eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="mu-pill-t">Music</span></button>';
   document.body.appendChild(root);
 
   var $ = function (id) { return document.getElementById(id); };
   var ask = $("mu-ask"), card = $("mu-player"), pill = $("mu-pill"), now = $("mu-now"), vol = $("mu-vol"), err = $("mu-err");
-  var tog = card.querySelector('[data-mu="toggle"]'), miniBtn = card.querySelector('[data-mu="mini"]');
+  var tog = card.querySelector('[data-mu="toggle"]');
   var player = null, ready = false, playing = false, shuffled = false, vlm = START_VOLUME, fails = 0;
 
   /* Always shuffled: turn shuffle on and start from a random track once the playlist has loaded. */
@@ -130,7 +129,7 @@ var START_VOLUME = 35;
   function fail(msg) { err.textContent = msg; err.hidden = false; now.textContent = "Music unavailable"; setPlaying(false); }
 
   function start() {
-    setPref("on"); show(card); card.classList.remove("mini");
+    setPref("on"); show(card);
     if (player && ready) { player.playVideo(); return; }
     loadApi(function () {
       player = new YT.Player("mu-yt", {
@@ -164,11 +163,7 @@ var START_VOLUME = 35;
     else if (a === "toggle" && player && ready) { playing ? player.pauseVideo() : player.playVideo(); }
     else if (a === "next" && player && ready) player.nextVideo();
     else if (a === "prev" && player && ready) player.previousVideo();
-    else if (a === "mini") {
-      card.classList.toggle("mini");
-      miniBtn.innerHTML = card.classList.contains("mini") ? I.max : I.min;
-      miniBtn.setAttribute("aria-label", card.classList.contains("mini") ? "Show video" : "Hide video");
-    }
+    else if (a === "mini") { show(pill); pill.focus(); }
     else if (a === "close") { if (player && ready) player.stopVideo(); setPlaying(false); setPref("off"); show(pill); }
   });
   pill.addEventListener("click", function () {
