@@ -316,6 +316,19 @@ def documents(d):
             referenced.add('path:' + m)
         for m in re.findall(r'(P-\d\d|PR-\d\d)', c['e']):
             referenced.add(m)
+    # every governing-document reference must resolve to a name, or the panel prints
+    # "undefined" beside the control. This was a live defect on 11 controls.
+    for c in d['CONTROLS']:
+        for tok in [x.strip() for x in c['p'].split(',') if x.strip()]:
+            if tok.startswith('P-'):
+                check(tok in POL,
+                      f'A.{c["i"]}: governing document {tok} is not in the policy index, so '
+                      f'the control panel would show no name for it')
+            else:
+                check(re.match(r'^(PR-\d\d|Clause [\d.]+)$', tok),
+                      f'A.{c["i"]}: governing document {tok!r} is neither a policy, a '
+                      f'procedure nor a clause reference')
+
     for ref in sorted(referenced):
         if ref.startswith('path:'):
             rel = ref[5:]

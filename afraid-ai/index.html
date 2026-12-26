@@ -24,7 +24,7 @@
   --mono:"Fira Code",ui-monospace,Menlo,Consolas,monospace;
   --panel:#151b18; --soft:#93a89c; --slate:#7ee2a8; --signal:#ff6b6b; --wash:#ffd166; --firm:#5c6f65; --vellum:#1b231f;
   --r:12px; --shadow:0 24px 48px -28px rgba(0,0,0,.8);
-  --navh:3.6rem;
+  --navh:3.6rem; --secbarh:0px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth; -webkit-text-size-adjust:100%}
@@ -85,7 +85,7 @@ nav.tabs button[aria-selected="true"] small{color:#c9cfd5}
 /* frame: drawing left, detail panel right */
 .frame{display:grid; grid-template-columns:minmax(0,1fr) 460px; gap:1.5rem; align-items:start; max-width:1600px; margin:0 auto}
 .col{padding-block:.5rem 4rem; min-width:0}
-.panel{position:sticky; top:calc(var(--navh) + env(safe-area-inset-top,0px) + 1rem); max-height:calc(100vh - var(--navh) - 2rem); overflow-y:auto; margin-top:.5rem; background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); padding:1.4rem 1.4rem 1.8rem; scroll-margin-top:calc(var(--navh) + 1rem)}
+.panel{position:sticky; top:calc(var(--navh) + var(--secbarh,0px) + env(safe-area-inset-top,0px) + 1rem); max-height:calc(100vh - var(--navh) - var(--secbarh,0px) - 2rem); overflow-y:auto; margin-top:.5rem; background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); padding:1.4rem 1.4rem 1.8rem; scroll-margin-top:calc(var(--navh) + 1rem)}
 .panel h2{font-family:var(--cond); font-weight:700; text-transform:uppercase; font-size:1.7rem; line-height:1.05; letter-spacing:.03em; margin-bottom:.5rem}
 .panel .kicker{font-family:var(--mono); font-size:.8rem; color:var(--muted); margin:0 0 1.1rem; padding-bottom:.9rem; border-bottom:1px dashed var(--line-2); line-height:1.6}
 .panel .kicker em{font-style:normal; color:var(--teal-ink); font-weight:500}
@@ -302,6 +302,65 @@ nav.tabs button[aria-selected="true"] .n{background:#7ee2a8; border-color:#7ee2a
   .doc{grid-template-columns:minmax(0,1fr)}
   .doc .dk{grid-row:auto; grid-column:1; justify-self:start}
 }
+
+/* the document reader */
+html.rd-open,html.rd-open body{overflow:hidden}
+.reader{position:fixed; inset:0; z-index:200; background:rgba(8,11,9,.82); backdrop-filter:blur(3px); display:flex; flex-direction:column}
+.rd-bar{flex:none; display:flex; align-items:flex-start; justify-content:space-between; gap:1rem 1.5rem; flex-wrap:wrap;
+  padding:.9rem clamp(1rem,4vw,2.4rem); background:var(--paper-2); border-bottom:1px solid var(--line-2)}
+.rd-id{min-width:0}
+.rd-bar h2{font-family:var(--cond); font-weight:700; text-transform:uppercase; letter-spacing:.03em; font-size:clamp(1.1rem,2.4vw,1.6rem); line-height:1.1; margin:0; color:var(--ink)}
+.rd-path{margin:.3rem 0 0; font-family:var(--mono); font-size:.76rem; letter-spacing:.02em; color:var(--muted); word-break:break-all}
+.rd-acts{display:flex; align-items:center; gap:.5rem; flex:none}
+.rd-raw,.rd-x{cursor:pointer; border:1px solid var(--line-2); border-radius:999px; padding:.42rem .9rem; min-height:38px; display:inline-flex; align-items:center;
+  font-family:var(--cond); font-weight:700; font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-2); background:var(--card); text-decoration:none}
+.rd-raw:hover,.rd-x:hover{border-color:var(--ink); color:var(--ink)}
+.rd-x{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+.rd-x:hover{background:var(--teal); border-color:var(--teal); color:#0b140f}
+.rd-body{flex:1 1 auto; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:clamp(1.2rem,4vw,2.6rem) clamp(1rem,4vw,2.4rem) 4rem}
+.rd-body:focus{outline:none}
+.rd-doc{max-width:92ch; margin:0 auto; color:var(--ink-2); font-size:17px; line-height:1.65}
+.rd-doc h1,.rd-doc h2,.rd-doc h3,.rd-doc h4{font-family:var(--cond); font-weight:700; text-transform:uppercase; color:var(--ink); line-height:1.1}
+.rd-doc h2{font-size:1.5rem; letter-spacing:.03em; margin:2.2rem 0 .6rem; padding-top:1rem; border-top:1px solid var(--line)}
+.rd-doc h2:first-child{margin-top:0; padding-top:0; border-top:0}
+.rd-doc h3{font-size:1.1rem; letter-spacing:.07em; margin:1.7rem 0 .4rem}
+.rd-doc h4{font-size:.92rem; letter-spacing:.1em; color:var(--teal-ink); margin:1.3rem 0 .3rem}
+.rd-doc p{margin:0 0 .85rem}
+.rd-doc a{color:var(--teal-ink); text-decoration:underline; text-underline-offset:2px; text-decoration-color:rgba(126,226,168,.45)}
+.rd-doc a:hover{text-decoration-color:var(--teal)}
+.rd-doc strong{color:var(--ink); font-weight:600}
+.rd-doc code{font-family:var(--mono); font-size:.86em; background:var(--vellum); border:1px solid var(--line); border-radius:4px; padding:.05em .35em}
+.rd-doc pre{background:var(--paper-2); border:1px solid var(--line); border-radius:var(--r); padding:1rem 1.1rem; overflow-x:auto; margin:0 0 1.1rem}
+.rd-doc pre code{background:none; border:0; padding:0; font-size:.84rem; line-height:1.55}
+.rd-doc pre.plain{white-space:pre-wrap; font-family:var(--mono); font-size:.84rem; line-height:1.7; color:var(--ink-2)}
+.rd-doc blockquote{margin:0 0 1.2rem; padding:.9rem 1.1rem; background:rgba(126,226,168,.05); border-left:3px solid var(--teal); border-radius:0 var(--r) var(--r) 0}
+.rd-doc blockquote p:last-child{margin-bottom:0}
+.rd-doc ol,.rd-doc ul{margin:0 0 1rem; padding-left:1.4rem}
+.rd-doc li{margin-bottom:.4rem}
+.rd-doc .tw{overflow-x:auto; margin:0 0 1.3rem; border:1px solid var(--line); border-radius:var(--r); background:var(--card)}
+.rd-doc table{border-collapse:collapse; width:100%; font-size:15.5px}
+.rd-doc th,.rd-doc td{text-align:left; vertical-align:top; padding:.6rem .8rem; border-bottom:1px solid var(--line)}
+.rd-doc thead th{position:sticky; top:0; background:var(--paper-2); font-family:var(--cond); font-weight:700; font-size:.76rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--line-2); white-space:nowrap}
+.rd-doc tbody tr:last-child td{border-bottom:0}
+.rd-doc tbody tr:hover{background:rgba(126,226,168,.03)}
+.rd-doc td:first-child{color:var(--ink)}
+.rd-doc table.csv{font-family:var(--mono); font-size:13px}
+.rd-doc table.csv td{max-width:40ch}
+.rd-doc .csvn{font-family:var(--mono); font-size:.78rem; color:var(--muted); margin-bottom:.7rem}
+.rd-doc .rd-load{color:var(--muted); font-family:var(--mono); font-size:.85rem}
+.rd-doc .rd-err{color:var(--orange)}
+.rd-nav{max-width:92ch; margin:2.5rem auto 0; display:flex; justify-content:space-between; gap:1rem; border-top:1px solid var(--line); padding-top:1.1rem}
+.rd-nav button{cursor:pointer; background:none; border:0; padding:.5rem 0; max-width:46%; text-align:left;
+  font-family:var(--cond); font-weight:700; font-size:.88rem; letter-spacing:.04em; color:var(--muted); line-height:1.3}
+.rd-nav button:last-child{text-align:right}
+.rd-nav button:hover{color:var(--teal-ink)}
+.rd-nav button[hidden]{display:none}
+@media (max-width:620px){
+  .rd-bar{padding:.7rem 1rem}
+  .rd-doc{font-size:16px}
+  .rd-doc thead th{position:static; white-space:normal}
+}
+@media (prefers-reduced-motion:reduce){.reader{backdrop-filter:none}}
 </style>
 </head>
 <body>
@@ -802,7 +861,7 @@ if(!still){var lt=0;(function loop(t){if((vis||run)&&t-lt>32){step(t);draw(t);lt
 <main class="col">
   <div class="secthead">
     <h2>The document set</h2>
-    <p>Everything above rests on documents, so the documents are here in full rather than described. Fourteen policies, ten procedures, the ISMS core documents required by clauses 4 to 10, the governance records, the registers and the complete audit file. Each one carries an owner, an approver, an approval date and a review date, and every link below opens the document itself.</p>
+    <p>Everything above rests on documents, so the documents are here in full rather than described. Fourteen policies, ten procedures, the ISMS core documents required by clauses 4 to 10, the governance records, the registers and the complete audit file. Each one carries an owner, an approver, an approval date and a review date, and every link below opens the document right here, rendered from the repository. Arrow keys move between documents, Escape closes.</p>
   </div>
   <div class="method">
     <p><b>Document control, clause 7.5.</b> The register is generated from the documents themselves, so a document that exists and is unlisted cannot occur, and a listed document that has been deleted fails the build. Every change goes through a pull request and a passing validator run.</p>
@@ -1074,13 +1133,21 @@ $("ctlgrid").addEventListener("click",function(e){
   var b=e.target.closest("[data-c]");if(!b)return;
   var k=b.getAttribute("data-c");selCtl(k===curC?null:k);
 });
+function policyLabel(p){
+  /* a control may be governed by more than one document, so each reference is resolved
+     on its own rather than the whole string being used as one key */
+  return String(p).split(/\s*,\s*/).filter(Boolean).map(function(k){
+    var n=window.POLICIES[k];
+    return esc(k)+(n?" "+esc(n):"");
+  }).join("<br>");
+}
 function renderCtl(k){
   var c=null;C.forEach(function(x){if(x.i===k)c=x});
   if(!c){pCtl.innerHTML=CTL_INTRO;return}
   pCtl.innerHTML='<h2>A.'+esc(c.i)+" "+esc(c.n)+'</h2>'+
     '<p class="kicker">'+(c.s==="impl"||c.s==="inherited"?esc(STATUS[c.s]):'<em>'+esc(STATUS[c.s])+'</em>')+(c.cd?" · Touches client data":"")+'</p>'+
     '<h3>How it is implemented here</h3><p>'+esc(c.x)+'</p>'+
-    '<h3>Governing policy</h3><p class="meta">'+esc(c.p)+" "+esc(window.POLICIES[c.p])+'</p>'+
+    '<h3>Governing policy</h3><p class="meta">'+policyLabel(c.p)+'</p>'+
     '<h3>Evidence</h3><p class="meta">'+esc(c.e)+'</p>'+
     '<h3>Control owner</h3><p class="meta">'+esc(c.o)+'</p>';
   pCtl.appendChild(closer(function(){selCtl(null,true)}));
@@ -1293,66 +1360,70 @@ function drawChk(){
 drawChk();
 
 /* ---------- 7. the document set ---------- */
-var REPO="https://github.com/shubhamvir/shubhamvir.github.io/blob/main/afraid-ai/docs/";
+var REPO_BASE="https://github.com/shubhamvir/shubhamvir.github.io/blob/main/";
+var REPO_ROOT=REPO_BASE+"afraid-ai/";
 var DOCS=[
+ {g:"Start here",d:[
+  ["README.md","Read me first","What the kit is, the scenario, what is in it, how the pieces fit together, and the limitations"],
+  ["LICENSE","MIT Licence","Reuse and adapt the documents, the registers and the tooling, keeping the copyright and licence notice"]]},
  {g:"ISMS core, clauses 4 to 10",d:[
-  ["isms/00-company-profile.md","Company profile","Who Afraid AI is, what it sells and why its security is six other organisations\u2019 security"],
-  ["isms/AAI-ISMS-01-context.md","AAI-ISMS-01 Context of the organisation","Clauses 4.1, 4.2 and 4.4. Fourteen issues and eight interested parties, each traced to a risk or a control"],
-  ["isms/AAI-ISMS-02-scope.md","AAI-ISMS-02 ISMS scope statement","Clause 4.3. Boundaries, the seven interfaces with client organisations, and what is deliberately out of scope"],
-  ["isms/AAI-RSK-01-methodology.md","AAI-RSK-01 Risk assessment and treatment methodology","Clauses 6.1.2 and 6.1.3. The 5 by 5 scale, the appetite, and why residual is scored against the control as it actually works"],
-  ["document-register.md","Document register","Clause 7.5. Generated from the documents themselves, so an unlisted document cannot exist"]]},
+  ["docs/isms/00-company-profile.md","Company profile","Who Afraid AI is, what it sells and why its security is six other organisations\u2019 security"],
+  ["docs/isms/AAI-ISMS-01-context.md","AAI-ISMS-01 Context of the organisation","Clauses 4.1, 4.2 and 4.4. Fourteen issues and eight interested parties, each traced to a risk or a control"],
+  ["docs/isms/AAI-ISMS-02-scope.md","AAI-ISMS-02 ISMS scope statement","Clause 4.3. Boundaries, the seven interfaces with client organisations, and what is deliberately out of scope"],
+  ["docs/isms/AAI-RSK-01-methodology.md","AAI-RSK-01 Risk assessment and treatment methodology","Clauses 6.1.2 and 6.1.3. The 5 by 5 scale, the appetite, and why residual is scored against the control as it actually works"],
+  ["docs/document-register.md","Document register","Clause 7.5. Generated from the documents themselves, so an unlisted document cannot exist"]]},
  {g:"Registers",d:[
-  ["registers/AAI-RSK-02-asset-inventory.md","AAI-RSK-02 Information asset inventory","Fifteen asset groups with owner, custodian, classification, retention and linked risks"],
-  ["registers/AAI-RSK-03-risk-register.md","AAI-RSK-03 Risk register","Twenty-five risks, inherent and residual, with the threat, the controls and the owner"],
-  ["registers/AAI-RSK-04-treatment-plan.md","AAI-RSK-04 Risk treatment plan and acceptance","Clauses 6.1.3 and 8.3. Grouped by treatment option, with the three above appetite set out separately"],
-  ["registers/AAI-SOA-01-statement-of-applicability.md","AAI-SOA-01 Statement of Applicability","All 93 Annex A controls with status, implementation, governing document, evidence and the risks each treats"]]},
+  ["docs/registers/AAI-RSK-02-asset-inventory.md","AAI-RSK-02 Information asset inventory","Fifteen asset groups with owner, custodian, classification, retention and linked risks"],
+  ["docs/registers/AAI-RSK-03-risk-register.md","AAI-RSK-03 Risk register","Twenty-five risks, inherent and residual, with the threat, the controls and the owner"],
+  ["docs/registers/AAI-RSK-04-treatment-plan.md","AAI-RSK-04 Risk treatment plan and acceptance","Clauses 6.1.3 and 8.3. Grouped by treatment option, with the three above appetite set out separately"],
+  ["docs/registers/AAI-SOA-01-statement-of-applicability.md","AAI-SOA-01 Statement of Applicability","All 93 Annex A controls with status, implementation, governing document, evidence and the risks each treats"]]},
  {g:"Policies, fourteen",d:[
-  ["policies/P-01.md","P-01 Information Security Policy","The board\u2019s commitment and the framework every other document sits under"],
-  ["policies/P-02.md","P-02 Acceptable Use Policy","Devices, client material, and the position on consumer AI tools"],
-  ["policies/P-03.md","P-03 Access Control Policy","No standing privilege, anywhere, internal or at a client"],
-  ["policies/P-04.md","P-04 Asset Management and Classification Policy","Four classification levels and the rule that client material is never Internal"],
-  ["policies/P-05.md","P-05 Cryptography and Key Management Policy","Per-client data keys, hardware-backed release signing, and no key export for anyone"],
-  ["policies/P-06.md","P-06 Secure Development Policy","Threat models, second reviewers, SBOMs, and security requirements written into the contract"],
-  ["policies/P-07.md","P-07 Client Engagement Security Policy","The engagement lifecycle, which is where a consultancy\u2019s security actually succeeds or fails"],
-  ["policies/P-08.md","P-08 Supplier and Subcontractor Security Policy","Tiered by access rather than by procurement route, which is the rule NC-03 exists because of"],
-  ["policies/P-09.md","P-09 Incident Response Policy","Severity model, blameless reporting, and client notification read per contract"],
-  ["policies/P-10.md","P-10 Business Continuity and DR Policy","Recovery objectives agreed with clients, and controls that stay in force while degraded"],
-  ["policies/P-11.md","P-11 Logging and Monitoring Policy","Append-only logs, session recording, and retention derived per client from the contract"],
-  ["policies/P-12.md","P-12 Human Resources Security Policy","Screening, training before client access, and what survives termination"],
-  ["policies/P-13.md","P-13 Physical and Environmental Security Policy","Deliberately short: one office, no client data on site, most controls inherited"],
-  ["policies/P-14.md","P-14 Compliance and Legal Policy","GDPR in both roles, contractual obligations, and the legal register"]]},
+  ["docs/policies/P-01.md","P-01 Information Security Policy","The board\u2019s commitment and the framework every other document sits under"],
+  ["docs/policies/P-02.md","P-02 Acceptable Use Policy","Devices, client material, and the position on consumer AI tools"],
+  ["docs/policies/P-03.md","P-03 Access Control Policy","No standing privilege, anywhere, internal or at a client"],
+  ["docs/policies/P-04.md","P-04 Asset Management and Classification Policy","Four classification levels and the rule that client material is never Internal"],
+  ["docs/policies/P-05.md","P-05 Cryptography and Key Management Policy","Per-client data keys, hardware-backed release signing, and no key export for anyone"],
+  ["docs/policies/P-06.md","P-06 Secure Development Policy","Threat models, second reviewers, SBOMs, and security requirements written into the contract"],
+  ["docs/policies/P-07.md","P-07 Client Engagement Security Policy","The engagement lifecycle, which is where a consultancy\u2019s security actually succeeds or fails"],
+  ["docs/policies/P-08.md","P-08 Supplier and Subcontractor Security Policy","Tiered by access rather than by procurement route, which is the rule NC-03 exists because of"],
+  ["docs/policies/P-09.md","P-09 Incident Response Policy","Severity model, blameless reporting, and client notification read per contract"],
+  ["docs/policies/P-10.md","P-10 Business Continuity and DR Policy","Recovery objectives agreed with clients, and controls that stay in force while degraded"],
+  ["docs/policies/P-11.md","P-11 Logging and Monitoring Policy","Append-only logs, session recording, and retention derived per client from the contract"],
+  ["docs/policies/P-12.md","P-12 Human Resources Security Policy","Screening, training before client access, and what survives termination"],
+  ["docs/policies/P-13.md","P-13 Physical and Environmental Security Policy","Deliberately short: one office, no client data on site, most controls inherited"],
+  ["docs/policies/P-14.md","P-14 Compliance and Legal Policy","GDPR in both roles, contractual obligations, and the legal register"]]},
  {g:"Procedures, ten",d:[
-  ["procedures/PR-01.md","PR-01 Engagement onboarding","Creates the engagement record that every delivery entitlement derives from"],
-  ["procedures/PR-02.md","PR-02 Engagement closure and data destruction","Tracks client-side revocation to written confirmation. This is the corrective action for NC-01"],
-  ["procedures/PR-03.md","PR-03 Privileged access checkout, Gate C","Live engagement, someone else approves, time boxed, recorded in full"],
-  ["procedures/PR-04.md","PR-04 Test data masking, Gate B","Synthetic first, masking as the fallback, and a verification job that fails closed"],
-  ["procedures/PR-05.md","PR-05 Release build, signing and handover, Gate A","Review, scan, sign, SBOM, and the client\u2019s own change approval"],
-  ["procedures/PR-06.md","PR-06 Joiner, mover and leaver","A move is a leaver and a joiner, in that order, because accumulated access is how people end up with too much"],
-  ["procedures/PR-07.md","PR-07 Access review","Monthly in the delivery zone, quarterly in corporate, with reviews returned when they arrive all-keep and no reasons"],
-  ["procedures/PR-08.md","PR-08 Incident response","Separated roles, a clock log, evidence holds, and notification windows read per client"],
-  ["procedures/PR-09.md","PR-09 Backup and restore testing","Proves the company can restore, which is a different claim from the backup job succeeding"],
-  ["procedures/PR-10.md","PR-10 Vulnerability and patch management","Separate timelines for internal systems and for software already delivered to clients"]]},
+  ["docs/procedures/PR-01.md","PR-01 Engagement onboarding","Creates the engagement record that every delivery entitlement derives from"],
+  ["docs/procedures/PR-02.md","PR-02 Engagement closure and data destruction","Tracks client-side revocation to written confirmation. This is the corrective action for NC-01"],
+  ["docs/procedures/PR-03.md","PR-03 Privileged access checkout, Gate C","Live engagement, someone else approves, time boxed, recorded in full"],
+  ["docs/procedures/PR-04.md","PR-04 Test data masking, Gate B","Synthetic first, masking as the fallback, and a verification job that fails closed"],
+  ["docs/procedures/PR-05.md","PR-05 Release build, signing and handover, Gate A","Review, scan, sign, SBOM, and the client\u2019s own change approval"],
+  ["docs/procedures/PR-06.md","PR-06 Joiner, mover and leaver","A move is a leaver and a joiner, in that order, because accumulated access is how people end up with too much"],
+  ["docs/procedures/PR-07.md","PR-07 Access review","Monthly in the delivery zone, quarterly in corporate, with reviews returned when they arrive all-keep and no reasons"],
+  ["docs/procedures/PR-08.md","PR-08 Incident response","Separated roles, a clock log, evidence holds, and notification windows read per client"],
+  ["docs/procedures/PR-09.md","PR-09 Backup and restore testing","Proves the company can restore, which is a different claim from the backup job succeeding"],
+  ["docs/procedures/PR-10.md","PR-10 Vulnerability and patch management","Separate timelines for internal systems and for software already delivered to clients"]]},
  {g:"Governance and architecture",d:[
-  ["governance/raci.md","Security RACI","Who is accountable for each control, and why a five-person function works at 200 staff"],
-  ["governance/legal-register.md","Legal and contractual register","Six statutory obligations and nine contractual ones, each with the controls that meet it"],
-  ["governance/ropa.md","Record of processing activities","Controller and processor roles kept apart, because the obligations differ"],
-  ["governance/soa-exclusions.md","SoA exclusions and inherited controls","The justification for every control not recorded as implemented"],
-  ["governance/metrics.md","Security objectives and metrics","Ten objectives with targets and actuals, four of them missed"],
-  ["architecture/zones.md","Zone architecture","The three zones and three gates, and the residual weaknesses no architecture can fix"]]},
+  ["docs/governance/raci.md","Security RACI","Who is accountable for each control, and why a five-person function works at 200 staff"],
+  ["docs/governance/legal-register.md","Legal and contractual register","Six statutory obligations and nine contractual ones, each with the controls that meet it"],
+  ["docs/governance/ropa.md","Record of processing activities","Controller and processor roles kept apart, because the obligations differ"],
+  ["docs/governance/soa-exclusions.md","SoA exclusions and inherited controls","The justification for every control not recorded as implemented"],
+  ["docs/governance/metrics.md","Security objectives and metrics","Ten objectives with targets and actuals, four of them missed"],
+  ["docs/architecture/zones.md","Zone architecture","The three zones and three gates, and the residual weaknesses no architecture can fix"]]},
  {g:"The audit file",d:[
-  ["audit/AAI-AUD-01-programme.md","AAI-AUD-01 Internal audit programme and plans","Clause 9.2. Six themed audits a year, weighted by consequence, with the plan for each"],
-  ["audit/AAI-AUD-02-checklist.md","AAI-AUD-02 Completed audit checklist","Seventy-eight requirements with method, population, sample and evidence"],
-  ["audit/AAI-AUD-03-report.md","AAI-AUD-03 Internal audit report","Clause 9.2.2. The opinion, the findings, what was found working, and the scope limitations"],
-  ["audit/AAI-AUD-04-nonconformity-log.md","AAI-AUD-04 Nonconformity and corrective action log","Clause 10.2. Nine findings, seven open, two past due"],
-  ["audit/findings/NC-01.md","NC-01 Client access outlives the engagement","Major. The finding that stands between this ISMS and certification"],
-  ["audit/evidence/access-review-2026-Q4.md","Access review evidence pack, Q4 2026","A re-performable pack: the extracts, the decisions, the rejected reviews and the post-review reconciliation"]]},
+  ["docs/audit/AAI-AUD-01-programme.md","AAI-AUD-01 Internal audit programme and plans","Clause 9.2. Six themed audits a year, weighted by consequence, with the plan for each"],
+  ["docs/audit/AAI-AUD-02-checklist.md","AAI-AUD-02 Completed audit checklist","Seventy-eight requirements with method, population, sample and evidence"],
+  ["docs/audit/AAI-AUD-03-report.md","AAI-AUD-03 Internal audit report","Clause 9.2.2. The opinion, the findings, what was found working, and the scope limitations"],
+  ["docs/audit/AAI-AUD-04-nonconformity-log.md","AAI-AUD-04 Nonconformity and corrective action log","Clause 10.2. Nine findings, seven open, two past due"],
+  ["docs/audit/findings/NC-01.md","NC-01 Client access outlives the engagement","Major. The finding that stands between this ISMS and certification"],
+  ["docs/audit/evidence/access-review-2026-Q4.md","Access review evidence pack, Q4 2026","A re-performable pack: the extracts, the decisions, the rejected reviews and the post-review reconciliation"]]},
  {g:"Machine-readable",d:[
-  ["registers/asset-inventory.csv","asset-inventory.csv","The inventory as data"],
-  ["registers/risk-register.csv","risk-register.csv","The register as data, with inherent and residual scores and ratings"],
-  ["registers/statement-of-applicability.csv","statement-of-applicability.csv","All 93 controls as data"],
-  ["registers/audit-checklist.csv","audit-checklist.csv","Every checklist line as data"],
-  ["registers/nonconformity-log.csv","nonconformity-log.csv","The findings as data"],
-  ["document-register.csv","document-register.csv","Every controlled document with its owner, approval and review date"]]}
+  ["docs/registers/asset-inventory.csv","asset-inventory.csv","The inventory as data"],
+  ["docs/registers/risk-register.csv","risk-register.csv","The register as data, with inherent and residual scores and ratings"],
+  ["docs/registers/statement-of-applicability.csv","statement-of-applicability.csv","All 93 controls as data"],
+  ["docs/registers/audit-checklist.csv","audit-checklist.csv","Every checklist line as data"],
+  ["docs/registers/nonconformity-log.csv","nonconformity-log.csv","The findings as data"],
+  ["docs/document-register.csv","document-register.csv","Every controlled document with its owner, approval and review date"]]}
 ];
 var DOC_INTRO='<div class="intro"><h2>Why the documents are here in full</h2>'+
 '<p class="kicker">Every link opens the document itself. Nothing here is a summary of something held elsewhere.</p>'+
@@ -1364,9 +1435,9 @@ var DOC_INTRO='<div class="intro"><h2>Why the documents are here in full</h2>'+
   $("docgrid").innerHTML=DOCS.map(function(sec){
     n+=sec.d.length;
     return '<div class="docsec"><h4>'+esc(sec.g)+'</h4>'+sec.d.map(function(x){
-      return '<a class="doc" href="'+REPO+x[0]+'" target="_blank" rel="noopener">'+
+      return '<a class="doc" href="#doc/'+x[0]+'" data-doc="'+x[0]+'">'+
         '<span class="dt">'+esc(x[1])+'</span><span class="dd">'+esc(x[2])+'</span>'+
-        '<span class="dk">'+(x[0].slice(-4)===".csv"?"CSV":"Document")+'</span></a>'
+        '<span class="dk">'+(x[0].slice(-4)===".csv"?"CSV":x[0]==="LICENSE"?"Licence":"Document")+'</span></a>'
     }).join("")+'</div>'
   }).join("");
   $("dcount").textContent=n+" documents and data files, all of them readable in full";
@@ -1383,8 +1454,253 @@ var DOC_INTRO='<div class="intro"><h2>Why the documents are here in full</h2>'+
   ].map(function(s){return '<div><h4>'+esc(s.n)+'</h4><p>'+esc(s.d)+'</p></div>'}).join("");
 })();
 
+/* ---------- 8. the document reader ---------- */
+/* Documents are fetched from this site and rendered in place. No third-party library:
+   the document set uses a small, known subset of Markdown, so the renderer covers
+   exactly that subset and nothing else. */
+var RD={el:null,body:null,ttl:null,path:null,raw:null,prev:null,next:null,opener:null,order:[],cur:-1};
+
+function mdEsc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+
+/* Resolves a link relative to the document holding it. "up" counts the levels the path
+   climbed above afraid-ai/, so a link such as ../.github/... points at the repository root
+   rather than at a folder inside afraid-ai that does not exist. */
+function resolvePath(base,href){
+  var trail=/\/$/.test(href);
+  var dir=base.replace(/[^/]*$/,""), parts=(dir+href).split("/"), out=[], up=0;
+  parts.forEach(function(p){
+    if(p===".."){if(out.length){out.pop()}else{up++}}
+    else if(p!=="."&&p!==""){out.push(p)}
+  });
+  return {p:out.join("/")+(trail?"/":""),up:up};
+}
+function ghUrl(rp){return rp.up?REPO_BASE+rp.p:REPO_ROOT+rp.p}
+function isReadable(path){return /\.(md|csv)$/.test(path)||path==="LICENSE"}
+
+function mdInline(s,base){
+  var t=mdEsc(s);
+  t=t.replace(/`([^`]+)`/g,function(m,c){return "<code>"+c+"</code>"});
+  t=t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  t=t.replace(/\[([^\]]+)\]\(([^)]+)\)/g,function(m,txt,url){
+    if(url.charAt(0)==="#")return '<a href="'+url+'" data-jump="1">'+txt+"</a>";
+    if(/^https?:/.test(url))return '<a href="'+url+'" target="_blank" rel="noopener">'+txt+" \u2197</a>";
+    var rp=resolvePath(base,url);
+    if(!rp.up&&isReadable(rp.p))return '<a href="#doc/'+rp.p+'" data-doc="'+rp.p+'">'+txt+"</a>";
+    return '<a href="'+ghUrl(rp)+'" target="_blank" rel="noopener">'+txt+" \u2197</a>";
+  });
+  return t;
+}
+
+function mdTable(rows,base){
+  var head=rows[0],body=rows.slice(2);
+  function cells(r){
+    var c=r.trim().replace(/^\|/,"").replace(/\|$/,"").split("|");
+    return c.map(function(x){return x.trim()});
+  }
+  var h=cells(head), blank=h.every(function(x){return x===""});
+  var out='<div class="tw"><table>';
+  if(!blank){
+    out+="<thead><tr>"+h.map(function(x){return "<th>"+mdInline(x,base)+"</th>"}).join("")+"</tr></thead>";
+  }
+  out+="<tbody>"+body.map(function(r){
+    return "<tr>"+cells(r).map(function(x){return "<td>"+mdInline(x,base)+"</td>"}).join("")+"</tr>";
+  }).join("")+"</tbody></table></div>";
+  return out;
+}
+
+function mdToHtml(src,base){
+  var L=src.replace(/\r/g,"").split("\n"), out=[], i=0;
+  function isTableSep(s){return /^\|[\s\-:|]+\|$/.test(s.trim())}
+  while(i<L.length){
+    var l=L[i];
+    if(/^```/.test(l)){
+      var buf=[];i++;
+      while(i<L.length&&!/^```/.test(L[i])){buf.push(L[i]);i++}
+      i++;
+      out.push("<pre><code>"+mdEsc(buf.join("\n"))+"</code></pre>");
+      continue;
+    }
+    var hm=l.match(/^(#{1,6})\s+(.*)$/);
+    if(hm){
+      var lv=hm[1].length;
+      out.push("<h"+lv+">"+mdInline(hm[2],base)+"</h"+lv+">");
+      i++;continue;
+    }
+    if(l.charAt(0)==="|"&&i+1<L.length&&isTableSep(L[i+1])){
+      var rows=[];
+      while(i<L.length&&L[i].charAt(0)==="|"){rows.push(L[i]);i++}
+      out.push(mdTable(rows,base));
+      continue;
+    }
+    if(/^>\s?/.test(l)){
+      var q=[];
+      while(i<L.length&&/^>\s?/.test(L[i])){q.push(L[i].replace(/^>\s?/,""));i++}
+      out.push("<blockquote>"+mdToHtml(q.join("\n"),base)+"</blockquote>");
+      continue;
+    }
+    if(/^\s*\d+\.\s+/.test(l)){
+      var oi=[];
+      while(i<L.length&&/^\s*\d+\.\s+/.test(L[i])){
+        var txt=L[i].replace(/^\s*\d+\.\s+/,"");i++;
+        while(i<L.length&&/^\s{3,}\S/.test(L[i])&&!/^\s*\d+\.\s+/.test(L[i])){txt+=" "+L[i].trim();i++}
+        oi.push("<li>"+mdInline(txt,base)+"</li>");
+      }
+      out.push("<ol>"+oi.join("")+"</ol>");
+      continue;
+    }
+    if(/^\s*-\s+/.test(l)){
+      var ui=[];
+      while(i<L.length&&/^\s*-\s+/.test(L[i])){
+        var tx=L[i].replace(/^\s*-\s+/,"");i++;
+        while(i<L.length&&/^\s{2,}\S/.test(L[i])&&!/^\s*-\s+/.test(L[i])){tx+=" "+L[i].trim();i++}
+        ui.push("<li>"+mdInline(tx,base)+"</li>");
+      }
+      out.push("<ul>"+ui.join("")+"</ul>");
+      continue;
+    }
+    if(l.trim()===""){i++;continue}
+    var p=[];
+    while(i<L.length&&L[i].trim()!==""&&!/^(#{1,6}\s|>\s?|\||```)/.test(L[i])&&!/^\s*(-|\d+\.)\s+/.test(L[i])){
+      p.push(L[i]);i++;
+    }
+    if(p.length)out.push("<p>"+mdInline(p.join(" "),base)+"</p>");
+    else i++;
+  }
+  return out.join("\n");
+}
+
+function csvToHtml(src){
+  var rows=[],cur=[],f="",q=false;
+  for(var i=0;i<src.length;i++){
+    var c=src[i];
+    if(q){
+      if(c==='"'&&src[i+1]==='"'){f+='"';i++}
+      else if(c==='"'){q=false}
+      else{f+=c}
+    }else{
+      if(c==='"'){q=true}
+      else if(c===","){cur.push(f);f=""}
+      else if(c==="\n"){cur.push(f);rows.push(cur);cur=[];f=""}
+      else if(c!=="\r"){f+=c}
+    }
+  }
+  if(f!==""||cur.length){cur.push(f);rows.push(cur)}
+  rows=rows.filter(function(r){return r.length>1||r[0]!==""});
+  if(!rows.length)return "<p>Empty file.</p>";
+  var head=rows[0],body=rows.slice(1);
+  return '<p class="csvn">'+body.length+" rows, "+head.length+" columns. Values are shown exactly as the file holds them.</p>"+
+    '<div class="tw"><table class="csv"><thead><tr>'+head.map(function(h){return "<th>"+mdEsc(h)+"</th>"}).join("")+
+    "</tr></thead><tbody>"+body.map(function(r){
+      return "<tr>"+r.map(function(c){return "<td>"+mdEsc(c)+"</td>"}).join("")+"</tr>";
+    }).join("")+"</tbody></table></div>";
+}
+
+function buildReader(){
+  var d=document.createElement("div");
+  d.className="reader";d.id="reader";d.setAttribute("role","dialog");
+  d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","rd-ttl");d.hidden=true;
+  d.innerHTML=
+    '<div class="rd-bar">'+
+      '<div class="rd-id"><h2 id="rd-ttl"></h2><p class="rd-path"></p></div>'+
+      '<div class="rd-acts">'+
+        '<a class="rd-raw" target="_blank" rel="noopener">Raw on GitHub \u2197</a>'+
+        '<button type="button" class="rd-x" aria-label="Close the document">Close</button>'+
+      '</div>'+
+    '</div>'+
+    '<div class="rd-body" tabindex="-1"><div class="rd-doc"></div>'+
+      '<nav class="rd-nav"><button type="button" class="rd-prev"></button><button type="button" class="rd-next"></button></nav>'+
+    '</div>';
+  document.body.appendChild(d);
+  RD.el=d;RD.body=d.querySelector(".rd-body");RD.doc=d.querySelector(".rd-doc");
+  RD.ttl=d.querySelector("#rd-ttl");RD.pathEl=d.querySelector(".rd-path");
+  RD.raw=d.querySelector(".rd-raw");RD.prev=d.querySelector(".rd-prev");RD.next=d.querySelector(".rd-next");
+  d.querySelector(".rd-x").addEventListener("click",function(){closeDoc()});
+  d.addEventListener("click",function(e){if(e.target===d)closeDoc()});
+  RD.prev.addEventListener("click",function(){if(RD.cur>0)openDoc(RD.order[RD.cur-1].p)});
+  RD.next.addEventListener("click",function(){if(RD.cur<RD.order.length-1)openDoc(RD.order[RD.cur+1].p)});
+  RD.doc.addEventListener("click",function(e){
+    var a=e.target.closest("a");if(!a)return;
+    if(a.hasAttribute("data-doc")){e.preventDefault();openDoc(a.getAttribute("data-doc"));return}
+    if(a.hasAttribute("data-jump")){e.preventDefault();var hh=a.getAttribute("href");closeDoc();location.hash=hh;route();}
+  });
+}
+
+function closeDoc(){
+  if(!RD.el||RD.el.hidden)return;
+  RD.el.hidden=true;
+  document.documentElement.classList.remove("rd-open");
+  RD.cur=-1;
+  setHash("docs");
+  if(RD.opener&&document.contains(RD.opener)){RD.opener.focus();RD.opener=null}
+}
+
+function openDoc(p,opener){
+  if(!RD.el)buildReader();
+  if(opener)RD.opener=opener;
+  var meta=null;RD.order.forEach(function(x,ix){if(x.p===p){meta=x;RD.cur=ix}});
+  RD.el.hidden=false;
+  document.documentElement.classList.add("rd-open");
+  RD.ttl.textContent=meta?meta.t:p.split("/").pop();
+  RD.pathEl.textContent="afraid-ai/"+p;
+  RD.raw.href=REPO_ROOT+p;
+  RD.prev.textContent=RD.cur>0?"\u2190 "+RD.order[RD.cur-1].t:"";
+  RD.prev.hidden=!(RD.cur>0);
+  RD.next.textContent=(RD.cur>-1&&RD.cur<RD.order.length-1)?RD.order[RD.cur+1].t+" \u2192":"";
+  RD.next.hidden=!(RD.cur>-1&&RD.cur<RD.order.length-1);
+  RD.doc.innerHTML='<p class="rd-load">Loading '+esc(p)+"\u2026</p>";
+  RD.body.scrollTop=0;RD.body.focus();
+  setHash("doc/"+p);
+  fetch(p,{cache:"no-cache"}).then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.text();
+  }).then(function(txt){
+    if(RD.el.hidden)return;
+    RD.doc.innerHTML=/\.csv$/.test(p)?csvToHtml(txt)
+      :/\.md$/.test(p)?mdToHtml(txt,p)
+      :"<pre class=\"plain\">"+mdEsc(txt)+"</pre>";
+    var h1=RD.doc.querySelector("h1");
+    if(h1){RD.ttl.textContent=h1.textContent;h1.remove()}
+    RD.body.scrollTop=0;
+  }).catch(function(err){
+    RD.doc.innerHTML='<p class="rd-err">This document could not be loaded here ('+esc(String(err.message||err))+
+      '). It is in the repository, and the <b>Raw on GitHub</b> link above opens it.</p>';
+  });
+}
+
+(function wireReader(){
+  DOCS.forEach(function(sec){sec.d.forEach(function(x){RD.order.push({p:x[0],t:x[1]})})});
+  $("docgrid").addEventListener("click",function(e){
+    var a=e.target.closest("a.doc");if(!a)return;
+    e.preventDefault();
+    openDoc(a.getAttribute("data-doc"),a);
+  });
+  document.addEventListener("keydown",function(e){
+    if(!RD.el||RD.el.hidden)return;
+    if(e.key==="Escape"){e.stopPropagation();closeDoc()}
+    else if(e.key==="ArrowLeft"&&RD.cur>0){openDoc(RD.order[RD.cur-1].p)}
+    else if(e.key==="ArrowRight"&&RD.cur>-1&&RD.cur<RD.order.length-1){openDoc(RD.order[RD.cur+1].p)}
+  },true);
+})();
+
+/* The section picker is sticky under the nav and wraps to more rows on narrow screens,
+   so its height is measured rather than assumed: the detail panel sticks below it. */
+(function trackSecbar(){
+  var bar=document.querySelector(".secbar");
+  if(!bar)return;
+  function set(){
+    var h=Math.round(bar.getBoundingClientRect().height);
+    document.documentElement.style.setProperty("--secbarh",h+"px");
+  }
+  set();
+  addEventListener("resize",function(){clearTimeout(set.t);set.t=setTimeout(set,120)});
+  addEventListener("load",set);
+  if(window.ResizeObserver)new ResizeObserver(set).observe(bar);
+})();
+
 function route(){
   var h=location.hash.slice(1);
+  if(h.indexOf("doc/")===0){showView("docs");openDoc(h.slice(4));return}
+  if(RD.el&&!RD.el.hidden)closeDoc();
   if(!h){showView("architecture");clearAll();return}
   if(VIEWS.indexOf(h)>=0){showView(h);clearAll();return}
   if(h.indexOf("a-")===0&&window.ARCH[h.slice(2)]){showView("architecture");selArch(h.slice(2));return}

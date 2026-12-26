@@ -281,10 +281,26 @@ footer{margin-top:40px; text-align:center; font:400 13px var(--mono); color:var(
 .mu .mu-b.pri,.mu .mu-i.big{background:#7ee2a8!important; border-color:#7ee2a8!important; color:#0f1a14!important}
 .mu .mu-k,.mu .mu-b,.mu .mu-pill{letter-spacing:.04em}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important; transition:none!important}}
+
+/* Dublin at night, behind the hero. Drawn in code at 4px pixels, same palette as the
+   8-bit design: Poolbeg chimneys, the moon, lit windows and the Liffey. */
+.sky{position:absolute; top:0; left:0; right:0; z-index:0; overflow:hidden; pointer-events:none;
+  opacity:.62;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16%,#000 93%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 16%,#000 93%,transparent 100%)}
+.sky canvas{position:absolute; left:0; bottom:0; width:100%; height:auto; display:block;
+  image-rendering:pixelated; image-rendering:crisp-edges}
+.menubar,main,footer,.skip{position:relative; z-index:1}
+/* the hero sits over the city rather than hiding it */
+#w-whoami{background:rgba(12,16,14,.80); backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px); border-color:var(--line2)}
+#w-whoami>.bar{background:rgba(27,35,31,.72)}
+@supports not (backdrop-filter:blur(2px)){#w-whoami{background:rgba(12,16,14,.93)}}
+@media (max-width:760px){.sky{opacity:.45} #w-whoami{background:rgba(12,16,14,.86)}}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="sky" id="sky" aria-hidden="true"><canvas id="skyc"></canvas></div>
 <header class="menubar"><div class="wrap">
   <a class="prompt" href="#w-whoami">shubham@dublin<span>:~$</span></a>
   <nav aria-label="Sections">
@@ -938,5 +954,94 @@ if(!still&&'IntersectionObserver' in window){var vo=new IntersectionObserver(fun
 })();
 </script>
 <script>(function(){var s=document.createElement("script");s.src="music.js?t="+Math.floor(Date.now()/60000);s.defer=true;document.body.appendChild(s);})();</script>
+
+<script>
+/* Dublin skyline, ported from the 8-bit design at retro/ and sized to the hero.
+   Deterministic layout from a fixed seed, so it is the same city on every visit. */
+(function(){
+  var box=document.getElementById('sky'), cv=document.getElementById('skyc');
+  if(!box||!cv)return;
+  var cx=cv.getContext('2d'); if(!cx)return;
+  var hero=document.getElementById('w-whoami');
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var PX=4, W=0,H=0,HZ=0,CH=0, stars=[], far=[], near=[], chim=[], moon=[0,0];
+  var SKY=['#1a1c2c','#1f2340','#29366f','#333c57'];
+  function px(c,x,y,w,h){cx.fillStyle=c;cx.fillRect(x,y,w||1,h||1)}
+
+  function build(){
+    var bw=box.clientWidth||innerWidth;
+    var bottom=hero?(hero.offsetTop+hero.offsetHeight):Math.round(innerHeight*0.9);
+    box.style.height=bottom+'px';
+    var bandH=Math.min(bottom,Math.round(innerHeight*0.95));
+    W=Math.max(80,Math.ceil(bw/PX));
+    H=Math.max(60,Math.ceil(bandH/PX));
+    HZ=H-Math.round(H*0.16);
+    cv.width=W;cv.height=H;
+    cv.style.height=(H*PX)+'px';
+    var seed=26; function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+    stars=[];far=[];near=[];chim=[];
+    var sn=Math.round(W*0.14);
+    for(var i=0;i<sn;i++)stars.push([Math.floor(rnd()*W),Math.floor(rnd()*(HZ-26)),rnd()]);
+    moon=[Math.round(W*0.84),Math.max(14,Math.round(H*0.16))];
+    var fb=Math.round(H*0.10),fr=Math.round(H*0.18);
+    for(var x=0;x<W;){var fw=6+Math.floor(rnd()*12),fh=fb+Math.floor(rnd()*fr);far.push([x,fw,fh]);x+=fw}
+    var nb=Math.round(H*0.08),nr=Math.round(H*0.26),tall=0;
+    for(x=0;x<W;){
+      var w=8+Math.floor(rnd()*16),h=nb+Math.floor(rnd()*nr),win=[];
+      if(h>tall)tall=h;
+      for(var wy=HZ-h+3;wy<HZ-2;wy+=4)for(var wx=x+2;wx<x+w-2;wx+=3)if(rnd()<.42)win.push([wx,wy,rnd()]);
+      near.push([x,w,h,win]);x+=w+(rnd()<.25?2:0);
+    }
+    CH=Math.round(tall*1.45);
+    var cbase=Math.round(W*0.10);
+    chim=[[cbase,0],[cbase+8,2]];
+  }
+
+  function draw(t){
+    for(var y=0;y<HZ;y++){
+      var b=Math.min(3,Math.floor(y/HZ*4)),f=(y/HZ*4)%1;
+      px(SKY[b],0,y,W,1);
+      if(f>.5&&b<3)for(var xx=y%2;xx<W;xx+=2)px(SKY[b+1],xx,y);
+    }
+    stars.forEach(function(s){
+      if(still||((Math.floor(t/400)+Math.floor(s[2]*9))%7!==0))px(s[2]>.8?'#f4f4f4':'#94b0c2',s[0],s[1]);
+    });
+    cx.fillStyle='#f4f4f4';
+    for(var dy=-6;dy<=6;dy++){var mw=Math.floor(Math.sqrt(36-dy*dy));cx.fillRect(moon[0]-mw,moon[1]+dy,mw*2+1,1)}
+    px('#94b0c2',moon[0]-3,moon[1]-2,2,2);px('#94b0c2',moon[0]+2,moon[1]+3,2,1);
+    far.forEach(function(b){px('#29366f',b[0],HZ-b[2],b[1],b[2])});
+    chim.forEach(function(c){
+      var top=HZ-CH+c[1];
+      for(var y=top;y<HZ;y++)px(Math.floor((y-top)/4)%2?'#f4f4f4':'#b13e53',c[0],y,4,1);
+      px('#1a1c2c',c[0],top,4,1);
+      if(still||Math.floor(t/600)%2)px('#ef7d57',c[0]+1,top-2,2,2);
+    });
+    near.forEach(function(b){
+      px('#1a1c2c',b[0],HZ-b[2],b[1],b[2]);
+      b[3].forEach(function(wn){
+        if(still||((Math.floor(t/1500)+Math.floor(wn[2]*13))%11!==0))px(wn[2]>.85?'#73eff7':'#ffcd75',wn[0],wn[1],1,2);
+      });
+    });
+    px('#29366f',0,HZ,W,H-HZ);
+    var off=still?0:Math.floor(t/180)%8;
+    for(var ry=HZ+2;ry<H;ry+=3)for(var rx=(ry*5+off)%8;rx<W;rx+=8+(ry%5))px(ry%2?'#3b5dc9':'#41a6f6',rx,ry,3,1);
+    near.forEach(function(b){
+      b[3].slice(0,3).forEach(function(wn){
+        if(still||((Math.floor(t/250)+Math.floor(wn[2]*7))%3))px('#ffcd75',wn[0],HZ+3+((HZ-wn[1])%12),1,1);
+      });
+    });
+  }
+
+  var vis=true,last=0,wide=0;
+  function refresh(){if(Math.abs((box.clientWidth||0)-wide)<2&&H)return;wide=box.clientWidth||0;build();draw(0)}
+  refresh();
+  addEventListener('resize',function(){clearTimeout(refresh.t);refresh.t=setTimeout(function(){wide=0;refresh()},180)});
+  addEventListener('load',function(){wide=0;refresh()});
+  if(!still){
+    if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(box);
+    (function loop(t){if(vis&&t-last>160){draw(t);last=t}requestAnimationFrame(loop)})(0);
+  }
+})();
+</script>
 </body>
 </html>

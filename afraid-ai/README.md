@@ -209,3 +209,17 @@ before relying on any of it.
 Clause references use ISO/IEC 27001:2022 numbering and Annex A controls are written A.x.y.
 
 Written by Shubham Virkar, Dublin, as portfolio work.
+
+## Licence
+
+The Afraid AI case study is released under the [MIT Licence](LICENSE). Reuse and adapt the documents,
+the registers and the tooling, including as templates for your own ISMS work, provided the copyright and
+licence notice are kept.
+
+The licence covers this folder only, meaning the case study material in `afraid-ai/` together with the
+`tools/` and `tests/` directories that build and check it. The rest of this repository, which is a personal
+portfolio site, is not covered.
+
+ISO/IEC 27001 is copyrighted by ISO and IEC and is not reproduced here. Annex A controls appear by number
+and title only and every requirement is paraphrased, so buy the standard to read the actual requirement and
+control text.
