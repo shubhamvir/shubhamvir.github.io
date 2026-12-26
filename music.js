@@ -6,7 +6,7 @@
      "youtube"   your YouTube playlist below. YouTube may show ads.
      "off"       no music feature at all.
    ===================================================================== */
-var MUSIC = "chiptune";
+var MUSIC = "youtube";
 
 /* Your YouTube playlist, used only when MUSIC is "youtube". */
 var PLAYLIST_LINK = "https://www.youtube.com/playlist?list=PLPInO8Ttk1WvKJWQYp6nlydvW_WT2QtmF";
