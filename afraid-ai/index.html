@@ -50,15 +50,21 @@ a:hover{color:var(--teal)}
 .back .refdes{width:38px; height:38px; display:grid; place-items:center; border:1.5px solid var(--ink); border-radius:50%; background:var(--card); font-family:var(--wide); font-weight:700; font-size:.85rem; letter-spacing:.04em}
 .back b{font-family:var(--cond); font-weight:700; font-size:1rem; letter-spacing:.08em; text-transform:uppercase}
 .back:hover b{color:var(--teal)}
-nav.tabs{display:flex; gap:1.6rem; overflow-x:auto; scrollbar-width:none; min-width:0}
-nav.tabs::-webkit-scrollbar{display:none}
-nav.tabs button{position:relative; cursor:pointer; padding:0; min-height:var(--navh); font-family:var(--cond); font-weight:700; font-size:1rem; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); white-space:nowrap}
-nav.tabs button:hover{color:var(--ink)}
-nav.tabs button[aria-selected="true"]{color:var(--ink)}
-nav.tabs button[aria-selected="true"]::after{content:""; position:absolute; left:0; right:0; bottom:-1px; height:3px; border-radius:3px 3px 0 0; background:var(--ink)}
-nav.tabs .n{display:inline-grid; place-items:center; width:20px; height:20px; margin-right:.45rem; border:1.5px solid currentColor; border-radius:50%; font-family:var(--mono); font-size:.68rem; letter-spacing:0; vertical-align:1px}
-@media (max-width:760px){.back b .lbl{display:none} nav.tabs{gap:1rem} nav.tabs .n,nav.tabs .long{display:none}}
-@media (max-width:420px){.back .refdes{display:none} nav.tabs{gap:.8rem} nav.tabs button{font-size:.92rem}}
+@media (max-width:420px){.back .refdes{display:none}}
+.secbar{position:sticky; top:calc(var(--navh) + env(safe-area-inset-top,0px)); z-index:15; margin:.4rem 0 1.4rem; padding:.7rem 0 .8rem; background:rgba(241,237,226,.96); border-bottom:1px solid var(--line)}
+.secbar .gutter{max-width:1600px; margin:0 auto}
+.sb-k{font-family:var(--cond); font-weight:700; font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:0 0 .55rem}
+nav.tabs{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.75rem}
+nav.tabs button{display:flex; align-items:center; gap:.75rem; min-height:60px; padding:.6rem .9rem; text-align:left; cursor:pointer; background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); color:var(--ink); font:inherit}
+nav.tabs button:hover{border-color:var(--ink)}
+nav.tabs button[aria-selected="true"]{background:var(--ink); border-color:var(--ink); color:var(--paper)}
+nav.tabs .n{flex:none; display:grid; place-items:center; width:30px; height:30px; border:1.5px solid currentColor; border-radius:50%; font-family:var(--mono); font-size:.85rem}
+nav.tabs .tx{display:flex; flex-direction:column; min-width:0}
+nav.tabs b{font-family:var(--cond); font-weight:700; font-size:1.05rem; line-height:1.15; letter-spacing:.06em; text-transform:uppercase}
+nav.tabs small{font-size:.82rem; line-height:1.3; color:var(--muted)}
+nav.tabs button[aria-selected="true"] small{color:#c9cfd5}
+@media (max-width:980px){nav.tabs small{display:none} nav.tabs button{min-height:52px}}
+@media (max-width:640px){.secbar{padding:.5rem 0 .55rem} .sb-k{display:none} nav.tabs{gap:.4rem} nav.tabs button{flex-direction:column; justify-content:center; gap:.25rem; min-height:56px; padding:.4rem .2rem; text-align:center} nav.tabs .n{width:24px; height:24px; font-size:.75rem} nav.tabs .tx{align-items:center} nav.tabs b{font-size:.82rem; letter-spacing:.04em} nav.tabs .lg{display:none}}
 
 /* title block */
 .masthead{max-width:1600px; margin:0 auto; padding-block:clamp(1.8rem,4vw,3rem) 1.5rem}
@@ -253,12 +259,6 @@ footer p{margin:0 0 .4rem; max-width:80ch; font-size:15px; color:var(--muted)}
 <header class="edge">
   <div class="gutter">
     <a class="back" href="/" aria-label="Back to Shubham Virkar's portfolio"><span class="refdes">SV</span><b><span aria-hidden="true">&larr;</span> <span class="lbl">Portfolio</span></b></a>
-    <nav class="tabs" role="tablist" aria-label="Case study sections">
-      <button role="tab" id="tab-architecture" aria-controls="v-architecture" aria-selected="true"><span class="n">1</span>Architecture</button>
-      <button role="tab" id="tab-risk" aria-controls="v-risk" aria-selected="false"><span class="n">2</span>Risk<span class="long"> register</span></button>
-      <button role="tab" id="tab-controls" aria-controls="v-controls" aria-selected="false"><span class="n">3</span>Controls</button>
-      <button role="tab" id="tab-audit" aria-controls="v-audit" aria-selected="false"><span class="n">4</span><span class="long">Internal </span>audit</button>
-    </nav>
   </div>
 </header>
 
@@ -566,6 +566,17 @@ if(!still){var lt=0;(function loop(t){if((vis||run)&&t-lt>32){step(t);draw(t);lt
 });
 </script>
 <!-- /scene8 -->
+<div class="secbar" id="sections">
+<div class="gutter">
+  <p class="sb-k">Explore the case study · pick a section</p>
+  <nav class="tabs" role="tablist" aria-label="Case study sections">
+    <button role="tab" id="tab-architecture" aria-controls="v-architecture" aria-selected="true"><span class="n">1</span><span class="tx"><b>Architecture</b><small>Three planes, three gates</small></span></button>
+    <button role="tab" id="tab-risk" aria-controls="v-risk" aria-selected="false"><span class="n">2</span><span class="tx"><b>Risk<span class="lg"> register</span></b><small>25 risks, scored and treated</small></span></button>
+    <button role="tab" id="tab-controls" aria-controls="v-controls" aria-selected="false"><span class="n">3</span><span class="tx"><b>Controls</b><small>All 93 Annex A controls</small></span></button>
+    <button role="tab" id="tab-audit" aria-controls="v-audit" aria-selected="false"><span class="n">4</span><span class="tx"><b><span class="lg">Internal </span>audit</b><small>9 findings from my own audit</small></span></button>
+  </nav>
+</div>
+</div>
 
 
 <div class="gutter">
@@ -733,7 +744,14 @@ function showView(v,push){
   });
   if(push)setHash(v);
 }
-VIEWS.forEach(function(n){$("tab-"+n).addEventListener("click",function(){showView(n,true);clearAll()})});
+function toSection(v){
+  var f=$("v-"+v), hd=document.querySelector(".edge"), bar=$("sections");
+  if(!f)return;
+  var off=(hd?hd.offsetHeight:0)+(bar&&getComputedStyle(bar).position==="sticky"?bar.offsetHeight:0)+12;
+  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({top:Math.max(0,f.getBoundingClientRect().top+window.pageYOffset-off),behavior:reduce?"auto":"smooth"});
+}
+VIEWS.forEach(function(n){$("tab-"+n).addEventListener("click",function(){showView(n,true);clearAll();toSection(n)})});
 
 function setHash(h){try{history.replaceState(null,"","#"+h)}catch(e){}}
 
