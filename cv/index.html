@@ -8,19 +8,19 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
 <style>
 /* CV on request: a short, funny OSINT lesson, then a request form. Same drafting-paper system as the main site. */
 :root{
-  color-scheme:light;
-  --paper:#f1ede2; --paper-2:#ebe6d8; --card:#fbf9f3; --line:#dbd4c3; --line-2:#c7bea9; --grid:rgba(40,46,52,.045);
-  --ink:#1e2630; --ink-2:#4f5963; --muted:#7d838a; --teal:#2aa99c; --teal-ink:#17675f; --teal-soft:rgba(42,169,156,.14);
-  --orange:#e2a13f; --red:#d4513b; --pass:#2f8f63;
-  --wide:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
-  --cond:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
-  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
-  --r:8px; --shadow:0 1px 0 rgba(30,38,48,.04),0 10px 24px -16px rgba(60,48,20,.35);
+  color-scheme:dark;
+  --paper:#101412; --paper-2:#0c100e; --card:#151b18; --line:#26332c; --line-2:#34453c; --grid:rgba(126,226,168,.035);
+  --ink:#e4ece7; --ink-2:#c2cfc8; --muted:#93a89c; --teal:#7ee2a8; --teal-ink:#7ee2a8; --teal-soft:rgba(126,226,168,.14);
+  --orange:#ffd166; --red:#ff6b6b; --pass:#7ee2a8;
+  --wide:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cond:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Fira Code",ui-monospace,Menlo,Consolas,monospace;
+  --r:12px; --shadow:0 24px 48px -28px rgba(0,0,0,.8);
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -44,8 +44,8 @@ h2{font:600 1.6rem/1.15 var(--wide); letter-spacing:.03em; text-transform:upperc
 .card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow)}
 
 /* recon report */
-.term{background:#1e2630; color:#dfe6ec; border-radius:10px; box-shadow:var(--shadow); overflow:hidden; margin-top:1.8rem}
-.term-bar{display:flex; align-items:center; gap:.45rem; padding:.7rem 1rem; background:#141a22; font:500 .8rem/1 var(--mono); color:#8e99a5}
+.term{background:#0c100e; color:#dfe6ec; border-radius:10px; box-shadow:var(--shadow); overflow:hidden; margin-top:1.8rem}
+.term-bar{display:flex; align-items:center; gap:.45rem; padding:.7rem 1rem; background:#1b231f; font:500 .8rem/1 var(--mono); color:#8e99a5}
 .term-bar i{width:11px; height:11px; border-radius:50%; background:#d4513b}
 .term-bar i:nth-child(2){background:#e2a13f}.term-bar i:nth-child(3){background:#2f8f63}
 .term-bar span{margin-left:.5rem}
@@ -63,7 +63,7 @@ h2{font:600 1.6rem/1.15 var(--wide); letter-spacing:.03em; text-transform:upperc
 .log .note{color:#8e99a5}
 .log .cur{display:inline-block; width:.6em; height:1.05em; vertical-align:-.15em; background:#dfe6ec; animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.replay{margin:0 1.2rem 1.1rem; font:600 .85rem/1 var(--cond); letter-spacing:.1em; text-transform:uppercase; color:#dfe6ec; background:none; border:1px solid #4f5963; border-radius:6px; padding:.6rem .9rem; cursor:pointer}
+.replay{margin:0 1.2rem 1.1rem; font:600 .85rem/1 var(--cond); letter-spacing:.1em; text-transform:uppercase; color:#dfe6ec; background:none; border:1px solid #c2cfc8; border-radius:6px; padding:.6rem .9rem; cursor:pointer}
 .replay:hover{border-color:var(--teal); color:#fff}
 
 /* attack cards */
@@ -73,7 +73,7 @@ h2{font:600 1.6rem/1.15 var(--wide); letter-spacing:.03em; text-transform:upperc
 .atk .ic{width:52px; height:52px; border-radius:8px; border:1px solid var(--line); background:var(--paper); display:grid; place-items:center}
 .atk .ic svg{width:28px; height:28px}
 .atk h3{font:700 1.15rem/1.15 var(--cond); letter-spacing:.05em; text-transform:uppercase}
-.atk .from{display:inline-block; margin:.35rem 0 .45rem; font:500 .78rem/1.3 var(--mono); color:#a63a27; background:rgba(212,81,59,.09); padding:.15rem .45rem; border-radius:4px}
+.atk .from{display:inline-block; margin:.35rem 0 .45rem; font:500 .78rem/1.3 var(--mono); color:#ff9a9a; background:rgba(212,81,59,.09); padding:.15rem .45rem; border-radius:4px}
 .atk p{font-size:.95rem; color:var(--ink-2)}
 .atk q{font-style:italic; color:var(--ink)}
 
@@ -96,7 +96,7 @@ form.card{padding:1.4rem 1.4rem 1.5rem; border-left:4px solid var(--teal)}
 .f{display:flex; flex-direction:column; gap:.35rem; margin-bottom:1rem}
 .f label{font:600 .85rem/1.2 var(--cond); letter-spacing:.1em; text-transform:uppercase; color:var(--ink)}
 .f label span{color:var(--muted); font-weight:600; letter-spacing:.06em; text-transform:none; font-family:var(--body); font-size:.82rem}
-.f input,.f textarea{font:400 1rem/1.4 var(--body); color:var(--ink); background:#fffdf8; border:1px solid var(--line-2); border-radius:6px; padding:.7rem .8rem; min-height:46px; width:100%}
+.f input,.f textarea{font:400 1rem/1.4 var(--body); color:var(--ink); background:#0c100e; border:1px solid var(--line-2); border-radius:6px; padding:.7rem .8rem; min-height:46px; width:100%}
 .f textarea{min-height:110px; resize:vertical}
 .f input:focus,.f textarea:focus{outline:none; border-color:var(--teal); box-shadow:0 0 0 3px var(--teal-soft)}
 .f .err{font-size:.85rem; color:var(--red); min-height:0}
@@ -105,12 +105,12 @@ form.card{padding:1.4rem 1.4rem 1.5rem; border-left:4px solid var(--teal)}
 .btn{display:inline-flex; align-items:center; justify-content:center; gap:.5rem; min-height:46px; padding:.65rem 1.15rem; border:1.5px solid var(--ink); border-radius:7px; font:700 .95rem/1 var(--cond); letter-spacing:.08em; text-transform:uppercase; text-decoration:none; color:var(--ink); background:var(--card); cursor:pointer}
 .btn:hover{border-color:var(--teal); color:var(--teal-ink)}
 .btn.solid{background:var(--ink); color:var(--paper)}
-.btn.solid:hover{background:var(--teal); border-color:var(--teal); color:#fff}
+.btn.solid:hover{background:var(--teal); border-color:var(--teal); color:#0f1a14}
 .btn[disabled]{opacity:.6; cursor:wait}
 .small{font-size:.85rem; color:var(--muted); margin-top:.8rem}
 .status{margin-top:1rem; padding:.9rem 1rem; border-radius:6px; font-size:.95rem}
-.status.ok{background:rgba(47,143,99,.1); color:#1f6b48; border:1px solid rgba(47,143,99,.3)}
-.status.bad{background:rgba(212,81,59,.08); color:#a63a27; border:1px solid rgba(212,81,59,.3)}
+.status.ok{background:rgba(47,143,99,.1); color:#7ee2a8; border:1px solid rgba(47,143,99,.3)}
+.status.bad{background:rgba(212,81,59,.08); color:#ff9a9a; border:1px solid rgba(212,81,59,.3)}
 .side{padding:1.2rem 1.25rem}
 .side h3{font:700 1.05rem/1.2 var(--cond); letter-spacing:.08em; text-transform:uppercase; margin-bottom:.5rem}
 .side p{font-size:.95rem; color:var(--ink-2)}
@@ -119,6 +119,12 @@ form.card{padding:1.4rem 1.4rem 1.5rem; border-left:4px solid var(--teal)}
 .side ol li{margin:.3rem 0}
 footer{margin-top:3rem; padding-top:1.2rem; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; justify-content:space-between; gap:.6rem; font-size:.85rem; color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important; transition:none!important}}
+
+/* terminal hybrid theme */
+h1,h2{text-transform:none; letter-spacing:-.015em}
+.btn.solid{background:#7ee2a8; border-color:#7ee2a8; color:#0f1a14}
+.btn.solid:hover{background:#a5efc4; border-color:#a5efc4; color:#0f1a14}
+.k i{background:#ff6b6b}
 </style>
 </head>
 <body>
@@ -141,13 +147,13 @@ footer{margin-top:3rem; padding-top:1.2rem; border-top:1px solid var(--line); di
     <h2 id="h-atk">What a public CV hands an attacker</h2>
     <p class="sub">None of this needs hacking skills. It just needs the PDF and a free afternoon.</p>
     <div class="grid">
-      <article class="card atk"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/><circle cx="18.5" cy="6" r="3" fill="#d4513b" stroke="none"/></svg></span>
+      <article class="card atk"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#dfe8e2" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/><circle cx="18.5" cy="6" r="3" fill="#d4513b" stroke="none"/></svg></span>
         <div><h3>Spear phishing</h3><span class="from">uses: employers, managers, tools</span><p>A CV tells an attacker who you worked with and what on. That's enough for a very believable email: <q>Hi Shubham, quick follow-up on the Checkov rollout, can you review this doc?</q></p></div></article>
-      <article class="card atk"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 18.5h3"/><path d="m3 9 2 2m14-2 2 2" stroke="#d4513b"/></svg></span>
+      <article class="card atk"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#dfe8e2" stroke-width="1.7" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 18.5h3"/><path d="m3 9 2 2m14-2 2 2" stroke="#d4513b"/></svg></span>
         <div><h3>SIM swapping</h3><span class="from">uses: phone number, date of birth</span><p>With a phone number and a few personal details, a scammer can try to talk a mobile carrier into moving the number to their SIM. After that, the one-time login codes go to them, not you.</p></div></article>
-      <article class="card atk"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0"/><path d="M12 14.5v2.5" stroke="#d4513b"/></svg></span>
+      <article class="card atk"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#dfe8e2" stroke-width="1.7" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0"/><path d="M12 14.5v2.5" stroke="#d4513b"/></svg></span>
         <div><h3>Account recovery</h3><span class="from">uses: schools, first job, home town</span><p>Security questions love exactly what a CV lists. <q>What was the name of your first employer?</q> Thanks, it's on page one.</p></div></article>
-      <article class="card atk"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1e2630" stroke-width="1.7" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5c1.8.4 3 2 3 3.8s-1.2 3.3-3 3.7M18 14.8c2 .7 3.2 2.5 3.5 5.2" stroke="#d4513b"/></svg></span>
+      <article class="card atk"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#dfe8e2" stroke-width="1.7" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5c1.8.4 3 2 3 3.8s-1.2 3.3-3 3.7M18 14.8c2 .7 3.2 2.5 3.5 5.2" stroke="#d4513b"/></svg></span>
         <div><h3>Fake recruiters</h3><span class="from">uses: your whole CV</span><p>Scammers copy real profiles to pose as the candidate, or pose as a recruiter who "already knows your background" and asks for ID or bank details "for onboarding".</p></div></article>
     </div>
   </section>
