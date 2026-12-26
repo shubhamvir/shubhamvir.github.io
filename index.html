@@ -223,6 +223,59 @@ dialog img{max-height:80vh; width:auto; margin:0 auto; border-radius:10px}
 dialog p{color:var(--tx2); text-align:center; margin:10px 0}
 dialog form{text-align:center}
 footer{margin-top:40px; text-align:center; font:400 13px var(--mono); color:var(--mut)}
+
+/* pipeline simulator */
+.sim{padding:22px; margin-top:22px}
+.sim-top{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:10px 20px}
+.sim-score{font:500 14px var(--mono); color:var(--mut)}
+.sim-score span{color:#fff}
+.seg{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-top:16px}
+.seg button{display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-height:56px; padding:10px 14px; border-radius:9px; border:1px solid var(--line2); background:var(--win); color:var(--tx); cursor:pointer; text-align:left; font:inherit}
+.seg button b{font:600 15px var(--sans)}
+.seg button small{font:400 12px var(--mono); color:var(--mut)}
+.seg button:hover{border-color:var(--acc)}
+.seg button[aria-pressed="true"]{border-color:var(--acc); box-shadow:inset 0 0 0 1px var(--acc); background:#18221d}
+.track{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0; margin:24px 0 8px; counter-reset:none}
+.sn{position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; gap:4px; padding:0 6px}
+.sn::before{content:""; position:absolute; top:27px; right:50%; width:100%; height:2px; background:var(--line2); z-index:0}
+.sn:first-child::before{display:none}
+.sn::after{content:""; position:absolute; top:27px; right:50%; width:0; height:2px; background:var(--acc); z-index:0; transition:width .45s ease}
+.sn:first-child::after{display:none}
+.sn.lit::after{width:100%}
+.sn.bad::after{background:var(--red)}
+.si{position:relative; z-index:1; width:56px; height:56px; border-radius:14px; border:1px solid var(--line2); background:var(--win); display:grid; place-items:center; color:var(--mut); transition:all .3s}
+.si svg{width:26px; height:26px}
+.sn b{font:600 14px var(--sans); margin-top:6px}
+.sn small{font:400 12px var(--mono); color:var(--mut)}
+.sn.lit .si{border-color:var(--acc); color:var(--acc); box-shadow:0 0 0 6px rgba(126,226,168,.12)}
+.sn.busy .si{animation:busy .8s ease-in-out infinite}
+@keyframes busy{50%{box-shadow:0 0 0 10px rgba(126,226,168,.06)}}
+.sn.res.ok .si{background:var(--acc); color:var(--acc-ink); border-color:var(--acc)}
+.sn.res.no .si,.sn.gate.no .si{background:rgba(255,107,107,.16); color:var(--red); border-color:var(--red); box-shadow:0 0 0 6px rgba(255,107,107,.12)}
+.sn.res.ok b{color:var(--acc)}.sn.res.no b{color:#ff9a9a}
+@media (max-width:700px){
+  .track{grid-template-columns:minmax(0,1fr); gap:14px}
+  .sn{flex-direction:row; text-align:left; gap:12px; padding:0}
+  .sn b{margin-top:0}
+  .sn::before,.sn::after{top:auto; bottom:100%; right:auto; left:27px; width:2px; height:14px}
+  .sn::after{height:0; transition:height .45s ease}
+  .sn.lit::after{width:2px; height:14px}
+}
+.gauge{margin-top:14px}
+.gl2{display:flex; justify-content:space-between; font:400 13px var(--mono); color:var(--mut); margin-bottom:6px}
+.gl2 b{font:600 15px var(--mono); color:#fff}
+.gbar{position:relative; height:14px; border-radius:7px; background:#202a25; overflow:visible}
+.gbar i{position:absolute; left:0; top:0; bottom:0; width:0; border-radius:7px; background:var(--mut); transition:width .9s ease}
+.gbar i.ok{background:var(--acc)}.gbar i.no{background:var(--red)}
+.gbar .th{position:absolute; left:80%; top:-6px; bottom:-6px; width:2px; background:var(--yel)}
+.gbar .th em{position:absolute; top:-18px; left:-12px; font:normal 500 11px var(--mono); color:var(--yel)}
+.sim-bottom{display:grid; grid-template-columns:minmax(0,1fr) 260px; gap:16px; margin-top:20px; align-items:start}
+@media (max-width:760px){.sim-bottom{grid-template-columns:minmax(0,1fr)}}
+.console{margin:0; min-height:168px; max-height:220px; overflow:auto; padding:14px 16px; border-radius:9px; background:#080b09; border:1px solid var(--line); font:400 13.5px/1.7 var(--mono); color:var(--tx2); white-space:pre-wrap}
+.sim-side{display:flex; flex-direction:column; gap:10px}
+.sim-side .btn{justify-content:center}
+.sim-side .btn[disabled]{opacity:.6; cursor:wait}
+
 /* background music card (music.js) in this theme, sitting above the dock */
 .mu{--card:#151b18; --line:#26332c; --line-2:#34453c; --ink:#e4ece7; --ink-2:#c2cfc8; --muted:#93a89c; --teal:#7ee2a8; --teal-ink:#7ee2a8; --body:Inter,system-ui,sans-serif; --cond:Inter,system-ui,sans-serif; --wide:Inter,system-ui,sans-serif; bottom:84px!important}
 .mu .mu-b.pri,.mu .mu-i.big{background:#7ee2a8!important; border-color:#7ee2a8!important; color:#0f1a14!important}
@@ -261,7 +314,7 @@ footer{margin-top:40px; text-align:center; font:400 13px var(--mono); color:var(
       <a class="btn" href="cv/">Request CV</a>
     </div>
     <div class="tlog" id="tlog" aria-live="polite"></div>
-    <div class="tin"><label for="tcmd">$</label><input id="tcmd" autocomplete="off" spellcheck="false" placeholder="type help and press Enter"></div>
+    <div class="tin"><label for="tcmd">$</label><input id="tcmd" autocomplete="off" spellcheck="false" placeholder="type help, play or simulate and press Enter"></div>
   </div>
 </section>
 
@@ -304,6 +357,300 @@ footer{margin-top:40px; text-align:center; font:400 13px var(--mono); color:var(
         <a class="plane" href="afraid-ai/#a-plane-corporate"><b>Corporate plane</b><span>164 staff · no client data</span></a>
       </nav>
     </div>
+<!-- scene8 -->
+<style>
+/* the pixel scene inside the terminal theme */
+.q8{--orange:#ffd166; --red:#ff6b6b; --ink:#e4ece7; --ink-2:#c2cfc8; --card:#0c100e; --line:#26332c; --line-2:#34453c; --vellum:#1b231f; --teal:#7ee2a8; --teal-ink:#7ee2a8; --teal-soft:rgba(126,226,168,.14); --muted:#93a89c; --pass:#7ee2a8;
+  --wide:Inter,system-ui,sans-serif; --cond:Inter,system-ui,sans-serif; --body:Inter,system-ui,sans-serif; --mono:"Fira Code",ui-monospace,monospace; --r:10px; --shadow:0 18px 36px -24px rgba(0,0,0,.8);
+  max-width:none; margin:30px 0 0; padding-top:26px; border-top:1px dashed #34453c}
+.q8 .q8-head h3{font:700 clamp(20px,2.4vw,26px)/1.2 Inter,system-ui,sans-serif; color:#fff; text-transform:none; letter-spacing:-.01em}
+.q8 .q8-tag,.q8 .q8-hud span,.q8 .q8-moves p,.q8 .q8-say .who,.q8 .q8-say a{letter-spacing:.04em}
+.q8 .q8-say .ttl{font-family:Inter,system-ui,sans-serif; letter-spacing:-.01em; text-transform:none}
+</style>
+<style>
+/* Interactive pixel scene: the building in cross-section, tap to inspect, pick a move to test the controls */
+.q8{max-width:1600px;margin:0 auto 1.5rem}
+.q8-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.4rem 1.5rem;margin-bottom:1.1rem}
+.q8-head h3{font:clamp(14px,1.8vw,20px)/1.4 "Press Start 2P",monospace;color:var(--orange);display:flex;align-items:center;gap:14px}
+.q8-head h3::before{content:"";flex:none;width:12px;height:12px;background:var(--red);box-shadow:4px 4px 0 #b13e53}
+.q8-head p{color:var(--muted);max-width:70ch;font-size:17px}
+.q8-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:1000px){.q8-grid{grid-template-columns:minmax(0,1fr)}}
+.q8-stage{position:relative;margin:4px;box-shadow:0 0 0 4px var(--ink),0 0 0 8px #141522,8px 8px 0 8px rgba(0,0,0,.35);container-type:inline-size}
+.q8-stage canvas{display:block;width:100%;height:auto;aspect-ratio:320/180;image-rendering:pixelated}
+.q8-stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px)}
+.q8-hot{position:absolute;padding:0;border:0;background:transparent;cursor:pointer;z-index:2}
+.q8-hot:hover,.q8-hot:focus-visible{outline:3px dashed var(--orange);outline-offset:0}
+.q8-tag{position:absolute;z-index:3;transform:translate(-50%,-50%);white-space:nowrap;font:clamp(10px,3.3cqw,22px)/1 "VT323",monospace;letter-spacing:.03em;padding:2px 5px;border:0;cursor:pointer;color:#1a1c2c;background:var(--orange)}
+.q8-tag.fl{transform:none;background:#141522;color:var(--ink);box-shadow:0 0 0 2px var(--line-2)}
+.q8-tag.out{cursor:default;background:none;color:var(--muted);box-shadow:none}
+.q8-tag:hover,.q8-tag:focus-visible,.q8-tag[aria-pressed="true"]{background:var(--ink);color:#1a1c2c;outline:none}
+.q8-tag.out:hover{background:none;color:var(--muted)}
+.q8-tag.sign{cursor:default;background:#141522;color:var(--orange);box-shadow:0 0 0 2px var(--orange);font-family:"Press Start 2P",monospace;font-size:clamp(7px,1.3cqw,11px);padding:4px 6px;transform:translate(-50%,0)}
+.q8-tag.sign:hover{background:#141522;color:var(--orange)}
+.q8-side{display:flex;flex-direction:column;gap:20px}
+.q8-hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.q8-hud div{background:var(--vellum);padding:8px 10px;box-shadow:0 0 0 3px #141522}
+.q8-hud b{display:block;font:36px/1 "VT323",monospace;color:var(--orange);font-weight:400}
+.q8-hud span{font:8px/1.4 "Press Start 2P",monospace;color:var(--muted)}
+.q8-moves p{font:10px/1.4 "Press Start 2P",monospace;color:var(--teal);margin-bottom:12px}
+.q8-moves ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.q8-moves button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;min-height:48px;padding:10px 14px;background:var(--card);color:var(--ink);border:0;box-shadow:0 0 0 3px var(--line-2);font:16px/1.3 "Pixelify Sans",system-ui,sans-serif}
+.q8-moves button:hover,.q8-moves button:focus-visible{box-shadow:0 0 0 3px var(--orange);outline:none}
+.q8-moves button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--orange);background:var(--vellum)}
+.q8-moves button i{flex:none;width:14px;height:14px;box-shadow:inset 0 0 0 2px #141522}
+.q8-moves button small{display:block;font:16px/1.2 "VT323",monospace;color:var(--muted)}
+.q8-moves button:disabled{opacity:.55;cursor:wait}
+.q8-left{display:flex;flex-direction:column;gap:24px}
+.q8-say{position:relative;min-height:9.5rem;background:var(--card);padding:18px 20px 16px;box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink),8px 8px 0 4px rgba(0,0,0,.35);margin:4px}
+.q8-say .who{font:9px/1.4 "Press Start 2P",monospace;color:var(--teal);margin-bottom:8px}
+.q8-say .ttl{font:11px/1.6 "Press Start 2P",monospace;margin-bottom:8px;color:var(--ink)}
+.q8-say .ttl.bad{color:var(--red)}.q8-say .ttl.ok{color:var(--pass)}.q8-say .ttl.info{color:var(--orange)}
+.q8-say .txt{font-size:16px;line-height:1.55;color:var(--ink-2)}
+.q8-say .txt::after{content:" \25BC";color:var(--orange);animation:q8b 1s steps(1) infinite}
+.q8-say a{display:inline-block;margin-top:12px;font:10px/1 "Press Start 2P",monospace;color:var(--teal);text-decoration:none;padding:8px 0}
+.q8-say a:hover{color:var(--orange)}
+@keyframes q8b{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.q8-say .txt::after{animation:none}}
+</style>
+<style>
+/* Readable layer for the drafting-paper theme: same scene, plain fonts, paper cards */
+.q8-head h3{font:600 clamp(1.5rem,2.4vw,2rem)/1.15 var(--wide);color:var(--ink);gap:12px}
+.q8-head h3::before{width:10px;height:10px;background:var(--orange);box-shadow:none;border-radius:2px}
+.q8-head p{font-size:1rem;line-height:1.6;color:var(--ink-2)}
+.q8-stage{margin:0;border:1.5px solid var(--ink);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.q8-stage::after{display:none}
+.q8-tag{font:600 clamp(11px,1.9cqw,15px)/1.1 var(--cond);letter-spacing:.04em;text-transform:uppercase;padding:3px 7px;border-radius:3px;color:#1e2630;background:#f2c35e}
+.q8-tag.fl{background:rgba(20,21,34,.88);color:#f4f4f4;box-shadow:0 0 0 1px rgba(244,244,244,.35)}
+.q8-tag.out{color:#dfe6ec}
+.q8-tag.out:hover{color:#dfe6ec}
+.q8-tag.sign{font:700 clamp(10px,1.7cqw,14px)/1 var(--cond);letter-spacing:.12em;color:#f2c35e;box-shadow:0 0 0 1.5px #f2c35e}
+.q8-tag:hover,.q8-tag:focus-visible,.q8-tag[aria-pressed="true"]{background:#fff;color:#1e2630}
+.q8-hot:hover,.q8-hot:focus-visible{outline:2px dashed #f2c35e}
+.q8-hud div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:none;padding:10px 12px}
+.q8-hud b{font:500 1.9rem/1 var(--mono);color:var(--ink)}
+.q8-hud span{font:600 .78rem/1.3 var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.q8-moves p{font:600 .82rem/1.3 var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--teal-ink)}
+.q8-moves button{font:500 1rem/1.35 var(--body);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);box-shadow:none}
+.q8-moves button:hover,.q8-moves button:focus-visible{border-color:var(--ink);box-shadow:none}
+.q8-moves button[aria-pressed="true"]{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal-soft);background:var(--card)}
+.q8-moves button i{border-radius:2px;box-shadow:none}
+.q8-moves button small{font:400 .85rem/1.35 var(--body);color:var(--muted);margin-top:2px}
+.q8-say{margin:0;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:var(--r);box-shadow:var(--shadow)}
+.q8-say .who{font:600 .78rem/1.3 var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.q8-say .ttl{font:600 1.35rem/1.25 var(--wide)}
+.q8-say .ttl.info{color:var(--ink)}
+.q8-say .txt{font-size:1rem;line-height:1.65}
+.q8-say .txt::after{content:none}
+.q8-say a{font:600 .9rem/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--teal-ink)}
+.q8-say a:hover{color:var(--ink)}
+</style>
+<section class="q8" aria-labelledby="q8-title">
+  <div class="q8-head">
+    <h3 id="q8-title">Try to break in</h3>
+    <p>The whole company in one picture: three floors, three locked gates, one way out. Tap anything to inspect it, or pick a move and watch where it gets stopped.</p>
+  </div>
+  <div class="q8-grid">
+    <div class="q8-left">
+    <div class="q8-stage" id="q8-stage">
+      <canvas id="q8-cv" width="320" height="180" role="img" aria-label="Pixel-art cross-section of the Afraid AI building. Research plane on the top floor, service plane in the middle with the LLM gateway, corporate plane at the bottom. Three gates join the floors. The internet is to the left behind the egress proxy, clients to the right."></canvas>
+    </div>
+      <div class="q8-say" id="q8-say" aria-live="polite">
+        <p class="who">Afraid AI says</p>
+        <p class="ttl info" id="q8-ttl">Default deny.</p>
+        <p class="txt" id="q8-txt">Nothing moves between floors except through a gate, and nothing leaves research except through the proxy. Tap a floor, a gate or a machine to inspect it.</p>
+        <a id="q8-go" href="#architecture" hidden>Open it in the case study &rarr;</a>
+      </div>
+    </div>
+    <div class="q8-side">
+      <div class="q8-hud" aria-live="polite"><div><b id="q8-n">0</b><span>Attempts</span></div><div><b id="q8-x">0</b><span>Blocked</span></div><div><b id="q8-g">0</b><span>Via a gate</span></div></div>
+      <div class="q8-moves">
+        <p>Pick a move</p>
+        <ul id="q8-moves"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+var A=window.ARCH||{}, cv=document.getElementById('q8-cv'), cx=cv.getContext('2d'), stage=document.getElementById('q8-stage');
+var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var W=320,H=180;
+/* floors and things, in scene pixels */
+var F={r:[66,26,188,40],s:[66,74,188,40],c:[66,122,188,40]};
+var HOT={
+  'plane-research':[66,26,188,40],'plane-service':[66,74,188,40],'plane-corporate':[66,122,188,40],
+  egress:[62,36,24,20], gpu:[170,30,46,34], datasets:[132,40,18,26],
+  clientdata:[128,84,28,26], inference:[164,80,48,32], gateway:[224,82,24,24], laptops:[150,134,64,24], breakglass:[82,94,24,18],
+  'gate-b':[108,62,22,16],'gate-a':[192,62,22,16],'gate-c':[150,110,22,16]
+};
+var TAGS=[
+  ['plane-research','Research plane · 36',68,28,'fl'],['plane-service','Service plane · clients',68,76,'fl'],['plane-corporate','Corporate plane · 164',68,124,'fl'],
+  ['gate-b','Gate B',96,70],['gate-a','Gate A',226,70],['gate-c','Gate C',138,118],
+  [null,'Internet',32,22,'out'],[null,'Clients',290,68,'out'],[null,'AFRAID AI',160,4,'sign']
+];
+function pct(v,t){return (v/t*100)+'%'}
+var hotEls={};
+Object.keys(HOT).forEach(function(k){
+  if(/^plane|^gate/.test(k))return;
+  var r=HOT[k],b=document.createElement('button');b.type='button';b.className='q8-hot';
+  b.style.left=pct(r[0],W);b.style.top=pct(r[1],H);b.style.width=pct(r[2],W);b.style.height=pct(r[3],H);
+  b.setAttribute('aria-label','Inspect: '+(A[k]?A[k].t:k));b.dataset.k=k;stage.appendChild(b);hotEls[k]=b;
+});
+TAGS.forEach(function(t){
+  var el=document.createElement(t[0]?'button':'span');el.className='q8-tag'+(t[4]?' '+t[4]:'');el.textContent=t[1];
+  el.style.left=pct(t[2],W);el.style.top=pct(t[3],H);
+  if(t[0]){el.type='button';el.dataset.k=t[0];el.setAttribute('aria-pressed','false');el.setAttribute('aria-label','Inspect: '+(A[t[0]]?A[t[0]].t:t[1]));hotEls[t[0]]=el;}
+  else el.setAttribute('aria-hidden','true');
+  stage.appendChild(el);
+});
+
+/* dialog box with a quick typewriter */
+var ttl=document.getElementById('q8-ttl'), txt=document.getElementById('q8-txt'), go=document.getElementById('q8-go'), typing=null;
+function say(title,cls,body,link){
+  ttl.textContent=title;ttl.className='ttl '+cls;
+  if(link){go.hidden=false;go.href='afraid-ai/#a-'+link;}else go.hidden=true;
+  clearInterval(typing);
+  if(still){txt.textContent=body;return}
+  var i=0;txt.textContent='';typing=setInterval(function(){i+=3;txt.textContent=body.slice(0,i);if(i>=body.length)clearInterval(typing)},16);
+}
+
+
+var sel=null,selC='#ffcd75';
+function pick(k){
+  sel=k;selC='#ffcd75';last=null;Object.keys(hotEls).forEach(function(h){if(hotEls[h].hasAttribute('aria-pressed'))hotEls[h].setAttribute('aria-pressed',String(h===k))});
+  var a=A[k];if(!a)return;
+  say(a.t,'info',a.d,k);
+  if(still)draw(0);
+}
+stage.addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(b)pick(b.dataset.k)});
+
+/* moves: path in scene pixels, what happens at the end */
+var MOVES=[
+ {id:'exfil',n:'Smuggle training data out',s:'From a research notebook to the internet',c:'#b13e53',
+  p:[[91,55],[91,46],[82,46]],end:'block',k:'egress',t:'Blocked at the egress proxy',
+  b:'The proxy is the single route out of the research plane: a domain allowlist, full logging of what left and when, and no direct internet from any node. Researchers keep their freedom; data cannot leave unobserved.'},
+ {id:'inject',n:'Prompt injection',s:'A client request tries to hijack a model',c:'#b13e53',
+  p:[[300,96],[254,96],[246,94]],end:'block',k:'gateway',t:'Caught at the LLM gateway',
+  b:'Every model call goes through one broker: authentication, per-tenant rate limits, prompt and response logging, PII redaction and policy enforcement. Injection lands in the one place built to see it.'},
+ {id:'phish',n:'Phished laptop reaches for production',s:'Stolen corporate login heads upstairs',c:'#b13e53',
+  p:[[163,151],[161,140],[161,124]],end:'block',k:'gate-c',t:'Denied at Gate C',
+  b:'Nobody holds a standing login to production. Access needs a reason, approval from someone else and a time-boxed credential, and the session is recorded. A phished laptop holds no client data and no production credentials.'},
+ {id:'data',n:'Use client data for research',s:'A legitimate request, done properly',c:'#ef7d57',after:'#a7f070',
+  p:[[142,100],[119,100],[119,70],[119,54],[134,54]],x:2,end:'pass',k:'gate-b',t:'Allowed through Gate B, pseudonymised',
+  b:'Movement is not prevented, it is forced through a gate. Client data entering research is pseudonymised, checked against the contract and the lawful basis, approved, logged and given an expiry.'},
+ {id:'model',n:'Ship a new model',s:'From the lab to paying clients',c:'#5d275d',after:'#ffcd75',
+  p:[[192,50],[203,50],[203,70],[203,96],[188,96]],x:2,end:'pass',k:'gate-a',t:'Allowed through Gate A, signed',
+  b:'A research checkpoint becomes a production model only after documented evaluation, a named human sign-off and signing of the artifact. The registry records who approved it, against which evaluation.'}
+];
+var ul=document.getElementById('q8-moves');
+MOVES.forEach(function(m){var li=document.createElement('li');li.innerHTML='<button type="button" aria-pressed="false" data-m="'+m.id+'"><i style="background:'+m.c+'"></i><span>'+m.n+'<small>'+m.s+'</small></span></button>';ul.appendChild(li)});
+var cnt={n:0,x:0,g:0}, run=null, fx=[];
+function hud(){document.getElementById('q8-n').textContent=cnt.n;document.getElementById('q8-x').textContent=cnt.x;document.getElementById('q8-g').textContent=cnt.g}
+ul.addEventListener('click',function(e){
+  var b=e.target.closest('[data-m]');if(!b||run)return;
+  var m=MOVES.filter(function(x){return x.id===b.dataset.m})[0];
+  [].forEach.call(ul.querySelectorAll('[data-m]'),function(o){o.setAttribute('aria-pressed',String(o===b))});
+  cnt.n++;hud();
+  var rb=stage.getBoundingClientRect();if(rb.top<0||rb.bottom>innerHeight)stage.scrollIntoView({block:'start',behavior:still?'auto':'smooth'});
+  say(m.n,'info',m.s+'...',null);
+  [].forEach.call(ul.querySelectorAll('[data-m]'),function(o){o.disabled=true});
+  run={m:m,seg:0,f:0,pos:m.p[0].slice(),col:m.c,t0:performance.now()};
+  if(still){run.seg=m.p.length-1;run.pos=m.p[m.p.length-1].slice();if(m.after)run.col=m.after;finish();}
+});
+function finish(){
+  var m=run.m;
+  selC=m.end==='block'?'#b13e53':'#a7f070';sel=m.k;Object.keys(hotEls).forEach(function(h){if(hotEls[h].hasAttribute('aria-pressed'))hotEls[h].setAttribute('aria-pressed',String(h===m.k))});
+  if(m.end==='block'){cnt.x++;fx.push({x:run.pos[0],y:run.pos[1],t:performance.now(),k:'x'});say(m.t,'bad',m.b,m.k);}
+  else{cnt.g++;fx.push({x:run.pos[0],y:run.pos[1],t:performance.now(),k:'ok'});say(m.t,'ok',m.b,m.k);}
+  [].forEach.call(ul.querySelectorAll('[data-m]'),function(o){o.disabled=false});
+  hud();var done=run;run=null;done.hold=true;last=done;if(still)draw(0);
+}
+var last=null;
+
+/* scene */
+var seed=7;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+var stars=[];for(var i=0;i<34;i++)stars.push([Math.floor(rnd()*W),Math.floor(rnd()*60),rnd()]);
+var walkers=[{x:90,d:1,c:'#41a6f6'},{x:200,d:-1,c:'#a7f070'},{x:140,d:1,c:'#ef7d57'}];
+var flows=[];
+function px(c,x,y,w,h){cx.fillStyle=c;cx.fillRect(x|0,y|0,w||1,h||1)}
+function person(x,y,c,t,sit){px('#f2b38f',x,y,3,3);px('#1a1c2c',x,y,3,1);px(c,x-1,y+3,5,4);if(!sit){var s=Math.floor(t/180)%2;px('#333c57',x,y+7,1,2+s);px('#333c57',x+2,y+7,1,3-s)}}
+function desk(x,y,t,glow){px('#566c86',x,y,14,2);px('#333c57',x+1,y+2,1,5);px('#333c57',x+12,y+2,1,5);px('#1a1c2c',x+3,y-6,8,6);px(glow||'#73eff7',x+4,y-5,6,4);if(Math.floor(t/700+x)%3===0)px('#f4f4f4',x+5,y-4,2,1)}
+function rack(x,y,h,t){px('#141522',x,y,12,h);px('#566c86',x,y,12,1);for(var yy=y+3;yy<y+h-2;yy+=4){px('#333c57',x+2,yy,8,2);var on=still||((Math.floor(t/220)+yy+x)%5!==0);if(on)px(((yy+x)%3)?'#a7f070':'#73eff7',x+9,yy,1,1)}}
+function lock(x,y,c){px('#1a1c2c',x+1,y,3,1);px('#1a1c2c',x,y+1,1,2);px('#1a1c2c',x+4,y+1,1,2);px(c||'#1a1c2c',x,y+3,5,4);px('#ffcd75',x+2,y+4,1,2)}
+function draw(t){
+  /* sky and ground */
+  var sky=['#141522','#1a1c2c','#1f2340','#29366f'];for(var y=0;y<170;y++)px(sky[Math.min(3,Math.floor(y/45))],0,y,W,1);
+  stars.forEach(function(s){if(still||((Math.floor(t/450)+Math.floor(s[2]*9))%6))px(s[2]>.8?'#f4f4f4':'#94b0c2',s[0],s[1])});
+  px('#333c57',0,170,W,10);for(var gx=0;gx<W;gx+=6)px('#566c86',gx,170,3,1);
+  /* Poolbeg in the distance, for Dublin */
+  [[18,0],[24,2]].forEach(function(c){for(var y=118+c[1];y<170;y++)px(Math.floor((y-118)/4)%2?'#94b0c2':'#b13e53',c[0],y,3,1);if(still||Math.floor(t/600)%2)px('#ef7d57',c[0]+1,116+c[1],1,1)});
+  /* internet cloud and the proxy pipe */
+  var cy=34;[[14,cy+4,36,8],[20,cy,22,6],[28,cy-3,12,5]].forEach(function(r){px('#94b0c2',r[0],r[1],r[2],r[3])});px('#f4f4f4',22,cy+1,10,2);
+  px('#566c86',50,45,14,3);px('#94b0c2',50,45,14,1);
+  /* clients outside, right */
+  [[262,100,18],[284,84,20],[306,108,12]].forEach(function(b,ix){px('#1a1c2c',b[0],b[1],b[2],170-b[1]);for(var wy=b[1]+4;wy<166;wy+=6)for(var wx=b[0]+3;wx<b[0]+b[2]-2;wx+=5)if(still||((Math.floor(t/1300)+wx+wy)%9))px(ix===1?'#73eff7':'#ffcd75',wx,wy,2,2)});
+  px('#566c86',254,95,30,3);px('#94b0c2',254,95,30,1);
+  /* building shell */
+  px('#94b0c2',62,16,196,154);px('#141522',64,18,192,150);
+  px('#566c86',64,18,192,8);for(var rx=70;rx<250;rx+=10)px('#333c57',rx,20,6,4);
+  px('#94b0c2',236,4,2,12);if(still||Math.floor(t/500)%2)px('#b13e53',235,2,4,2);
+  /* floors */
+  px('#2c3450',F.r[0],F.r[1],F.r[2],F.r[3]);px('#29366f',F.s[0],F.s[1],F.s[2],F.s[3]);px('#333c57',F.c[0],F.c[1],F.c[2],F.c[3]);
+  [66,114].forEach(function(sy){px('#566c86',64,sy,192,8);for(var hx=64;hx<256;hx+=4)px('#333c57',hx,sy+2+(hx%8?0:2),2,2)});
+  px('#566c86',64,162,192,6);
+  /* research floor */
+  desk(84,58,t);desk(102,58,t,'#a7f070');person(88,50,'#41a6f6',t,1);person(106,50,'#5d275d',t,1);
+  px('#41a6f6',134,46,12,16);px('#73eff7',134,44,12,3);px('#3b5dc9',134,52,12,1);px('#3b5dc9',134,57,12,1);
+  rack(172,32,32,t);rack(186,32,32,t);rack(200,32,32,t);
+  px('#257179',66,40,14,12);px('#141522',70,44,6,4);if(still||Math.floor(t/400)%2)px('#a7f070',71,45,1,1);
+  desk(226,58,t);person(230,50,'#ef7d57',t,1);
+  /* service floor */
+  [[130,88,'#73eff7'],[142,88,'#a7f070'],[130,99,'#ef7d57'],[142,99,'#41a6f6']].forEach(function(v){px('#141522',v[0],v[1],10,9);px(v[2],v[0]+1,v[1]+1,8,1);lock(v[0]+2,v[1]+2,v[2])});
+  rack(166,82,30,t);rack(180,82,30,t);rack(194,82,30,t);
+  var pulse=still?0:Math.floor(t/300)%4;
+  px('#94b0c2',228,86,17,17);px('#141522',230,88,13,13);px('#b13e53',232,90,9,9);px(pulse===1?'#ffcd75':'#ef7d57',234,92,5,5);px('#f4f4f4',235,93,1,1);
+  px('#1a1c2c',84,96,20,14);px('#94b0c2',84,96,20,2);lock(91,101,'#566c86');
+  /* corporate floor */
+  for(var dx=78;dx<244;dx+=26){desk(dx,154,t,dx===156?'#ffcd75':null);person(dx+4,146,['#41a6f6','#ef7d57','#a7f070','#5d275d','#f4f4f4','#73eff7','#b13e53'][((dx-78)/26)%7],t,1)}
+  walkers.forEach(function(w){if(!still){w.x+=w.d*.35;if(w.x>246||w.x<74)w.d*=-1}person(w.x,129,w.c,t,still)});
+  /* gates, drawn over the slabs */
+  [[112,66],[196,66],[154,114]].forEach(function(g,ix){
+    var open=run&&run.m.end==='pass'&&((ix===0&&run.m.id==='data')||(ix===1&&run.m.id==='model'));
+    px('#ffcd75',g[0],g[1],14,8);px('#141522',g[0]+2,g[1]+2,10,4);if(!open)lock(g[0]+4,g[1]+1,'#ffcd75');
+    var arrowUp=ix!==1;px('#ef7d57',g[0]+12,arrowUp?g[1]-3:g[1]+8,1,3);
+  });
+  /* everyday traffic: clients to the gateway to inference, all fine */
+  if(!still){if(Math.random()<.025)flows.push({x:284,y:96});
+    flows=flows.filter(function(f){f.x-=1.2;if(f.x<236&&f.x>214)f.x=213;px('#73eff7',f.x,f.y,2,2);return f.x>168});}
+  /* selection brackets */
+  if(sel&&HOT[sel]&&(still||Math.floor(t/350)%2)){var r=HOT[sel],c=selC;
+    px(c,r[0],r[1],5,1);px(c,r[0],r[1],1,5);px(c,r[0]+r[2]-5,r[1],5,1);px(c,r[0]+r[2]-1,r[1],1,5);
+    px(c,r[0],r[1]+r[3]-1,5,1);px(c,r[0],r[1]+r[3]-5,1,5);px(c,r[0]+r[2]-5,r[1]+r[3]-1,5,1);px(c,r[0]+r[2]-1,r[1]+r[3]-5,1,5)}
+  /* the move in progress */
+  var R=run||last;
+  if(R){var p=R.pos;px('#141522',p[0]-3,p[1]-3,6,6);px(R.col,p[0]-2,p[1]-2,4,4);px('#f4f4f4',p[0]-2,p[1]-2,1,1);
+    if(R.m.after&&R.col===R.m.after){px('#141522',p[0]-1,p[1],2,1)}
+    if(R.hold&&R.m.end==='block'){for(var q=-2;q<=2;q++){px('#b13e53',p[0]+q-1,p[1]+q-1,2,2);px('#b13e53',p[0]+q-1,p[1]-q-1,2,2)}}}
+  fx=fx.filter(function(e){var a=(t-e.t)/1000;if(still)a=.5;if(a>1.6&&!still)return false;
+    if(e.k==='x'){var s=Math.min(10,4+a*14)|0,c='#b13e53';px(c,e.x-s,e.y-s,s*2,1);px(c,e.x-s,e.y+s,s*2,1);px(c,e.x-s,e.y-s,1,s*2);px(c,e.x+s,e.y-s,1,s*2+1);
+      for(var d=-3;d<=3;d++){px('#f4f4f4',e.x+d,e.y+d,1,1);px('#f4f4f4',e.x+d,e.y-d,1,1)}}
+    else{var s2=Math.min(9,3+a*12)|0;px('#a7f070',e.x-s2,e.y-s2,s2*2,1);px('#a7f070',e.x-s2,e.y+s2,s2*2,1);px('#a7f070',e.x-s2,e.y-s2,1,s2*2);px('#a7f070',e.x+s2,e.y-s2,1,s2*2+1)}
+    return true});
+}
+function step(t){
+  if(run){var m=run.m,a=m.p[run.seg],b=m.p[run.seg+1];
+    if(!b){finish()}else{var dx=b[0]-run.pos[0],dy=b[1]-run.pos[1],d=Math.hypot(dx,dy),v=1.4;
+      if(d<=v){run.pos=b.slice();run.seg++;if(m.x!=null&&run.seg===m.x&&m.after){run.col=m.after;fx.push({x:b[0],y:b[1],t:t,k:'ok'})}}
+      else{run.pos[0]+=dx/d*v;run.pos[1]+=dy/d*v}}}
+}
+var vis=true;
+if('IntersectionObserver' in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting}).observe(cv);
+draw(0);
+if(!still){var lt=0;(function loop(t){if((vis||run)&&t-lt>32){step(t);draw(t);lt=t}requestAnimationFrame(loop)})(0)}
+});
+</script>
+<!-- /scene8 -->
   </div>
 </section>
 
@@ -322,26 +669,42 @@ footer{margin-top:40px; text-align:center; font:400 13px var(--mono); color:var(
   <div class="body">
     <h2 id="h-res">Compliance as Code</h2>
     <p class="lede">My dissertation asked one question: <strong>does putting compliance checks inside the DevSecOps pipeline beat a manual audit at enforcing compliance and responding to threats?</strong> I built the pipeline, broke things on purpose, and measured both. The answer was yes.</p>
-    <div class="grid g2" style="align-items:start">
-      <div class="card flow" aria-label="Pipeline architecture">
-        <p class="path" style="margin-bottom:12px">signal path</p>
-        <div class="node">Developer pushes a commit</div><div class="wire" aria-hidden="true"></div>
-        <div class="node">Gitea, a self-hosted Git server</div><div class="wire" aria-hidden="true"></div>
-        <div class="node">Woodpecker CI runs on every commit</div><div class="wire" aria-hidden="true"></div>
-        <div class="gate2">
-          <div class="card"><p class="path">host gate</p><ul><li>OpenSCAP scans a Fedora 39 target</li><li>Trestle converts results to NIST OSCAL</li><li>Pass rate of 80% or more?</li></ul></div>
-          <div class="card"><p class="path">IaC gate</p><ul><li>Terraform templates for AWS</li><li>Checkov runs CIS AWS policies</li><li>Pass rate of 80% or more?</li></ul></div>
-        </div>
-        <div class="wire" aria-hidden="true"></div>
-        <div class="outs"><div class="out ok">Both pass: deploy</div><div class="out no">Either fails: blocked</div></div>
-      </div>
-      <div class="reads">
+    <div class="card sim" id="sim">
+  <div class="sim-top">
+    <div><p class="path">pipeline simulator</p><h3>Pick a commit, push it, watch the gates decide</h3></div>
+    <p class="sim-score" aria-live="polite"><span id="sim-dep">0</span> deployed · <span id="sim-blk">0</span> blocked</p>
+  </div>
+  <div class="seg" role="group" aria-label="Choose what the commit contains">
+    <button type="button" data-s="0" aria-pressed="true"><b>Clean host</b><small>Fedora 39 baseline</small></button>
+    <button type="button" data-s="1" aria-pressed="false"><b>Misconfigured host</b><small>integrity and privilege faults</small></button>
+    <button type="button" data-s="2" aria-pressed="false"><b>Vulnerable Terraform</b><small>public bucket, open SG, secrets</small></button>
+    <button type="button" data-s="3" aria-pressed="false"><b>Hardened Terraform</b><small>fixes applied</small></button>
+  </div>
+  <ol class="track" aria-label="Pipeline stages">
+    <li class="sn" data-n="0"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M3 12h5.5M15.5 12H21"/></svg></span><b>Commit</b><small id="sim-c0">git push</small></li>
+    <li class="sn" data-n="1"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M8 7h.01M8 17h.01" stroke-linecap="round" stroke-width="2.4"/></svg></span><b>Gitea</b><small>self-hosted Git</small></li>
+    <li class="sn" data-n="2"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></span><b>Woodpecker CI</b><small>runs on every commit</small></li>
+    <li class="sn gate" data-n="3"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 7.8 8 9 4.6-1.2 8-4.5 8-9V6z"/></svg></span><b id="sim-gname">OpenSCAP gate</b><small>needs 80% or more</small></li>
+    <li class="sn res" data-n="4"><span class="si" id="sim-ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4"/><path d="M12 16h.01" stroke-width="2.4"/></svg></span><b id="sim-rname">Result</b><small id="sim-rsub">waiting for a push</small></li>
+  </ol>
+  <div class="gauge" aria-live="polite">
+    <div class="gl2"><span id="sim-glabel">Pass rate</span><b id="sim-gv">0.0%</b></div>
+    <div class="gbar" role="img" aria-label="Pass rate against the 80% threshold" id="sim-gbar"><i id="sim-fill"></i><span class="th" aria-hidden="true"><em>80%</em></span></div>
+  </div>
+  <div class="sim-bottom">
+    <pre class="console" id="sim-log" aria-live="polite" tabindex="0">$ waiting... pick a commit and press Push.</pre>
+    <div class="sim-side">
+      <button class="btn solid" type="button" id="sim-push">▶ Push commit</button>
+      <p class="hint">Manual audit: finds it in about a day (1,440 min, modelled). Pipeline: 3.22 min.</p>
+    </div>
+  </div>
+</div>
+    <div class="grid g4">
         <div class="card read"><p class="path">response time</p><b>448×</b><p>faster. Mean time to respond fell from a daily manual cycle (1,440 min, modelled) to 3.22 min.</p></div>
         <div class="card read"><p class="path">human error</p><b>1 → 0</b><p>The manual baseline made one mistake. The pipeline made none.</p></div>
         <div class="card read"><p class="path">detection</p><b>0 misses</b><p>Every injected fault was caught, and clean systems passed with no false alarms.</p></div>
         <div class="card read"><p class="path">scan time</p><b>5 s</b><p>About 5 seconds per scan over 10 runs. One-way ANOVA F(2,27) = 2.27, p = 0.123.</p></div>
       </div>
-    </div>
     <div class="card gbox"><p class="path" style="margin-bottom:8px">gate results · yellow line is the 80% threshold</p><div class="gr"><span class="gl">Host, clean: manual baseline</span><span class="gt" role="img" aria-label="83.3% pass rate"><i class="base" style="width:83.3%"></i><b aria-hidden="true"></b></span><span class="gv">83.3%</span><span class="gs base">Manual</span></div><div class="gr"><span class="gl">Host, clean: pipeline</span><span class="gt" role="img" aria-label="83.3% pass rate"><i class="ok" style="width:83.3%"></i><b aria-hidden="true"></b></span><span class="gv">83.3%</span><span class="gs ok">Passed</span></div><div class="gr"><span class="gl">Host, misconfigured</span><span class="gt" role="img" aria-label="75.0% pass rate"><i class="no" style="width:75.0%"></i><b aria-hidden="true"></b></span><span class="gv">75.0%</span><span class="gs no">Blocked</span></div><div class="gr"><span class="gl">Terraform, vulnerable</span><span class="gt" role="img" aria-label="34.1% pass rate"><i class="no" style="width:34.1%"></i><b aria-hidden="true"></b></span><span class="gv">34.1%</span><span class="gs no">Blocked</span></div><div class="gr"><span class="gl">Terraform, hardened</span><span class="gt" role="img" aria-label="86.3% pass rate"><i class="ok" style="width:86.3%"></i><b aria-hidden="true"></b></span><span class="gv">86.3%</span><span class="gs ok">Passed</span></div></div>
     <div class="grid g2" style="align-items:start">
       <div class="card"><p class="path">nist sp 800-53</p><h3>Every finding traces to a control</h3><ul class="nist" style="margin-top:10px"><li><span>Public storage bucket, permissive instance metadata</span><b>AC-6</b></li><li><span>Internet-facing security group, public database</span><b>SC-7</b></li><li><span>Unencrypted volume and database</span><b>SC-28</b></li><li><span>Hard-coded credential</span><b>IA-5</b></li><li><span>Host faults: file integrity, privilege</span><b>SI-7 · AC-6</b></li></ul></div>
@@ -399,6 +762,7 @@ footer{margin-top:40px; text-align:center; font:400 13px var(--mono); color:var(
 <footer>© 2026 Shubham Virkar · Dublin · static site, no trackers<br>previous designs: <a href="paper/">drafting paper</a> · <a href="retro/">8-bit</a> · <a href="circuit/">circuit board</a></footer>
 </main>
 
+<script src="afraid-ai/architecture-data.js"></script>
 <nav class="dock" id="dock" aria-label="Open windows"></nav>
 <div class="toast" id="toast" role="status" hidden></div>
 <dialog id="lb" aria-label="Photo viewer"><img id="lb-img" alt=""><p id="lb-cap"></p><form method="dialog"><button class="btn" type="submit">Close</button></form></dialog>
@@ -475,7 +839,7 @@ if(!still&&'IntersectionObserver' in window){
 }
 var log=document.getElementById('tlog'), inp=document.getElementById('tcmd');
 var C={
-  help:'commands: whoami, ls, open <window>, skills, certs, cv, contact, music, clear\nwindows: about, case, projects, research, credentials, bench, contact',
+  help:'commands: whoami, ls, open <window>, play, simulate, skills, certs, cv, contact, music, clear\nwindows: about, case, projects, research, credentials, bench, contact\ntry: play (break into Afraid AI) or simulate (push a commit through my CI gates)',
   whoami:'Shubham Virkar. GRC and DevSecOps, Dublin. ISO 27001 Lead Auditor, MSc Cybersecurity.',
   ls:'about.md  afraid-ai/  projects/  research.md  credentials.json  bench/  contact.sh',
   skills:'ISO 27001, risk, audit · OpenSCAP, Checkov, Terraform · Jenkins, Trivy, Vault, Kubernetes · Nessus, Burp Suite · Security Onion, Snort',
@@ -494,6 +858,7 @@ inp.addEventListener('keydown',function(e){
   if(c==='clear'){log.innerHTML='';return;}
   var m=c.match(/^(?:open|cd)\s+(.+)$/);
   if(m){var id=OPEN[m[1].replace(/[\/~]/g,'')];if(id){out('opening '+m[1]+'...','out');reveal(document.getElementById(id));}else out('no such window: '+m[1]+'. Try ls.','err');return;}
+  if(c==='play'||c==='simulate'){var w=document.getElementById(c==='play'?'w-case':'w-research');out(c==='play'?'loading the break-in game...':'starting the pipeline simulator...','out');reveal(w);setTimeout(function(){var el=document.getElementById(c==='play'?'q8-title':'sim');if(el)el.scrollIntoView({block:'start',behavior:still?'auto':'smooth'});},still?0:450);return;}
   if(C[c]){out(C[c],c==='sudo rm -rf /'?'ok':'out'); if(c==='cv') setTimeout(function(){location.href='cv/';},700); return;}
   out('command not found: '+raw+'. Type help.','err');
 });
@@ -503,6 +868,52 @@ var more=document.getElementById('pmore'), grid=document.getElementById('pgrid')
 more.addEventListener('click',function(){var open=more.getAttribute('aria-expanded')!=='true';
   [].forEach.call(grid.querySelectorAll('[data-extra]'),function(x){x.hidden=!open;});
   more.setAttribute('aria-expanded',String(open)); more.textContent=open?'Show fewer projects':'Show all 12 projects';});
+
+
+/* pipeline simulator: real results from the dissertation */
+(function(){
+  var S=[
+    {name:'Clean host',gate:'OpenSCAP gate',tool:'openscap',target:'fedora-39 host',pct:83.3,files:'ansible/hardening.yml',fails:[]},
+    {name:'Misconfigured host',gate:'OpenSCAP gate',tool:'openscap',target:'fedora-39 host',pct:75.0,files:'host: aide disabled, sudo NOPASSWD',fails:['SI-7  file integrity monitoring off','AC-6  excessive privilege']},
+    {name:'Vulnerable Terraform',gate:'Checkov gate',tool:'checkov',target:'terraform/aws',pct:34.1,files:'main.tf, rds.tf, s3.tf',fails:['AC-6   public S3 bucket, open instance metadata','SC-7   security group open to 0.0.0.0/0','SC-28  unencrypted volume and database','IA-5   hard-coded credential']},
+    {name:'Hardened Terraform',gate:'Checkov gate',tool:'checkov',target:'terraform/aws',pct:86.3,files:'main.tf, rds.tf, s3.tf (fixed)',fails:[]}
+  ];
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches, cur=0, busy=false, dep=0, blk=0, build=41;
+  var root=document.getElementById('sim'); if(!root) return;
+  var seg=[].slice.call(root.querySelectorAll('.seg button')), nodes=[].slice.call(root.querySelectorAll('.sn'));
+  var log=document.getElementById('sim-log'), fill=document.getElementById('sim-fill'), gv=document.getElementById('sim-gv'), push=document.getElementById('sim-push');
+  var $=function(id){return document.getElementById(id);};
+  var OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  var NO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  var WAIT=$('sim-ri').innerHTML;
+  function reset(){nodes.forEach(function(n){n.classList.remove('lit','busy','ok','no','bad');}); fill.className=''; fill.style.width='0'; gv.textContent='0.0%'; $('sim-ri').innerHTML=WAIT; $('sim-rname').textContent='Result'; $('sim-rsub').textContent='waiting for a push';}
+  function pick(i){ if(busy) return; cur=i; seg.forEach(function(b,j){b.setAttribute('aria-pressed',String(j===i));}); $('sim-gname').textContent=S[i].gate; $('sim-c0').textContent=S[i].name.toLowerCase(); reset(); log.textContent='$ ready: '+S[i].name+'. Press Push.'; }
+  seg.forEach(function(b,i){b.addEventListener('click',function(){pick(i);});});
+  function line(t){log.textContent+='\n'+t; log.scrollTop=log.scrollHeight;}
+  function run(){
+    if(busy) return; busy=true; push.disabled=true; reset(); var s=S[cur], pass=s.pct>=80, d=still?0:620, t=0; build++;
+    log.textContent='$ git push origin main   # '+s.files;
+    function at(fn){t+=d; setTimeout(fn,t);}
+    at(function(){nodes[0].classList.add('lit'); line('→ gitea: received 1 commit');});
+    at(function(){nodes[1].classList.add('lit'); line('→ woodpecker: pipeline #'+build+' started');});
+    at(function(){nodes[2].classList.add('lit'); nodes[3].classList.add('busy'); line('→ '+s.tool+': scanning '+s.target+' ...');});
+    at(function(){
+      nodes[3].classList.remove('busy'); fill.className=pass?'ok':'no'; fill.style.width=s.pct+'%';
+      var n=0, steps=still?1:18; (function count(){n++; gv.textContent=(s.pct*n/steps).toFixed(1)+'%'; if(n<steps) setTimeout(count,45);})();
+      line('→ pass rate '+s.pct.toFixed(1)+'%  (threshold 80%)');
+      s.fails.forEach(function(f){line('  ✗ '+f);});
+    });
+    t+=still?0:900;
+    at(function(){
+      if(pass){nodes[3].classList.add('lit'); nodes[4].classList.add('lit','ok'); $('sim-ri').innerHTML=OK; $('sim-rname').textContent='Deployed'; $('sim-rsub').textContent='gate passed'; dep++; line('✓ gate passed  → deploying to production');}
+      else{nodes[3].classList.add('no'); nodes[4].classList.add('lit','no','bad'); $('sim-ri').innerHTML=NO; $('sim-rname').textContent='Blocked'; $('sim-rsub').textContent='build stopped'; blk++; line('✗ gate failed: '+s.pct.toFixed(1)+'% < 80%  → build blocked, evidence saved as OSCAL');}
+      $('sim-dep').textContent=dep; $('sim-blk').textContent=blk; busy=false; push.disabled=false;
+      if(!pass) line('  try the fixed version next');
+    });
+  }
+  push.addEventListener('click',run);
+  pick(0);
+})();
 
 /* copy email */
 document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){
