@@ -10,7 +10,7 @@ f:"Revocation of Afraid AI's own access is automated and reliable. Revocation at
 rc:"The leaver procedure treats sending the notification as the completion of the step, so the process closes while the risk is still open. The underlying cause is that the control was designed around what Afraid AI can do unilaterally rather than around the outcome it needs, and nothing in the engagement register distinguishes notified from revoked.",
 cor:"All 3 live accounts revoked by the clients within 48 hours of the audit. The 2 engagement accounts closed. A full reconciliation run across every client with an engagement closed in the last 24 months.",
 ca:"Leaver and engagement closure procedures amended so the task remains open until the client confirms revocation in writing. The engagement register gains a revocation-confirmed field, and the monthly reconciliation reports anything notified but unconfirmed after 10 working days.",
-own:"IT Lead",due:"2027-03-31",
+own:"IT Lead",due:"2026-11-30",
 ver:"Re-perform the leaver trace at the next surveillance audit on a full population, and confirm the reconciliation report has run monthly with no item older than 10 working days.",
 st:"open"},
 
@@ -49,7 +49,7 @@ f:"One environment held an extract of approximately 40,000 client records with d
 rc:"Gate B governs the supported route for obtaining test data. It does not prevent a developer with legitimate delivery zone access from copying an extract directly, because the control was placed on the request path rather than on the storage. The cause is that the gate was designed as a process rather than as an enforced boundary.",
 cor:"The extract deleted, the client notified under the engagement terms, and an assessment concluded no onward disclosure occurred.",
 ca:"Build zone data stores reject writes of data that has not been through Gate B, by requiring an approval token recorded with the dataset. Detection added for data volumes appearing in build environments without a matching Gate B record.",
-own:"Head of Software Engineering",due:"2027-03-31",
+own:"Head of Software Engineering",due:"2026-10-31",
 ver:"Re-run the environment sweep across the full population at the next surveillance audit and confirm the write-rejection control is in place and has been tested.",
 st:"open"},
 
@@ -138,4 +138,4 @@ window.LIFECYCLE = [
 {n:"Closed",d:"Risk register and Statement of Applicability updated to reflect what is now true. The loop back into the ISMS is the part most registers leave out."}
 ];
 
-window.AUDITSTATS = {open:7,closed:2,major:2,minor:6,ofi:1,controls:93,engagements:6,assets:15,risks:25};
+window.AUDITSTATS = {open:7,closed:2,overdue:2,major:2,minor:6,ofi:1,controls:93,engagements:6,assets:15,risks:25};

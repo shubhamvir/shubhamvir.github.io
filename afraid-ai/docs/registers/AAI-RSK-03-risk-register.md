@@ -36,7 +36,7 @@ Likelihood and impact are each scored 1 to 5 against defined criteria. Inherent 
 
 | Risk | Residual | Owner | Action | Due | Status |
 |---|---|---|---|---|---|
-| R-03 Client access outlives the engagement that justified it | 12 High | Head of Consulting Delivery | Entitlements derive from the engagement register and expire on the statement of work end date without anyone acting. Monthly reconciliation reports every entitlement with no live engagement behind it. | 2027-04-30 | overdue |
+| R-03 Client access outlives the engagement that justified it | 12 High | Head of Consulting Delivery | Entitlements derive from the engagement register and expire on the statement of work end date without anyone acting. Monthly reconciliation reports every entitlement with no live engagement behind it. | 2026-11-30 | overdue |
 | R-01 Client privileged credentials misused or disclosed | 10 High | Head of Managed Services | Vault checkout is the only route that works: client systems reject credentials presented from anywhere but a jump host, so the supported path is also the only functioning one. | 2027-02-28 | on-track |
 | R-02 Client production data copied into a build environment | 10 High | Head of Software Engineering | Build zone storage refuses unmasked data: Gate B records the masking state and an expiry, and environments mount nothing without that record. | 2027-03-31 | on-track |
 
@@ -103,7 +103,7 @@ Accounts and entitlements created for a project stay live after it ends, at the 
 | **Treatment** | Modify (mitigate) |
 | **Residual** | 3 x 4 = **12** High, above appetite |
 | **Action** | Entitlements derive from the engagement register and expire on the statement of work end date without anyone acting. Monthly reconciliation reports every entitlement with no live engagement behind it. |
-| **Due** | 2027-04-30 |
+| **Due** | 2026-11-30 |
 | **Status** | overdue |
 | **Audit findings** | NC-01 |
 | **Last reviewed** | 2027-01-31 |
@@ -482,7 +482,7 @@ Client code, documents or data are pasted into consumer AI services outside any 
 | **Treatment** | Modify (mitigate) |
 | **Residual** | 3 x 3 = **9** Medium |
 | **Action** | An approved enterprise service with contractual terms that forbid training on inputs, data loss prevention on the unapproved ones, and training that explains the distinction rather than banning the category. |
-| **Due** | 2027-01-31 |
+| **Due** | 2026-12-15 |
 | **Status** | overdue |
 | **Audit findings** | NC-08 |
 | **Last reviewed** | 2027-01-31 |

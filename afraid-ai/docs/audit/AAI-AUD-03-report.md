@@ -49,13 +49,13 @@ A recurring pattern across the programme is worth naming: where a control failed
 | **Total** | **9** |
 | Open | 7 |
 | Closed | 2 |
-| Past due | 0 |
+| Past due, as at 2026-12-26 | 2 |
 
 ### 4.1 Major nonconformities
 
 #### NC-01 Client-side access revocation is not tracked to completion
 
-**A.5.18 Access rights, A.6.5 Responsibilities after termination. Raised 2026-04-22 in IA-02 Access control and the engagement lifecycle. Owner IT Lead. Due 2027-03-31. Status open.**
+**A.5.18 Access rights, A.6.5 Responsibilities after termination. Raised 2026-04-22 in IA-02 Access control and the engagement lifecycle. Owner IT Lead. Due 2026-11-30. Status open.**
 
 *Requirement.* A.5.18 Access rights, A.6.5 Responsibilities after termination.
 
@@ -90,7 +90,7 @@ Full detail: [NC-02](findings/NC-02.md)
 | Ref | Clause or control | Finding | Owner | Due | Status |
 |---|---|---|---|---|---|
 | [NC-03](findings/NC-03.md) | A.5.19, A.5.21, A.6.6 Supplier relationships, ICT supply chain and confidentiality agreements | Associate consultants onboarded without data processing agreements | Legal and DPO | 2026-09-30 | closed |
-| [NC-04](findings/NC-04.md) | A.8.33, A.8.11 Test information and data masking | Unmasked client data found in a build environment | Head of Software Engineering | 2027-03-31 | open |
+| [NC-04](findings/NC-04.md) | A.8.33, A.8.11 Test information and data masking | Unmasked client data found in a build environment | Head of Software Engineering | 2026-10-31 | open |
 | [NC-05](findings/NC-05.md) | A.8.15 Logging | Session recording retention below the contractual requirement | Security Operations | 2027-01-31 | open |
 | [NC-06](findings/NC-06.md) | Clause 6.1.3, A.8.28 Secure coding | Statement of Applicability records a control as implemented without supporting evidence | CISO | 2027-01-31 | open |
 | [NC-07](findings/NC-07.md) | A.5.7 Threat intelligence | Threat intelligence does not reach the risk assessment | CISO | 2027-02-28 | open |

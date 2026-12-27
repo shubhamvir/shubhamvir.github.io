@@ -39,7 +39,7 @@ dept:["Consulting Delivery","Managed Services","IT"],own:"Head of Consulting Del
 thr:"Nobody owns the closing step. The project ends, the team moves on, and the access has no expiry attached to it.",
 iL:5,iI:4,ctl:"A.5.18 \u00b7 A.5.15 \u00b7 Engagement register",tr:"Modify (mitigate)",rL:3,rI:4,
 act:"Entitlements derive from the engagement register and expire on the statement of work end date without anyone acting. Monthly reconciliation reports every entitlement with no live engagement behind it.",
-due:"2027-04-30",st:"overdue",fnd:["NC-01"],
+due:"2026-11-30",st:"overdue",fnd:["NC-01"],
 note:"Residual 12, above appetite. NC-01 is open, so the register records what internal audit found rather than what the design intends. The single most common serious finding in a consultancy audit."},
 
 {i:"R-04",cat:"Data protection",rev:"2027-06-30",t:"Client source code exfiltrated",
@@ -192,7 +192,7 @@ dept:["Consulting Delivery","Software Engineering","People"],own:"CISO",ass:["A-
 thr:"People will use these tools either way. The only question is whether they use a route the company can account for.",
 iL:4,iI:4,ctl:"A.5.10 \u00b7 A.8.12 \u00b7 A.6.3 \u00b7 A.5.23",tr:"Modify (mitigate)",rL:3,rI:3,
 act:"An approved enterprise service with contractual terms that forbid training on inputs, data loss prevention on the unapproved ones, and training that explains the distinction rather than banning the category.",
-due:"2027-01-31",st:"overdue",fnd:["NC-08"],
+due:"2026-12-15",st:"overdue",fnd:["NC-08"],
 note:"Residual 9, at the edge of appetite. Behavioural risks do not reduce to 1, and several clients now ask about this specific control by name in their security reviews."},
 
 {i:"R-21",cat:"Monitoring",rev:"2027-06-30",t:"Logging insufficient to reconstruct an incident",
