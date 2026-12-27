@@ -474,7 +474,7 @@ footer{margin-top:40px; text-align:center; font:400 13px var(--mono); color:var(
       <div class="q8-say" id="q8-say" aria-live="polite">
         <p class="who">Afraid AI says</p>
         <p class="ttl info" id="q8-ttl">Default deny.</p>
-        <p class="txt" id="q8-txt">Nothing moves between floors except through a gate, and nothing leaves research except through the proxy. Tap a floor, a gate or a machine to inspect it.</p>
+        <p class="txt" id="q8-txt">Nothing moves between floors except through a gate, and nothing leaves the build zone except through the proxy. Tap a floor, a gate or a machine to inspect it.</p>
         <a id="q8-go" href="#architecture" hidden>Open it in the case study &rarr;</a>
       </div>
     </div>
@@ -615,7 +615,7 @@ function draw(t){
   px('#2c3450',F.r[0],F.r[1],F.r[2],F.r[3]);px('#29366f',F.s[0],F.s[1],F.s[2],F.s[3]);px('#333c57',F.c[0],F.c[1],F.c[2],F.c[3]);
   [66,114].forEach(function(sy){px('#566c86',64,sy,192,8);for(var hx=64;hx<256;hx+=4)px('#333c57',hx,sy+2+(hx%8?0:2),2,2)});
   px('#566c86',64,162,192,6);
-  /* research floor */
+  /* build floor */
   desk(84,58,t);desk(102,58,t,'#a7f070');person(88,50,'#41a6f6',t,1);person(106,50,'#5d275d',t,1);
   px('#41a6f6',134,46,12,16);px('#73eff7',134,44,12,3);px('#3b5dc9',134,52,12,1);px('#3b5dc9',134,57,12,1);
   rack(172,32,32,t);rack(186,32,32,t);rack(200,32,32,t);
