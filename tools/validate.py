@@ -18,6 +18,7 @@ AI   = os.path.join(ROOT, 'afraid-ai')
 DOCS = os.path.join(AI, 'docs')
 
 APPETITE = 9          # residual 9 or below is within appetite, per AAI-RSK-01
+AS_AT = '2026-12-26'  # registers are stated as at this date, not against today
 HEADCOUNT = 200       # per the company profile and AAI-ISMS-02
 THEME_COUNTS = {'5': 37, '6': 8, '7': 14, '8': 34}   # ISO/IEC 27001:2022 Annex A
 STATUSES = {'impl', 'partial', 'temporary', 'inherited', 'na'}
@@ -109,6 +110,12 @@ def risks(d):
         check(bool(r['cat'].strip()), f'{r["i"]}: no category')
         check(re.match(r'^\d{4}-\d{2}-\d{2}$', r['rev']),
               f'{r["i"]}: review date {r["rev"]!r} is not a date')
+        if r['st'] == 'overdue':
+            check(r['due'] < AS_AT,
+                  f'{r["i"]}: status is overdue but the action is not due until {r["due"]}')
+        elif r['st'] == 'on-track' and r['due'] != 'Complete':
+            check(r['due'] >= AS_AT,
+                  f'{r["i"]}: status is on-track but the action was due on {r["due"]}')
         if r['st'] == 'complete':
             check(r['due'] == 'Complete',
                   f'{r["i"]}: status is complete but the due date is {r["due"]!r}')
@@ -293,6 +300,8 @@ def audit(d):
     # the published counts
     S = d['AUDITSTATS']
     pairs = [('open', len([f for f in F if f['st'].lower() != 'closed'])),
+             ('overdue', len([f for f in F if f['st'].lower() != 'closed'
+                              and f['due'] < AS_AT])),
              ('closed', len([f for f in F if f['st'].lower() == 'closed'])),
              ('major', len([f for f in F if f['sev'].lower() == 'major'])),
              ('minor', len([f for f in F if f['sev'].lower() == 'minor'])),

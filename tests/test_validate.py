@@ -209,6 +209,21 @@ def _(root):
     open(p, 'w').write(t[:m.start()] + m.group(1) + '2027-06-30' + m.group(3) + t[m.end():])
 
 
+@case('a risk labelled overdue whose action is not due yet',
+      'status is overdue but the action is not due until')
+def _(root):
+    p = os.path.join(root, 'afraid-ai', 'risk-data.js')
+    t = open(p).read()
+    m = re.search(r'(\{i:"R-03",.*?due:")([^"]+)(")', t, re.S)
+    open(p, 'w').write(t[:m.start()] + m.group(1) + '2027-12-31' + m.group(3) + t[m.end():])
+
+
+@case('a finding left open past its due date but not counted as overdue',
+      'the published figure for overdue')
+def _(root):
+    edit(root, 'afraid-ai/audit-data.js', 'overdue:2', 'overdue:0')
+
+
 def main():
     # the unmodified kit must pass, or every case below is meaningless
     code, out = run_validator(ROOT)

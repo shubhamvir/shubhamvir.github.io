@@ -44,7 +44,10 @@ def meta(doc, owner, approved, review, ref, related, cls='Internal'):
             f"| **Classification** | {cls} |\n| **ISO 27001 reference** | {ref} |\n"
             f"| **Related documents** | {related} |\n\n")
 
-APPETITE = 9  # board appetite: residual 9 or below is accepted; see AAI-RSK-01
+APPETITE = 9       # board appetite: residual 9 or below is accepted; see AAI-RSK-01
+AS_AT = '2026-12-26'  # the date the ISMS was last reviewed. Registers are stated as at a
+                      # date rather than against today, so the documents do not silently
+                      # change meaning as time passes.
 
 
 def band(score):
@@ -278,8 +281,8 @@ def findings(d):
     for f in F:
         t.append(f"| [{f['r']}](findings/{f['r']}.md) | {f['sev']} | {f['cl']} | {f['t']} "
                  f"| {f['own']} | {f['due']} | {f['st']} |\n")
-    t.append("\n## 3. Overdue\n\n")
-    od = [f for f in F if f['st'].lower() != 'closed' and f['due'] < '2026-12-26']
+    t.append(f"\n## 3. Overdue, as at {AS_AT}\n\n")
+    od = [f for f in F if f['st'].lower() != 'closed' and f['due'] < AS_AT]
     if od:
         t.append("| Ref | Due | Owner | Position |\n|---|---|---|---|\n")
         for f in od:
@@ -476,7 +479,7 @@ def report(d):
     minor = [f for f in F if f['sev'].lower() == 'minor']
     ofi = [f for f in F if f['r'].startswith('OFI')]
     openf = [f for f in F if f['st'].lower() != 'closed']
-    overdue = [f for f in openf if f['due'] < '2026-12-26']
+    overdue = [f for f in openf if f['due'] < AS_AT]
 
     t = ["# AAI-AUD-03 Internal Audit Report, 2026 Programme\n\n", HEAD,
          meta('AAI-AUD-03 Internal Audit Report', 'Internal Audit', '2026-12-15',
@@ -520,7 +523,7 @@ def report(d):
          f"## 4. Findings\n\n| | |\n|---|---|\n| Major nonconformities | {len(major)} |\n"
          f"| Minor nonconformities | {len(minor)} |\n| Opportunities for improvement | {len(ofi)} |\n"
          f"| **Total** | **{len(F)}** |\n| Open | {len(openf)} |\n| Closed | {len(F) - len(openf)} |\n"
-         f"| Past due | {len(overdue)} |\n\n"
+         f"| Past due, as at {AS_AT} | {len(overdue)} |\n\n"
          "### 4.1 Major nonconformities\n\n"]
     for f in major:
         t.append(f"#### {f['r']} {f['t']}\n\n")
