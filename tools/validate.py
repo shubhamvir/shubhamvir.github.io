@@ -388,6 +388,34 @@ def documents(d):
             check('**Next review**' in txt, f'{rel}: no review date')
             check('Fictional case study' in txt,
                   f'{rel}: no fictional case study notice')
+    # the objectives metrics page: the stated miss count must match the Met column.
+    # metrics.md is hand written, so nothing else keeps its prose in step with its table.
+    met_p = os.path.join(DOCS, 'governance', 'metrics.md')
+    if check(os.path.exists(met_p), 'docs/governance/metrics.md is missing'):
+        mt = open(met_p).read()
+        marks = re.findall(r'^\|\s*(OBJ-\d\d)\s*\|.*\|\s*(Yes|No)\s*\|\s*$', mt, re.M)
+        total, missed = len(marks), sum(1 for _, v in marks if v == 'No')
+        check(total > 0, 'metrics.md: no objective rows carry a Met value')
+        said = re.search(r'(\w+) of (\w+) objectives were missed', mt)
+        if check(bool(said), 'metrics.md no longer states how many objectives were missed; '
+                             'the check needs updating'):
+            check(num(said.group(1)) == missed,
+                  f'metrics.md says {said.group(1)} objectives were missed, '
+                  f'the Met column shows {missed}')
+            check(num(said.group(2)) == total,
+                  f'metrics.md says there are {said.group(2)} objectives, '
+                  f'the table holds {total}')
+        open_f = [f for f in d['FINDINGS'] if f['st'] == 'open']
+        said_open = re.search(r'(\w+) of the (\w+) findings raised[^.]*are still open', mt)
+        if check(bool(said_open), 'metrics.md no longer states how many findings are open; '
+                                  'the check needs updating'):
+            check(num(said_open.group(1)) == len(open_f),
+                  f'metrics.md says {said_open.group(1)} findings are open, '
+                  f'the data holds {len(open_f)}')
+            check(num(said_open.group(2)) == len(d['FINDINGS']),
+                  f'metrics.md says {said_open.group(2)} findings were raised, '
+                  f'the data holds {len(d["FINDINGS"])}')
+
     # architecture referenced by the site
     for k in d['ARCH']:
         for field in ('t', 'd', 'w', 'b', 'c'):

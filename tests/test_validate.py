@@ -238,6 +238,31 @@ def _(root):
          'improvement opportunity, and three still open')
 
 
+@case('the metrics page states a miss count its Met column contradicts',
+      'objectives were missed, the Met column shows')
+def _(root):
+    edit(root, 'afraid-ai/docs/governance/metrics.md',
+         'Eight of ten objectives were missed', 'Four of ten objectives were missed')
+
+
+@case('the metrics page states an open-findings count the data contradicts',
+      'findings are open, the data holds')
+def _(root):
+    edit(root, 'afraid-ai/docs/governance/metrics.md',
+         'seven of the nine findings raised', 'five of the nine findings raised')
+
+
+@case('an objective flipped from missed to met without updating the prose',
+      'objectives were missed, the Met column shows')
+def _(root):
+    p = os.path.join(root, 'afraid-ai', 'docs', 'governance', 'metrics.md')
+    t = open(p).read()
+    m = re.search(r'^\| OBJ-06 \|.*\| Yes \|$', t, re.M)
+    assert m, 'OBJ-06 row not found'
+    row = m.group(0)[:-len('| Yes |')] + '| No |'
+    open(p, 'w').write(t[:m.start()] + row + t[m.end():])
+
+
 def main():
     # the unmodified kit must pass, or every case below is meaningless
     code, out = run_validator(ROOT)
