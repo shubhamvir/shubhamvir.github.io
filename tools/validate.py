@@ -413,9 +413,68 @@ def style():
     check(not bad, f'em dash or en dash found in: {bad}')
 
 
+# ------------------------------------------- 8. the page's own prose
+
+WORDNUM = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7,
+           'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11, 'twelve': 12, 'fifteen': 15,
+           'twenty': 20, 'twenty-one': 21, 'twenty-two': 22, 'twenty-five': 25,
+           'seventy-one': 71, 'seventy-eight': 78, 'ninety-three': 93}
+
+
+def num(word):
+    w = word.lower()
+    return int(w) if w.isdigit() else WORDNUM.get(w)
+
+
+def page_claims(d):
+    """The case study states figures in its own prose. Every one of those was wrong at
+    least once after the rework, so each is checked against the data here."""
+    p = os.path.join(AI, 'index.html')
+    if not check(os.path.exists(p), 'afraid-ai/index.html is missing'):
+        return
+    h = open(p).read()
+    h = re.sub(r'<script.*?</script>', '', h, flags=re.S)
+    h = re.sub(r'<style.*?</style>', '', h, flags=re.S)
+    text = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', h))
+
+    C, R, A, F = d['CONTROLS'], d['RISKS'], d['ASSETS'], d['FINDINGS']
+    st = {}
+    for c in C:
+        st[c['s']] = st.get(c['s'], 0) + 1
+    claims = [
+        (r'All (\d+) Annex A controls', len(C), 'the Annex A control count'),
+        (r'([\w-]+) are claimed as something less than implemented', len(C) - st['impl'],
+         'the count of controls not fully implemented'),
+        (r'less than implemented: ([\w-]+) partial', st['partial'], 'the partial count'),
+        (r'partial, ([\w-]+) temporary', st['temporary'], 'the temporary count'),
+        (r'temporary, ([\w-]+) inherited', st['inherited'], 'the inherited count'),
+        (r'inherited from a provider and ([\w-]+) excluded', st['na'], 'the excluded count'),
+        (r'Risk register ([\w-]+) risks assessed', len(R), 'the risk count'),
+        (r'([\w-]+) findings raised across a rolling programme', len(F), 'the finding count'),
+        (r'rolling programme of ([\w-]+) themed audits', len(d['PROGRAMME']), 'the audit count'),
+        (r'([\w-]+) majors, (?:\w+) minors', len([f for f in F if f['sev'].lower() == 'major']),
+         'the major count'),
+        (r'majors, ([\w-]+) minors', len([f for f in F if f['sev'].lower() == 'minor']),
+         'the minor count'),
+        (r'improvement opportunity, and ([\w-]+) still open',
+         len([f for f in F if f['st'].lower() != 'closed']), 'the open finding count'),
+        (r'([\w-]+) requirements tested across', len(d['CHECKLIST']), 'the checklist line count'),
+        (r'Assets ([\w-]+) groups', len(A), 'the asset group count'),
+    ]
+    for pattern, expected, label in claims:
+        found = re.findall(pattern, text)
+        if not check(found, f'the page no longer states {label}; the check needs updating'):
+            continue
+        # a figure often appears more than once, in the section picker and again in the
+        # prose. Every occurrence has to agree, or the first one masks a wrong one later.
+        for got in found:
+            check(num(got) == expected,
+                  f'the page says {got!r} for {label}, the data holds {expected}')
+
+
 if __name__ == '__main__':
     d = load()
-    soa(d); risks(d); links(d); assets(d); audit(d); documents(d); style()
+    soa(d); risks(d); links(d); assets(d); audit(d); documents(d); page_claims(d); style()
     if errors:
         print(f'FAILED: {len(errors)} problem(s) out of {checks} checks\n')
         for e in errors:
