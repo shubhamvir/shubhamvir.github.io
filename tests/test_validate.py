@@ -224,6 +224,20 @@ def _(root):
     edit(root, 'afraid-ai/audit-data.js', 'overdue:2', 'overdue:0')
 
 
+@case('the page prose stating a control count the data does not support',
+      'for the Annex A control count, the data holds 93')
+def _(root):
+    edit(root, 'afraid-ai/index.html', 'All 93 Annex A controls: status',
+         'All 92 Annex A controls: status')
+
+
+@case('the page prose stating the wrong number of open findings',
+      'for the open finding count, the data holds 7')
+def _(root):
+    edit(root, 'afraid-ai/index.html', 'improvement opportunity, and seven still open',
+         'improvement opportunity, and three still open')
+
+
 def main():
     # the unmodified kit must pass, or every case below is meaningless
     code, out = run_validator(ROOT)

@@ -897,6 +897,13 @@ if(!still){var lt=0;(function loop(t){if((vis||run)&&t-lt>32){step(t);draw(t);lt
 <script>
 (function(){
 "use strict";
+function numWord(n){
+  var w=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve",
+         "thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty",
+         "twenty-one","twenty-two","twenty-three","twenty-four","twenty-five"];
+  return n<w.length?w[n]:String(n);
+}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 var esc=function(s){return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})};
 var $=function(i){return document.getElementById(i)};
 var STATUS={impl:"Implemented",partial:"Partial",temporary:"Temporary",inherited:"Inherited",na:"Not applicable"};
@@ -972,13 +979,21 @@ function selArch(k,back){
 
 /* ---------- 2. risk register ---------- */
 var R=window.RISKS,pRisk=$("p-risk"),curR=null,fDept="all",fCell=null;
+var RAPP=9; /* board appetite: residual 9 or below is accepted, per AAI-RSK-01 */
 function band(s){var bs=window.RISKMETA.bands;for(var i=0;i<bs.length;i++)if(s>=bs[i].min)return bs[i];return bs[bs.length-1]}
+var ABOVE=R.filter(function(r){return r.rL*r.rI>RAPP}).sort(function(a,b){return (b.rL*b.rI)-(a.rL*a.rI)});
+var WORST=ABOVE[0]||R[0];
+var TRN=(function(){
+  var n={Modify:0,Share:0,Retain:0,Avoid:0};
+  R.forEach(function(r){var k=r.tr.split(" ")[0];n[k]=(n[k]||0)+1});
+  return n;
+})();
 var RISK_INTRO='<div class="intro"><h2>Why the register comes first</h2>'+
 '<p class="kicker">Select a risk, or a cell in the matrix, to see the assessment, the treatment and who owns it.</p>'+
 '<p>An auditor reads the Statement of Applicability and asks one question of every control: why did you decide that? The register is the answer. Without it, 93 control decisions are assertions.</p>'+
-'<p>Inherent scores assume no controls at all. Residual scores reflect only controls that internal audit assessed as effective, which is why R-04 still sits at 12: the control exists on paper and NC-01 says it did not work.</p>'+
-'<p>Two risks remain above appetite after treatment. Neither is hidden, both carry a named owner and a date, and both go to the management review until they close.</p>'+
-'<p>Not everything is mitigated. Twenty risks are modified, two shared with a provider or an insurer, two accepted at their residual score, and one avoided outright. A register where every line reads mitigate is a register where nobody made a decision.</p></div>';
+'<p>Inherent scores assume no controls at all. Residual scores reflect only controls that internal audit assessed as effective, which is why '+WORST.i+' still sits at '+(WORST.rL*WORST.rI)+': the control exists on paper and the audit says it did not work.</p>'+
+'<p>'+cap(numWord(ABOVE.length))+' risks remain above appetite after treatment. None is hidden, each carries a named owner and a date, and each goes to the management review until it closes.</p>'+
+'<p>Not everything is mitigated. '+cap(numWord(TRN.Modify))+' risks are modified, '+numWord(TRN.Share)+' shared with a provider or an insurer, '+numWord(TRN.Retain)+' accepted at the residual score, and '+numWord(TRN.Avoid)+' avoided outright. A register where every line reads mitigate is a register where nobody made a decision.</p></div>';
 
 (function initRisk(){
   $("rmethod").textContent=window.RISKMETA.method;
@@ -1047,7 +1062,7 @@ function renderRisk(k){
   if(!x){pRisk.innerHTML=RISK_INTRO;return}
   var is=x.iL*x.iI,rs=x.rL*x.rI;
   pRisk.innerHTML='<h2>'+esc(x.i)+": "+esc(x.t)+'</h2>'+
-    '<p class="kicker">'+(rs>9?'<em>Residual '+rs+", "+band(rs).n+' \u00b7 above appetite</em>':'Residual '+rs+", "+band(rs).n)+' \u00b7 '+esc(x.dept.join(" \u00b7 "))+'</p>'+
+    '<p class="kicker">'+(rs>RAPP?'<em>Residual '+rs+", "+band(rs).n+' \u00b7 above appetite</em>':'Residual '+rs+", "+band(rs).n)+' \u00b7 '+esc(x.dept.join(" \u00b7 "))+'</p>'+
     '<h3>Category</h3><p class="meta">'+esc(x.cat)+'</p>'+
     '<h3>Risk</h3><p>'+esc(x.d)+'</p>'+
     '<h3>Threat and cause</h3><p>'+esc(x.thr)+'</p>'+
@@ -1072,11 +1087,17 @@ function selRisk(k,back){
 
 /* ---------- 3. controls ---------- */
 var C=window.CONTROLS,pCtl=$("p-ctl"),curC=null,fTheme="all",fStatus="all",fCd=false;
+var SOAN=(function(){
+  var n={impl:0,partial:0,temporary:0,inherited:0,na:0};
+  C.forEach(function(c){n[c.s]=(n[c.s]||0)+1});
+  n.notfull=C.length-n.impl;
+  return n;
+})();
 var CTL_INTRO='<div class="intro"><h2>Reading a Statement of Applicability</h2>'+
 '<p class="kicker">Select any control to see how it is implemented, which policy governs it and what evidence exists.</p>'+
 '<p>The Statement of Applicability is the document an auditor opens first, because it is where a management system most often overstates itself.</p>'+
 '<p>Every control here carries a status, and a status of implemented requires a named evidence artifact. That rule exists because of NC-06: the original version claimed secure coding was implemented when no standard had been written.</p>'+
-'<p>Six controls are deliberately recorded as partial and one as not applicable. A Statement of Applicability showing 93 of 93 implemented tells an auditor the opposite of what it intends to.</p></div>';
+'<p>'+cap(numWord(SOAN.partial))+' controls are recorded as partial, '+numWord(SOAN.temporary)+' as temporary, '+numWord(SOAN.inherited)+' as inherited from a provider and '+numWord(SOAN.na)+' as not applicable: '+numWord(SOAN.notfull)+' of '+C.length+' claimed as something less than implemented, each with its justification written down. A Statement of Applicability showing '+C.length+' of '+C.length+' implemented tells an auditor the opposite of what it intends to.</p></div>';
 
 (function buildCov(){
   var order=["impl","partial","temporary","inherited","na"],counts={},bar=$("covbar"),key=$("covkey");
@@ -1244,11 +1265,12 @@ document.addEventListener("keydown",function(e){
 var A2=window.ASSETS,pAset=$("p-aset"),curS=null,fZone="all";
 var CLS=["Restricted","Client confidential","Confidential","Internal"];
 var CLSCOL={"Restricted":"var(--red)","Client confidential":"var(--orange)","Confidential":"var(--blue)","Internal":"var(--firm)"};
+var CLIENTMAT=A2.filter(function(a){return a.cm}).length;
 var ASET_INTRO='<div class="intro"><h2>Why fifteen and not five hundred</h2>'+
 '<p class="kicker">Select an asset group to read who owns it, who operates it, how long it is kept and what it is exposed to.</p>'+
 '<p>An inventory of every laptop and database is a list, not a control. It cannot be owned, classified or risk assessed, so nobody does any of those things to it.</p>'+
 '<p>These fifteen groups sit at the level where a real person can be made accountable for a real decision: who may see this, how long we keep it, and what we do when it is gone.</p>'+
-'<p>Five of them hold client material. Those five are the reason every other control in this case study exists.</p></div>';
+'<p>'+cap(numWord(CLIENTMAT))+' of them hold client material. Those '+numWord(CLIENTMAT)+' are the reason every other control in this case study exists.</p></div>';
 (function buildAssetMeta(){
   $("ascope").textContent=window.ASSETMETA.scope;
   $("areview").textContent=window.ASSETMETA.review;

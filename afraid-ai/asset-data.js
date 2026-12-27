@@ -3,19 +3,19 @@
 // ownership, classification and risk are actually decided.
 // cls: Restricted | Client confidential | Confidential | Internal
 window.ASSETS = [
-{i:"A-01",n:"Client privileged credentials",t:"Information",z:"Delivery",cls:"Restricted",
+{i:"A-01",cm:1,n:"Client privileged credentials",t:"Information",z:"Delivery",cls:"Restricted",
 own:"Head of Managed Services",cust:"IT",loc:"Credential vault, delivery zone",
 ret:"Destroyed at engagement close, within 5 working days",
 risks:["R-01","R-03","R-10"],ctl:"A.5.17 \u00b7 A.8.2 \u00b7 A.8.5 \u00b7 A.8.24",
 note:"The most sensitive asset the company holds, and the one most consultancies never inventory because the credentials belong to someone else. Every item is checked out against a live engagement and expires with it."},
 
-{i:"A-02",n:"Client data held under engagement",t:"Information",z:"Delivery",cls:"Client confidential",
+{i:"A-02",cm:1,n:"Client data held under engagement",t:"Information",z:"Delivery",cls:"Client confidential",
 own:"Head of Consulting Delivery",cust:"Engagement lead",loc:"Per-client stores, delivery zone",
 ret:"Per the statement of work, default 30 days after close then certified destruction",
 risks:["R-02","R-06","R-11","R-15","R-18","R-20","R-25"],ctl:"A.5.33 \u00b7 A.5.34 \u00b7 A.8.3 \u00b7 A.8.10 \u00b7 A.8.24",
 note:"Carries the most risk entries of any asset. Retention is contractual rather than chosen, which means the register has to track it per engagement rather than as one company-wide rule."},
 
-{i:"A-03",n:"Client application source code",t:"Information",z:"Build",cls:"Client confidential",
+{i:"A-03",cm:1,n:"Client application source code",t:"Information",z:"Build",cls:"Client confidential",
 own:"Head of Software Engineering",cust:"Engineering leads",loc:"Source repositories, build zone",
 ret:"Held for the support term, then transferred to the client and deleted",
 risks:["R-04","R-16","R-20"],ctl:"A.8.4 \u00b7 A.5.32 \u00b7 A.8.31",
@@ -27,7 +27,7 @@ ret:"7 years after close, for contractual and tax purposes",
 risks:["R-03","R-19"],ctl:"A.5.15 \u00b7 A.5.18 \u00b7 A.5.20 \u00b7 A.5.31",
 note:"Not obviously a security asset, but every access decision in the delivery zone derives from it. If the register is wrong, access control is wrong by construction."},
 
-{i:"A-05",n:"Privileged session recordings",t:"Information",z:"Delivery",cls:"Restricted",
+{i:"A-05",cm:1,n:"Privileged session recordings",t:"Information",z:"Delivery",cls:"Restricted",
 own:"Security Operations",cust:"Security Operations",loc:"Write-once store, logging account",
 ret:"12 months, or the contractual period where a client requires longer",
 risks:["R-13"],ctl:"A.8.15 \u00b7 A.8.16 \u00b7 A.5.28 \u00b7 A.5.33",
