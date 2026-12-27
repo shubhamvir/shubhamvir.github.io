@@ -59,9 +59,9 @@ A recurring pattern across the programme is worth naming: where a control failed
 
 *Requirement.* A.5.18 Access rights, A.6.5 Responsibilities after termination.
 
-*Sample.* All 11 leavers traced end to end. 12 of the 38 closed engagements sampled, weighted toward the longest running. from a population of 38 engagements closed in the period, and 11 leavers who held client access at the time they left..
+*Sample.* All thirteen traced end to end. from a population of Nine engagements closed and four leavers who held client access, in the twelve months to April 2026..
 
-*Finding.* Revocation of Afraid AI's own access is automated and reliable. Revocation at the client is notified by email and then assumed. For 7 of 11 leavers no confirmation of revocation was held, and in 3 cases the client confirmed on request during the audit that the account was still active, the oldest 94 days after the leaving date. Two closed engagements still had live Afraid AI accounts in the client's environment.
+*Finding.* Revocation of Afraid AI's own access is automated and reliable, and operated correctly in all thirteen cases. Revocation at the client is notified by email and then assumed. Requests were sent in 11 of the 13 cases. Written confirmation of revocation was held in only 4 of 13. For the remaining 9 no record existed of whether the client had acted, and 2 of those 9 accounts were confirmed during the audit to be still active, 94 and 147 days after the engagement ended.
 
 *Root cause.* The leaver procedure treats sending the notification as the completion of the step, so the process closes while the risk is still open. The underlying cause is that the control was designed around what Afraid AI can do unilaterally rather than around the outcome it needs, and nothing in the engagement register distinguishes notified from revoked.
 
